@@ -361,7 +361,6 @@ class RecordingService:
         ).update(
             {
                 ReleaseTrackModel.recording_id: recording.id,
-                ReleaseTrackModel.source_song_id: song.id,
             },
             synchronize_session=False,
         )
