@@ -356,12 +356,19 @@ class RecordingService:
                 return None
 
         # Reconcile release tracks using the persisted provider ID, never title.
-        db.query(ReleaseTrackModel).filter(
+        release_track_query = db.query(ReleaseTrackModel).filter(
             ReleaseTrackModel.musicbrainz_recording_id == str(candidate["id"])
+        )
+        release_track_query.update(
+            {ReleaseTrackModel.recording_id: recording.id},
+            synchronize_session=False,
+        )
+        # Keep an existing playable-source choice stable. Only fill the
+        # optional association when the release track has no source yet.
+        release_track_query.filter(
+            ReleaseTrackModel.source_song_id.is_(None)
         ).update(
-            {
-                ReleaseTrackModel.recording_id: recording.id,
-            },
+            {ReleaseTrackModel.source_song_id: song.id},
             synchronize_session=False,
         )
 
