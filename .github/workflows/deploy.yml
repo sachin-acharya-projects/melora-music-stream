@@ -37,6 +37,11 @@ jobs:
           tags: tag:ci
           ping: ${{ secrets.SERVER_HOST }}
 
+      - name: Login to private registry
+        run: |
+          echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login "${REGISTRY_HOST}" \
+            --username "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
+
       - name: Build and push image to the private registry
         run: |
           IMAGE="${REGISTRY_HOST}/${REGISTRY_IMAGE}"
