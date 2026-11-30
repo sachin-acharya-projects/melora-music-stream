@@ -157,8 +157,9 @@ REPORT_FILE ?= recording-duplicate-report.json
 
 recording-duplicate-report: ## Generate a read-only canonical recording duplicate report (REPORT_FILE=path)
 	@printf "$(INFO) Generating canonical recording duplicate report...\n"
+	mkdir -p "$(ROOT_DIR)/$(dir $(REPORT_FILE))"
 	cd $(BACKEND_DIR)
-	$(BIN_DIR)/python -m app.scripts.recording_duplicate_report > $(ROOT_DIR)/$(REPORT_FILE)
+	$(BIN_DIR)/python -m app.scripts.recording_duplicate_report > "$(ROOT_DIR)/$(REPORT_FILE)"
 	@printf "$(SUCCESS) Report saved to $(REPORT_FILE)\n"
 
 ##@ Linting
