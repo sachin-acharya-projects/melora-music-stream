@@ -5,7 +5,9 @@ This script does not modify the database. It emits JSON to stdout.
 """
 from __future__ import annotations
 
+import argparse
 import json
+from pathlib import Path
 import re
 import unicodedata
 from collections import defaultdict
@@ -95,6 +97,36 @@ def build_report(db: Session) -> dict:
 
     candidate_groups = []
     seen_pairs: set[tuple[str, str]] = set()
+    by_id = {r.id: r for r in recordings}
+
+    # Cross-check MusicBrainz IDs stored on release tracks.
+    identity_buckets: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+    for identity in identities:
+        identity_buckets[(identity.provider, identity.identity_type, identity.external_id)].add(identity.recording_id)
+    for track in release_tracks:
+        if track.recording_id and track.musicbrainz_recording_id:
+            identity_buckets[("musicbrainz", "recording", track.musicbrainz_recording_id)].add(track.recording_id)
+
+    for (provider, identity_type, external_id), recording_ids in identity_buckets.items():
+        ids = sorted(recording_ids)
+        if len(ids) < 2:
+            continue
+        for id_a, id_b in combinations(ids, 2):
+            pair = tuple(sorted((id_a, id_b)))
+            if pair in seen_pairs or id_a not in by_id or id_b not in by_id:
+                continue
+            seen_pairs.add(pair)
+            candidate_groups.append({
+                "candidate_type": "shared_external_identity",
+                "confidence": "identity_conflict_review",
+                "match_reasons": {
+                    "provider": provider,
+                    "identity_type": identity_type,
+                    "external_id": external_id,
+                },
+                "recordings": [details(by_id[id_a]), details(by_id[id_b])],
+            })
+
     for (title, signature), members in indexed.items():
         if len(members) < 2:
             continue
@@ -144,9 +176,17 @@ def build_report(db: Session) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate a read-only recording duplicate report.")
+    parser.add_argument("--output", type=Path, help="Write JSON report to this file instead of stdout.")
+    args = parser.parse_args()
     with SessionLocal() as db:
         report = build_report(db)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    if args.output:
+        args.output.write_text(rendered + "\\n", encoding="utf-8")
+        print(f"Report written to {args.output}")
+    else:
+        print(rendered)
 
 
 if __name__ == "__main__":
