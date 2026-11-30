@@ -40,7 +40,7 @@ jobs:
       - name: Login to private registry
         run: |
           echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login "${REGISTRY_HOST}" \
-            --username "${{ secrets.REGISTRU_USERNAME }}" --password-stdin
+            --username "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
 
       - name: Build and push image to the private registry
         run: |
