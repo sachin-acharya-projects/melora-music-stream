@@ -123,7 +123,29 @@ class AlbumService:
         )
         return [
             {
-                "album": row.AlbumModel,
+                # Serialize the album as a flat API DTO. Returning the ORM
+                # instance here traverses its release relationship and the
+                # release's back-references (favorite_albums, tracks, artists),
+                # which can recurse indefinitely in FastAPI's encoder.
+                "album": {
+                    "id": row.AlbumModel.id,
+                    "browse_id": row.AlbumModel.browse_id,
+                    "audio_playlist_id": row.AlbumModel.audio_playlist_id,
+                    "title": row.AlbumModel.title,
+                    "artist_name": row.AlbumModel.artist_name,
+                    "artist_id": row.AlbumModel.artist_id,
+                    "thumbnail_url": row.AlbumModel.thumbnail_url,
+                    "year": row.AlbumModel.year,
+                    "release_id": row.AlbumModel.release_id,
+                    "created_at": (
+                        row.AlbumModel.created_at.isoformat()
+                        if row.AlbumModel.created_at else None
+                    ),
+                    "updated_at": (
+                        row.AlbumModel.updated_at.isoformat()
+                        if row.AlbumModel.updated_at else None
+                    ),
+                },
                 "favorited_at": row.favorited_at.isoformat(),
             }
             for row in rows
