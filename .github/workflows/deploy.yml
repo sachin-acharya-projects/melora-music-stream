@@ -16,6 +16,8 @@ jobs:
       contents: read
 
     env:
+      # Keep registry credentials in a temporary runner-local config and remove it after the job.
+      DOCKER_CONFIG: ${{ runner.temp }}/melora-docker-config
       # Private docker registry (registry:2) running in the homelab. It is
       # reached over the tailnet via caddy's reverse-proxy hostname (HTTPS),
       # so the push needs no insecure-registry configuration. REGISTRY_HOST,
@@ -39,6 +41,7 @@ jobs:
 
       - name: Login to private registry
         run: |
+          mkdir -p "${DOCKER_CONFIG}"
           echo "${{ secrets.REGISTRY_PASSWORD }}" | docker login "${REGISTRY_HOST}" \
             --username "${{ secrets.REGISTRY_USERNAME }}" --password-stdin
 
@@ -47,6 +50,10 @@ jobs:
           IMAGE="${REGISTRY_HOST}/${REGISTRY_IMAGE}"
           docker build -t "${IMAGE}" .
           docker push "${IMAGE}"
+
+      - name: Remove temporary Docker credentials
+        if: always()
+        run: rm -rf "${DOCKER_CONFIG}"
 
       # docker-compose.prod.yml is the only repo file the server needs at
       # runtime (nginx.conf, start.sh etc. are baked into the image at build
