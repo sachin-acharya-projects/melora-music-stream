@@ -18,9 +18,9 @@ This roadmap is the working checklist for the refactor branch. It records the ca
 - [x] Reuse canonical recording for confidently verified playable sources.
 - [x] Durable recording enrichment queue, retries, stale recovery, starvation fixes.
 - [x] Shared MusicBrainz request rate limit, retry and cache.
-- [ ] Audit existing canonical recordings for duplicate candidates.
+- [ ] Run the duplicate-candidate report against the database and review its findings.\n- [x] Implement a read-only report generator for existing canonical recording duplicate candidates.
 - [ ] Detect strong candidates from ISRC/standardized identity and identity conflicts.
-- [ ] Detect weaker candidates using normalized title, artist-credit and duration.
+- [x] Detect candidate pairs using normalized title, artist-credit and duration (review-only heuristic).
 - [ ] Identify provisional/orphan canonical recordings and explain why they are flagged.
 - [ ] Generate a read-only, reviewable report (no automatic merging).
 - [ ] Design safe merge operations, including preservation of playable sources, release tracks, identities, favorites/history and all references.
