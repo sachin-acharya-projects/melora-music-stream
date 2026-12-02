@@ -2,7 +2,12 @@ import { ArtistCard } from "@/features/artists/components/artist-card"
 import { useImportYouTubeArtist, useSuggestedArtists } from "@/features/artists/hooks/use-artists"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { Artist } from "@/shared/types"
-import { ChevronLeft, Loader2, Mic2 } from "lucide-react"
+import { LoadMoreButton } from "@/features/artists/components/artists-browser/load-more-button"
+import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
+import { BackToArtists } from "@/features/artists/components/back-to-artists"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { QueryState } from "@/shared/ui/query-state"
+import { Mic2 } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
@@ -10,8 +15,8 @@ import { toast } from "react-toastify"
 export default function ArtistsSuggested() {
     const navigate = useNavigate()
     const [importingId, setImportingId] = useState<string | null>(null)
-    const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
-        useSuggestedArtists()
+    const suggestedQuery = useSuggestedArtists()
+    const { data, fetchNextPage, isFetchingNextPage, hasNextPage } = suggestedQuery
     const importYouTube = useImportYouTubeArtist()
     const artists = data?.pages.flatMap((page) => page.items) ?? []
     const total = data?.pages[0]?.total ?? artists.length
@@ -35,13 +40,8 @@ export default function ArtistsSuggested() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-40'>
-            <button
-                onClick={() => navigate("/artists")}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
-            >
-                <ChevronLeft className='h-4 w-4' /> Artists
-            </button>
+        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
+            <BackToArtists />
 
             <div className='mb-6'>
                 <h1 className='text-2xl font-bold dark:text-white'>
@@ -53,21 +53,19 @@ export default function ArtistsSuggested() {
                 </p>
             </div>
 
-            {isLoading ? (
-                <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
-                </div>
-            ) : artists.length === 0 ? (
-                <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Mic2 className='h-9 w-9 text-red-500' />
-                    </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>No suggestions yet</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        Listen to more music and suggestions will show up here.
-                    </p>
-                </div>
-            ) : (
+            <QueryState
+                query={suggestedQuery}
+                loading={<PageSpinner />}
+                isEmpty={artists.length === 0}
+                empty={
+                    <EmptyState
+                        icon={Mic2}
+                        className='py-16'
+                        title='No suggestions yet'
+                        description='Listen to more music and suggestions will show up here.'
+                    />
+                }
+            >
                 <>
                     <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7'>
                         {artists.map((artist) => (
@@ -81,22 +79,13 @@ export default function ArtistsSuggested() {
                         ))}
                     </div>
                     {hasNextPage && (
-                        <div className='mt-10 flex justify-center'>
-                            <button
-                                type='button'
-                                onClick={() => fetchNextPage()}
-                                disabled={isFetchingNextPage}
-                                className='flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-semibold text-white transition-all hover:bg-red-700 disabled:cursor-wait disabled:opacity-60'
-                            >
-                                {isFetchingNextPage && (
-                                    <Loader2 className='h-4 w-4 animate-spin' />
-                                )}
-                                Load more artists
-                            </button>
-                        </div>
+                        <LoadMoreButton
+                            onClick={() => void fetchNextPage()}
+                            isLoading={isFetchingNextPage}
+                        />
                     )}
                 </>
-            )}
+            </QueryState>
         </div>
     )
 }

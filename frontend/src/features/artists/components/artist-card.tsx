@@ -35,7 +35,6 @@ export function ArtistCard({
 
     return (
         <div
-            onClick={openArtist}
             className={`dark:bg-card group relative cursor-pointer rounded-2xl border border-gray-200 bg-white text-center shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10 ${compact ? "p-3" : "p-4"}`}
         >
             <div className={`relative mx-auto aspect-square w-full overflow-hidden rounded-full ${compact ? "max-w-36" : ""}`}>
@@ -109,14 +108,25 @@ export function ArtistCard({
                 </span>
             )}
 
+            <button
+                type='button'
+                onClick={openArtist}
+                aria-label={
+                    artist.is_external && onImport ? `Import ${artist.name}` : `Open ${artist.name}`
+                }
+                className='absolute inset-0 z-[1] cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+            />
+
             {onFollow && !artist.is_external && (
                 <button
+                    type='button'
+                    aria-pressed={artist.is_following}
                     onClick={(e) => {
                         e.stopPropagation()
                         onFollow(artist)
                     }}
                     disabled={isFollowing}
-                    className={`absolute top-2 right-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
                         artist.is_following
                             ? "border-red-500 bg-red-600 text-white"
                             : "border-white/40 bg-black/40 text-white"

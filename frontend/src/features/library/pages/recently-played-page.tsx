@@ -4,7 +4,10 @@ import { useRecentlyPlayed } from "@/features/history"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong, Song } from "@/shared/types"
 import type { HistoryItem } from "@/features/history"
-import { ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { Pagination } from "@/shared/ui/pagination"
+import { QueryState } from "@/shared/ui/query-state"
+import { Clock } from "lucide-react"
 import { useState } from "react"
 
 const ITEMS_PER_PAGE = 50
@@ -26,13 +29,18 @@ export default function RecentlyPlayed() {
     const [page, setPage] = useState(1)
     const setPlaylist = usePlayerStore((s) => s.setPlaylist)
 
-    const { data, isLoading } = useRecentlyPlayed({ page, page_size: ITEMS_PER_PAGE })
+    const recentQuery = useRecentlyPlayed({ page, page_size: ITEMS_PER_PAGE })
+    const { data } = recentQuery
     const items = data?.items ?? []
+    const playable = items.flatMap((item) => {
+        const song = toSong(item)
+        return song ? [{ item, song }] : []
+    })
     const total = data?.total ?? 0
     const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE))
 
     const handlePlay = (index: number) => {
-        const songs = items.map(toSong).filter((s): s is Song => s !== null)
+        const songs = playable.map(({ song }) => song)
         if (songs.length > 0) {
             setPlaylist(songs, index, "recently-played")
         }
@@ -49,58 +57,31 @@ export default function RecentlyPlayed() {
                 </p>
             </div>
 
-            {isLoading && items.length === 0 ? (
-                <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
-                </div>
-            ) : items.length === 0 ? (
-                <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Clock className='h-9 w-9 text-red-500' />
-                    </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>Nothing played yet</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        Songs you listen to will show up here.
-                    </p>
-                </div>
-            ) : (
+            <QueryState
+                query={{ ...recentQuery, isLoading: recentQuery.isLoading && items.length === 0 }}
+                isEmpty={items.length === 0}
+                empty={
+                    <EmptyState
+                        icon={Clock}
+                        className='py-16'
+                        title='Nothing played yet'
+                        description='Songs you listen to will show up here.'
+                    />
+                }
+            >
                 <div className='grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'>
-                    {items.map((item, index) => {
-                        const song = toSong(item)
-                        if (!song) return null
-                        return (
-                            <SongCard
-                                key={item.id}
-                                song={song as ArtistSong}
-                                onClick={() => handlePlay(index)}
-                                className='w-full'
-                            />
-                        )
-                    })}
+                    {playable.map(({ item, song }, index) => (
+                        <SongCard
+                            key={item.id}
+                            song={song as ArtistSong}
+                            onClick={() => handlePlay(index)}
+                            className='w-full'
+                        />
+                    ))}
                 </div>
-            )}
+            </QueryState>
 
-            {totalPages > 1 && (
-                <div className='mt-8 flex items-center justify-center gap-4'>
-                    <button
-                        onClick={() => setPage(Math.max(1, page - 1))}
-                        disabled={page === 1}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
-                    >
-                        <ChevronLeft className='h-5 w-5' />
-                    </button>
-                    <span className='text-sm font-medium text-gray-500'>
-                        Page {page} of {totalPages}
-                    </span>
-                    <button
-                        onClick={() => setPage(Math.min(totalPages, page + 1))}
-                        disabled={page === totalPages}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
-                    >
-                        <ChevronRight className='h-5 w-5' />
-                    </button>
-                </div>
-            )}
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
     )
 }

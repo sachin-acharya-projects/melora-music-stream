@@ -3,14 +3,15 @@ import { usePlayerStore } from "@/features/player"
 import { useRecommendations } from "@/features/radio"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong } from "@/shared/types"
+import { QueryState } from "@/shared/ui/query-state"
 import { Sparkles } from "lucide-react"
 
 const RECOMMENDATIONS_PAGE_LIMIT = 50
 
 export default function Recommendations() {
     useTitle("Made for you")
-    const { data, isLoading } = useRecommendations(RECOMMENDATIONS_PAGE_LIMIT)
-    const songs = data ?? []
+    const recommendationsQuery = useRecommendations(RECOMMENDATIONS_PAGE_LIMIT)
+    const songs = recommendationsQuery.data ?? []
     const setPlaylist = usePlayerStore((s) => s.setPlaylist)
 
     const handlePlay = (list: ArtistSong[], index: number) => {
@@ -22,7 +23,7 @@ export default function Recommendations() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
             <div className='mb-6'>
                 <h1 className='flex items-center gap-2 text-2xl font-bold dark:text-white'>
                     <Sparkles className='h-5 w-5 text-red-500' />
@@ -33,7 +34,13 @@ export default function Recommendations() {
                 </p>
             </div>
 
-            <SongBrowser songs={songs} isLoading={isLoading} onPlay={handlePlay} />
+            <QueryState query={{ ...recommendationsQuery, isLoading: false }}>
+                <SongBrowser
+                    songs={songs}
+                    isLoading={recommendationsQuery.isLoading}
+                    onPlay={handlePlay}
+                />
+            </QueryState>
         </div>
     )
 }

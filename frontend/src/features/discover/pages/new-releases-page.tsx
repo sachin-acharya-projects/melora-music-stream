@@ -2,12 +2,16 @@ import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { useDiscover } from "@/features/discover/hooks/use-discover"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
-import { Loader2, Music2, Play } from "lucide-react"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { QueryState } from "@/shared/ui/query-state"
+import { Spinner } from "@/shared/ui/spinner"
+import { Music2, Play } from "lucide-react"
 import { Link } from "react-router-dom"
 
 export default function NewReleases() {
     useTitle("New Releases")
-    const { data, isLoading, isError } = useDiscover()
+    const discoverQuery = useDiscover()
+    const { data } = discoverQuery
     const setPlaylist = usePlayerStore((state) => state.setPlaylist)
     const albums = data?.new_releases ?? []
 
@@ -23,7 +27,7 @@ export default function NewReleases() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-40'>
+        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
             <div className='mb-8'>
                 <div className='flex items-center gap-3'>
                     <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-red-500' />
@@ -38,22 +42,24 @@ export default function NewReleases() {
                 </div>
             </div>
 
-            {isLoading ? (
-                <div className='flex justify-center py-16'>
-                    <Loader2 className='h-8 w-8 animate-spin text-red-500' />
-                </div>
-            ) : isError ? (
-                <div className='py-16 text-center text-sm text-red-500'>
-                    Couldn't load new releases. Please try again.
-                </div>
-            ) : albums.length === 0 ? (
-                <div className='flex flex-col items-center gap-3 py-16 text-center'>
-                    <Music2 className='h-10 w-10 text-gray-400' />
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        No new releases are available right now.
-                    </p>
-                </div>
-            ) : (
+            <QueryState
+                query={discoverQuery}
+                loading={
+                    <div className='flex justify-center py-16'>
+                        <Spinner size='lg' />
+                    </div>
+                }
+                errorTitle="Couldn't load new releases"
+                isEmpty={albums.length === 0}
+                empty={
+                    <EmptyState
+                        icon={Music2}
+                        className='py-16'
+                        title='Nothing new yet'
+                        description='No new releases are available right now.'
+                    />
+                }
+            >
                 <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7'>
                     {albums.map((album, index) => (
                         <article key={album.browse_id ?? album.audio_playlist_id ?? album.title} className='group min-w-0'>
@@ -68,7 +74,7 @@ export default function NewReleases() {
                                     onClick={() => playAlbum(index)}
                                     disabled={!album.songs.length}
                                     aria-label={`Play ${album.title}`}
-                                    className='absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 disabled:hidden'
+                                    className='absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white cursor-pointer opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 disabled:hidden'
                                 >
                                     <Play className='h-5 w-5 fill-current' />
                                 </button>
@@ -97,7 +103,7 @@ export default function NewReleases() {
                         </article>
                     ))}
                 </div>
-            )}
+            </QueryState>
         </div>
     )
 }
