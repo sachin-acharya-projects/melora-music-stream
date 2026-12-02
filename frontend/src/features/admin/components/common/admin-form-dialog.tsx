@@ -22,7 +22,8 @@ export function AdminFormDialog({
 }: AdminFormDialogProps) {
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault()
-        void onSubmit()
+        // Mutation hooks surface errors as toasts; keep the dialog open on failure.
+        Promise.resolve(onSubmit()).catch(() => undefined)
     }
 
     return (

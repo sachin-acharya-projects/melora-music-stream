@@ -69,8 +69,8 @@ export default function AdminSongsPage() {
                         song={song}
                         busy={page.busy}
                         onOpen={() => page.openOnYouTube(song)}
-                        onToggleFeature={() => void page.toggleFeature(song)}
-                        onTogglePublished={() => void page.togglePublished(song)}
+                        onToggleFeature={() => page.toggleFeature(song)}
+                        onTogglePublished={() => page.togglePublished(song)}
                         onEdit={() => dialogs.setEditing(song)}
                         onDelete={() => dialogs.setDeleting(song)}
                     />

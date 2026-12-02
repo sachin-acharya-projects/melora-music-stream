@@ -43,9 +43,9 @@ export function useAdminSongsPage() {
         openOnYouTube: (song: AdminSong) =>
             window.open(`https://www.youtube.com/watch?v=${song.id}`, "_blank", "noopener,noreferrer"),
         toggleFeature: (song: AdminSong) =>
-            actions.featureSong.mutateAsync({ id: song.id, featured: !song.is_featured }),
+            actions.featureSong.mutate({ id: song.id, featured: !song.is_featured }),
         togglePublished: (song: AdminSong) =>
-            actions.publishSong.mutateAsync({ id: song.id, published: !song.is_published }),
+            actions.publishSong.mutate({ id: song.id, published: !song.is_published }),
         deleteSong: (song: AdminSong) => actions.deleteSong.mutate(song.id),
     }
 }

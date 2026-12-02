@@ -1,332 +1,92 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
+import { AdminBugDialog } from "@/features/admin/components/bugs/admin-bug-dialog"
+import { BUG_STATUS_OPTIONS } from "@/features/admin/lib/bug-status-options"
+import { AdminBugRow } from "@/features/admin/components/bugs/admin-bug-row"
+import { ScreenshotLightbox } from "@/features/admin/components/bugs/screenshot-lightbox"
+import { AdminPageHeader } from "@/features/admin/components/common/admin-page-header"
+import { useAdminBugsPage } from "@/features/admin/hooks/use-admin-bugs-page"
+import { useTitle } from "@/shared/hooks/use-title"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { Pagination } from "@/shared/ui/pagination"
+import { QueryState } from "@/shared/ui/query-state"
 import { SortSelect } from "@/shared/ui/sort-select"
-import { BugSeverityBadge, BugStatusBadge, bugReportsService } from "@/features/bug-reports"
-import type { BugReport, BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { Bug, ChevronLeft, ChevronRight, Loader2, Trash2 } from "lucide-react"
-import { useState } from "react"
-import { toast } from "react-toastify"
+import type { BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+import { Bug } from "lucide-react"
 
-const PAGE_SIZE = 20
-
-interface FailedNetworkRequest {
-    timestamp: string
-    method: string
-    url: string
-    status: number | null
-    duration_ms: number | null
-    message: string
-    request_payload: string | null
-    response: string | null
-}
-
-const SEVERITY_FILTERS: (BugReportSeverity | "")[] = ["", "low", "medium", "high", "critical"]
-
-const STATUS_OPTIONS: { value: BugReportStatus; label: string }[] = [
-    { value: "pending", label: "Pending" },
-    { value: "in_progress", label: "In Progress" },
-    { value: "resolved", label: "Resolved" },
+const SEVERITY_OPTIONS: { value: BugReportSeverity | ""; label: string }[] = [
+    { value: "", label: "All severities" },
+    { value: "low", label: "Low" },
+    { value: "medium", label: "Medium" },
+    { value: "high", label: "High" },
+    { value: "critical", label: "Critical" },
 ]
 
-export default function AdminBugs() {
-    const queryClient = useQueryClient()
-    const [statusFilter, setStatusFilter] = useState<BugReportStatus | "">("")
-    const [severityFilter, setSeverityFilter] = useState<BugReportSeverity | "">("")
-    const [page, setPage] = useState(1)
-    const [detail, setDetail] = useState<BugReport | null>(null)
-    const [lightbox, setLightbox] = useState<string | null>(null)
-
-    const bugs = useQuery({
-        queryKey: ["admin", "bugs", { status: statusFilter, severity: severityFilter, page }],
-        queryFn: () =>
-            bugReportsService.listAll({
-                status: statusFilter || undefined,
-                severity: severityFilter || undefined,
-                page,
-                page_size: PAGE_SIZE,
-            }),
-    })
-
-    const invalidate = () => {
-        queryClient.invalidateQueries({ queryKey: ["admin", "bugs"] })
-    }
-
-    const updateStatus = useMutation({
-        mutationFn: ({ id, status }: { id: string; status: BugReportStatus }) =>
-            bugReportsService.updateStatus(id, status),
-        onSuccess: (report) => {
-            setDetail(report)
-            invalidate()
-            toast.success(`Marked "${report.title}" as ${report.status}`)
-        },
-        onError: () => toast.error("Failed to update status"),
-    })
-
-    const remove = useMutation({
-        mutationFn: (id: string) => bugReportsService.deleteReport(id),
-        onSuccess: () => {
-            setDetail(null)
-            invalidate()
-            toast.success("Bug report deleted")
-        },
-        onError: () => toast.error("Failed to delete bug report"),
-    })
-
-    const totalPages = Math.max(1, Math.ceil((bugs.data?.total ?? 0) / PAGE_SIZE))
-    const items = bugs.data?.items ?? []
+export default function AdminBugsPage() {
+    useTitle("Admin · Bug reports")
+    const page = useAdminBugsPage()
+    const { detail } = page
 
     return (
         <AdminLayout>
-            <div className='mb-6'>
-                <h1 className='text-3xl font-bold dark:text-white'>
-                    Bug <span className='text-red-500'>Reports</span>
-                </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                    Review user reports, update their status and clean up resolved ones
-                </p>
-            </div>
+            <AdminPageHeader
+                title='Bug'
+                accent='Reports'
+                description='Review user reports, update their status and clean up resolved ones'
+            />
 
             <div className='mb-4 flex flex-wrap items-center gap-3'>
-                <SortSelect value={statusFilter} onChange={(value) => { setStatusFilter(value as BugReportStatus | ""); setPage(1) }} options={[{ value: "", label: "All statuses" }, ...STATUS_OPTIONS]} />
-                <SortSelect value={severityFilter} onChange={(value) => { setSeverityFilter(value as BugReportSeverity | ""); setPage(1) }} options={[{ value: "", label: "All severities" }, ...SEVERITY_FILTERS.filter((value) => value !== "").map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))]} />
-                <span className='text-sm text-gray-500 dark:text-gray-400'>
-                    {bugs.data?.total ?? 0} report{(bugs.data?.total ?? 0) === 1 ? "" : "s"}
+                <SortSelect
+                    value={page.statusFilter}
+                    onChange={(value) => page.setStatusFilter(value as BugReportStatus | "")}
+                    options={[{ value: "", label: "All statuses" }, ...BUG_STATUS_OPTIONS]}
+                />
+                <SortSelect
+                    value={page.severityFilter}
+                    onChange={(value) => page.setSeverityFilter(value as BugReportSeverity | "")}
+                    options={SEVERITY_OPTIONS}
+                />
+                <span className='text-sm text-fg-muted'>
+                    {page.total} report{page.total === 1 ? "" : "s"}
                 </span>
             </div>
 
-            {bugs.isLoading ? (
-                <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
-                </div>
-            ) : items.length === 0 ? (
-                <div className='dark:bg-card flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white py-16 text-center dark:border-white/10'>
-                    <span className='flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Bug className='h-7 w-7 text-red-500' />
-                    </span>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        {statusFilter || severityFilter ? "No reports match the filters" : "No bug reports yet"}
-                    </p>
-                </div>
-            ) : (
-                <>
-                    <div className='dark:bg-card overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10'>
-                        <div className='divide-y divide-gray-100 dark:divide-white/5'>
-                            {items.map((report) => (
-                                <div
-                                    key={report.id}
-                                    onClick={() => setDetail(report)}
-                                    className='flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5'
-                                >
-                                    <div className='min-w-0 flex-1'>
-                                        <p className='truncate font-semibold dark:text-white'>
-                                            {report.title}
-                                        </p>
-                                        <p className='truncate text-sm text-gray-500 dark:text-gray-400'>
-                                            {report.description || "No description provided."}
-                                        </p>
-                                        <p className='mt-0.5 text-xs text-gray-400 dark:text-gray-500'>
-                                            {new Date(report.created_at).toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className='flex shrink-0 flex-wrap items-center gap-2'>
-                                        <BugSeverityBadge severity={report.severity} />
-                                        <BugStatusBadge status={report.status} />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className='mt-6 flex items-center justify-center gap-3'>
-                        <button
-                            onClick={() => setPage((p) => Math.max(1, p - 1))}
-                            disabled={page <= 1}
-                            className='flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium transition-colors hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-black dark:text-white'
-                        >
-                            <ChevronLeft className='h-4 w-4' />
-                            Previous
-                        </button>
-                        <span className='text-sm text-gray-500 dark:text-gray-400'>
-                            Page {page} of {totalPages}
-                        </span>
-                        <button
-                            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                            disabled={page >= totalPages}
-                            className='flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium transition-colors hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-black dark:text-white'
-                        >
-                            Next
-                            <ChevronRight className='h-4 w-4' />
-                        </button>
-                    </div>
-                </>
-            )}
-
-            {detail && (
-                <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4'
-                    onClick={() => setDetail(null)}
-                >
-                    <div
-                        className='dark:bg-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10'
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className='mb-4 flex items-start justify-between gap-4'>
-                            <div>
-                                <h2 className='text-lg font-bold dark:text-white'>{detail.title}</h2>
-                                <div className='mt-2 flex flex-wrap items-center gap-2'>
-                                    <BugSeverityBadge severity={detail.severity} />
-                                    <BugStatusBadge status={detail.status} />
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => setDetail(null)}
-                                className='flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-gray-500 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-gray-300'
-                                aria-label='Close'
-                            >
-                                ×
-                            </button>
-                        </div>
-
-                        {detail.screenshot_url && (
-                            <div className='mb-4 overflow-hidden rounded-xl border border-gray-200 dark:border-white/10'>
-                                <button
-                                    type='button'
-                                    onClick={() => setLightbox(detail.screenshot_url)}
-                                    className='group relative block w-full cursor-zoom-in'
-                                    title='View full size'
-                                >
-                                    <img
-                                        src={detail.screenshot_url}
-                                        alt='Reported screenshot'
-                                        className='w-full'
-                                    />
-                                    <span className='absolute right-2 bottom-2 rounded-md bg-black/60 px-2 py-1 text-[11px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100'>
-                                        View full size
-                                    </span>
-                                </button>
-                            </div>
-                        )}
-
-                        <p className='whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300'>
-                            {detail.description || "No description provided."}
-                        </p>
-
-                        {(() => {
-                            const context = (detail.network_context ?? null) as {
-                                failed_requests?: FailedNetworkRequest[]
-                            } | null
-                            const requests = context?.failed_requests ?? []
-                            if (requests.length === 0) return null
-                            return (
-                                <div className='mt-4'>
-                                    <h3 className='mb-2 text-sm font-bold text-gray-700 dark:text-gray-300'>
-                                        Network context
-                                        <span className='ml-2 font-normal text-gray-400'>
-                                            {requests.length} failed request{requests.length === 1 ? "" : "s"}
-                                        </span>
-                                    </h3>
-                                    <div className='space-y-3'>
-                                        {requests.map((request, index) => (
-                                            <div
-                                                key={index}
-                                                className='overflow-hidden rounded-xl border border-gray-200 dark:border-white/10'
-                                            >
-                                                <div className='flex flex-wrap items-center gap-2 border-b border-gray-100 bg-black/[0.03] px-3 py-2 dark:border-white/5 dark:bg-white/5'>
-                                                    <span className='rounded bg-gray-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white'>
-                                                        {request.method}
-                                                    </span>
-                                                    <span className='min-w-0 flex-1 truncate font-mono text-xs text-gray-700 dark:text-gray-300'>
-                                                        {request.url}
-                                                    </span>
-                                                    <span
-                                                        className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-                                                            request.status
-                                                                ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
-                                                                : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300"
-                                                        }`}
-                                                    >
-                                                        {request.status ?? "network"}
-                                                    </span>
-                                                </div>
-                                                <div className='space-y-1 px-3 py-2'>
-                                                    <p className='text-[11px] text-gray-400 dark:text-gray-500'>
-                                                        {request.message}
-                                                        {request.duration_ms != null &&
-                                                            ` · ${request.duration_ms}ms`}
-                                                        {` · ${new Date(request.timestamp).toLocaleString()}`}
-                                                    </p>
-                                                    {request.request_payload && (
-                                                        <pre className='max-h-24 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/[0.04] px-2 py-1.5 font-mono text-[11px] text-gray-600 dark:bg-white/5 dark:text-gray-300'>
-                                                            <span className='font-semibold'>Request:</span>{" "}
-                                                            {request.request_payload}
-                                                        </pre>
-                                                    )}
-                                                    {request.response && (
-                                                        <pre className='max-h-24 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/[0.04] px-2 py-1.5 font-mono text-[11px] text-gray-600 dark:bg-white/5 dark:text-gray-300'>
-                                                            <span className='font-semibold'>Response:</span>{" "}
-                                                            {request.response}
-                                                        </pre>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )
-                        })()}
-
-                        <div className='mt-4 border-t border-gray-100 pt-3 text-xs text-gray-400 dark:border-white/5 dark:text-gray-500'>
-                            Submitted {new Date(detail.created_at).toLocaleString()}
-                            {detail.resolved_at &&
-                                ` · Resolved ${new Date(detail.resolved_at).toLocaleString()}`}
-                        </div>
-
-                        <div className='mt-4 flex flex-wrap items-center justify-between gap-3'>
-                            <SortSelect value={detail.status} onChange={(value) => { void updateStatus.mutateAsync({ id: detail.id, status: value as BugReportStatus }) }} options={STATUS_OPTIONS} disabled={updateStatus.isPending} />
-                            <button
-                                onClick={() => void remove.mutateAsync(detail.id)}
-                                disabled={remove.isPending}
-                                className='flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:bg-black dark:hover:bg-red-950'
-                            >
-                                <Trash2 className='h-4 w-4' />
-                                Delete
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {lightbox && (
-                <div
-                    className='fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4'
-                    onClick={() => setLightbox(null)}
-                >
-                    <img
-                        src={lightbox}
-                        alt='Reported screenshot, full size'
-                        draggable={false}
-                        className='max-h-full max-w-full object-contain'
-                        onClick={(e) => e.stopPropagation()}
+            <QueryState
+                query={page.bugs}
+                isEmpty={page.items.length === 0}
+                empty={
+                    <EmptyState
+                        icon={Bug}
+                        title={
+                            page.statusFilter || page.severityFilter
+                                ? "No reports match the filters"
+                                : "No bug reports yet"
+                        }
+                        className='rounded-2xl border border-ink-200 bg-surface py-16 dark:border-white/10'
                     />
-                    <div className='absolute top-4 right-4 flex items-center gap-2'>
-                        <a
-                            href={lightbox}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            className='cursor-pointer rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-white/20'
-                        >
-                            Open in new tab
-                        </a>
-                        <button
-                            onClick={() => setLightbox(null)}
-                            className='flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-lg text-white transition-colors hover:bg-white/20'
-                            aria-label='Close full-size view'
-                        >
-                            ×
-                        </button>
-                    </div>
-                </div>
-            )}
+                }
+            >
+                <ul className='divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-surface dark:divide-white/5 dark:border-white/10'>
+                    {page.items.map((report) => (
+                        <AdminBugRow key={report.id} report={report} onOpen={() => page.setDetail(report)} />
+                    ))}
+                </ul>
+                <Pagination page={page.page} totalPages={page.totalPages} onPageChange={page.setPage} className='mt-6' />
+            </QueryState>
+
+            <AdminBugDialog
+                report={detail}
+                onClose={() => page.setDetail(null)}
+                onViewScreenshot={page.setLightbox}
+                onStatusChange={(status) => {
+                    if (detail) page.updateStatus.mutate({ id: detail.id, status })
+                }}
+                onDelete={() => {
+                    if (detail) page.remove.mutate(detail.id)
+                }}
+                isUpdating={page.updateStatus.isPending}
+                isDeleting={page.remove.isPending}
+            />
+            <ScreenshotLightbox src={page.lightbox} onClose={() => page.setLightbox(null)} />
         </AdminLayout>
     )
 }

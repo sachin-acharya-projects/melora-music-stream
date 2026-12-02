@@ -62,8 +62,8 @@ export default function AdminArtistsPage() {
                         key={artist.id}
                         artist={artist}
                         busy={page.busy}
-                        onToggleFeature={() => void page.toggleFeature(artist)}
-                        onTogglePublished={() => void page.togglePublished(artist)}
+                        onToggleFeature={() => page.toggleFeature(artist)}
+                        onTogglePublished={() => page.togglePublished(artist)}
                         onEdit={() => dialogs.setEditing(artist)}
                         onDelete={() => dialogs.setDeleting(artist)}
                     />
