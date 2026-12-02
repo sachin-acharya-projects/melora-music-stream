@@ -14,7 +14,7 @@ export function useArtists(options: ArtistSortOptions = {}, enabled = true) {
     return useInfiniteQuery({
         queryKey: ["artists", options],
         queryFn: ({ pageParam }) =>
-            artistService.getAll({ ...options, page: pageParam, page_size: ARTISTS_PAGE_SIZE }),
+            artistService.getAll({ ...options, page: pageParam, size: ARTISTS_PAGE_SIZE }),
         initialPageParam: 1,
         getNextPageParam: (lastPage, allPages) => {
             if (lastPage.items.length < ARTISTS_PAGE_SIZE) return undefined
@@ -47,7 +47,7 @@ export function useSuggestedArtists(enabled = true) {
         queryFn: ({ pageParam }) =>
             artistService.getSuggested({
                 page: pageParam,
-                page_size: API_LIMITS.ARTIST_SUGGESTED_PAGE,
+                size: API_LIMITS.ARTIST_SUGGESTED_PAGE,
             }),
         initialPageParam: 1,
         getNextPageParam: (lastPage, allPages) => {

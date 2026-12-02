@@ -18,11 +18,7 @@ import { apiService } from "@/services/api.service"
 import { type HistoryItem, type SearchTopResult, type Song } from "@/types"
 import { openDownload, openDownloads } from "@/utils/download"
 import { MESSAGES } from "@/utils/messages"
-import {
-    Loader2,
-    Music2,
-    Search,
-} from "lucide-react"
+import { Loader2, Music2, Search } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -129,9 +125,7 @@ export default function Home() {
 
     const recentSongs = useMemo(
         () =>
-            (recentData ?? [])
-                .map(historySongToSong)
-                .filter((song): song is Song => song !== null),
+            (recentData ?? []).map(historySongToSong).filter((song): song is Song => song !== null),
         [recentData],
     )
     const recommendedSongs = useMemo(
@@ -294,14 +288,14 @@ export default function Home() {
     const isPlaylistActionLoading = isAddingBulk || isCreating
 
     return (
-        <div className='flex flex-col items-center gap-6 md:gap-12 max-w-375 mx-auto w-full'>
+        <div className='max-w-content mx-auto flex w-full flex-col items-center gap-6 md:gap-12'>
             {/* Header */}
-            <div className='flex flex-col items-center gap-5 px-4 pt-2 md:pt-32 w-full'>
-                <h1 className='text-center text-4xl font-bold text-shadow-md dark:text-white md:text-5xl'>
-                    <span className='text-red-500'>Melora</span> Music
+            <div className='flex w-full flex-col items-center gap-5 px-4 pt-2 md:pt-32'>
+                <h1 className='text-foreground text-center text-4xl font-bold text-shadow-md md:text-5xl'>
+                    <span className='text-primary'>Melora</span> Music
                 </h1>
 
-                <p className='text-center text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground text-center'>
                     Search, discover, and stream your favorite music
                 </p>
 
@@ -322,15 +316,15 @@ export default function Home() {
                         <Link
                             key={action.to}
                             to={action.to}
-                            className='group dark:bg-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-gray-200 bg-white p-5 text-center transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-md dark:border-white/10 dark:hover:border-red-800'
+                            className='group border-border bg-card flex cursor-pointer flex-col items-center gap-2 rounded-xl border p-5 text-center transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md'
                         >
-                            <span className='flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-600 transition-colors group-hover:bg-red-600 group-hover:text-white dark:bg-red-950 dark:text-red-400'>
+                            <span className='bg-primary-soft text-primary flex h-11 w-11 items-center justify-center rounded-full transition-colors group-hover:bg-primary group-hover:text-primary-foreground'>
                                 <action.icon className='h-5 w-5' />
                             </span>
-                            <span className='text-sm font-semibold dark:text-white'>
+                            <span className='text-foreground text-sm font-semibold'>
                                 {action.label}
                             </span>
-                            <span className='text-xs text-gray-500 dark:text-gray-400'>
+                            <span className='text-muted-foreground text-xs'>
                                 {action.description}
                             </span>
                         </Link>
@@ -366,14 +360,14 @@ export default function Home() {
 
                 {!isSearchLoading && debouncedQuery && !hasSearchResults && !isError && (
                     <div className='-mt-4 flex flex-col items-center gap-4 pt-16 text-center'>
-                        <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                            <Search className='h-9 w-9 text-red-500' />
+                        <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                            <Search className='text-primary h-9 w-9' aria-hidden />
                         </span>
                         <div className='flex flex-col gap-1'>
-                            <h2 className='text-lg font-semibold dark:text-white'>
+                            <h2 className='text-foreground text-lg font-semibold'>
                                 No results found
                             </h2>
-                            <p className='text-sm text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-sm'>
                                 Nothing matched "{searchQuery}". Try a different search.
                             </p>
                         </div>
@@ -469,14 +463,14 @@ export default function Home() {
                             !recommendationsLoading &&
                             !topSongsLoading && (
                                 <div className='flex flex-col items-center gap-4 pt-16 text-center'>
-                                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                                        <Music2 className='h-9 w-9 text-red-500' />
+                                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                                        <Music2 className='text-primary h-9 w-9' aria-hidden />
                                     </span>
                                     <div className='flex flex-col gap-1'>
-                                        <h2 className='text-lg font-semibold dark:text-white'>
+                                        <h2 className='text-foreground text-lg font-semibold'>
                                             Discover new music
                                         </h2>
-                                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                        <p className='text-muted-foreground text-sm'>
                                             Search for songs, artists, or albums to start listening
                                         </p>
                                     </div>
@@ -487,12 +481,12 @@ export default function Home() {
 
                 {isSearchLoading && (
                     <div className='flex justify-center py-20'>
-                        <Loader2 className='h-10 w-10 animate-spin text-red-600' />
+                        <Loader2 className='text-primary h-10 w-10 animate-spin' aria-hidden />
                     </div>
                 )}
 
                 {isError && (
-                    <div className='-mt-4 text-center text-red-500'>
+                    <div className='text-primary -mt-4 text-center'>
                         Search failed. Please try again.
                     </div>
                 )}

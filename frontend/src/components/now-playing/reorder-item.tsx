@@ -42,15 +42,15 @@ export function ReorderItem({
         <Reorder.Item value={item} dragListener={false} dragControls={controls} className='w-full'>
             <div
                 className={cn(
-                    "flex w-full items-center gap-2 rounded-2xl p-2 transition-all select-none",
+                    "flex w-full items-center gap-2 rounded-lg p-2 transition-all select-none",
                     isActive
-                        ? "bg-red-50 text-red-600 shadow-sm dark:bg-red-100/20"
-                        : "hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5",
+                        ? "bg-primary-soft text-primary shadow-sm"
+                        : "hover:bg-secondary text-foreground",
                 )}
             >
                 <div
                     onPointerDown={(e) => controls.start(e)}
-                    className='drag-handle p-2 text-gray-400 hover:text-gray-600 active:cursor-grabbing dark:hover:text-gray-200'
+                    className='drag-handle text-muted-foreground hover:text-foreground p-2 active:cursor-grabbing'
                 >
                     <GripVertical className='h-4 w-4' />
                 </div>
@@ -60,25 +60,23 @@ export function ReorderItem({
                     onClick={onSelect}
                     className='flex min-w-0 flex-1 cursor-pointer items-center gap-4 text-left'
                 >
-                    <div className='relative h-14 w-14 shrink-0 overflow-hidden rounded-xl'>
+                    <div className='relative h-14 w-14 shrink-0 overflow-hidden rounded-lg'>
                         <SongThumb song={item} />
                         {isActive && isPlaying && (
                             <div className='absolute inset-0 flex items-center justify-center bg-black/20'>
                                 <div className='flex h-4 items-end gap-0.5'>
-                                    <div className='animate-music-bar-1 w-1 bg-white' />
-                                    <div className='animate-music-bar-2 w-1 bg-white' />
-                                    <div className='animate-music-bar-3 w-1 bg-white' />
+                                    <div className='animate-music-bar-1 bg-primary w-1' />
+                                    <div className='animate-music-bar-2 bg-primary w-1' />
+                                    <div className='animate-music-bar-3 bg-primary w-1' />
                                 </div>
                             </div>
                         )}
                     </div>
                     <div className='min-w-0 flex-1 overflow-hidden'>
-                        <p className='truncate font-semibold dark:text-white'>{item.title}</p>
-                        <p className='truncate text-xs opacity-70 dark:text-gray-400'>
-                            {item.uploader}
-                        </p>
+                        <p className='text-foreground truncate font-semibold'>{item.title}</p>
+                        <p className='text-muted-foreground truncate text-xs'>{item.uploader}</p>
                     </div>
-                    <span className='pr-2 text-xs whitespace-nowrap opacity-60 dark:text-gray-500'>
+                    <span className='text-muted-foreground pr-2 text-xs whitespace-nowrap'>
                         {formatDuration(item.duration)}
                     </span>
                 </button>

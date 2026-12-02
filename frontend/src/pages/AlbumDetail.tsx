@@ -13,14 +13,14 @@ export default function AlbumDetail() {
     const unfavoriteAlbum = useUnfavoriteAlbum()
 
     if (isLoading) {
-        return <p className='p-6 text-gray-500 dark:text-gray-400'>Loading album…</p>
+        return <p className='text-muted-foreground p-6'>Loading album…</p>
     }
 
     if (!data) {
         return (
             <div className='p-10 text-center'>
-                <p className='text-gray-500 dark:text-gray-400'>Album not found.</p>
-                <Link to='/playlists' className='mt-2 inline-block text-red-500'>
+                <p className='text-muted-foreground'>Album not found.</p>
+                <Link to='/playlists' className='text-primary mt-2 inline-block'>
                     Back to search
                 </Link>
             </div>
@@ -49,10 +49,10 @@ export default function AlbumDetail() {
     }
 
     return (
-        <div className='p-6'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <Link
                 to='/'
-                className='mb-6 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-red-500 dark:text-gray-400'
+                className='text-muted-foreground hover:text-primary mb-6 inline-flex items-center gap-2 text-sm transition-colors'
             >
                 <ArrowLeft className='h-4 w-4' />
                 Back to search
@@ -65,26 +65,26 @@ export default function AlbumDetail() {
                             src={album.thumbnail_url}
                             alt={album.title}
                             referrerPolicy='no-referrer'
-                            className='aspect-square w-full rounded-lg object-cover'
+                            className='aspect-square w-full rounded-lg object-cover shadow-lg'
                         />
                     ) : (
-                        <div className='flex aspect-square w-full items-center justify-center rounded-lg bg-gray-100 dark:bg-white/10'>
-                            <Music2 className='h-12 w-12 text-gray-400' />
+                        <div className='bg-primary-soft flex aspect-square w-full items-center justify-center rounded-lg'>
+                            <Music2 className='text-primary h-12 w-12' aria-hidden />
                         </div>
                     )}
                 </div>
                 <div className='flex flex-col justify-end gap-3'>
-                    <span className='text-xs uppercase tracking-wide text-gray-400'>Album</span>
-                    <h1 className='text-3xl font-bold dark:text-white'>{album.title}</h1>
+                    <span className='text-primary text-xs tracking-wide uppercase'>Album</span>
+                    <h1 className='text-foreground text-3xl font-bold'>{album.title}</h1>
                     {album.artist_name && (
-                        <p className='text-gray-500 dark:text-gray-400'>{album.artist_name}</p>
+                        <p className='text-muted-foreground'>{album.artist_name}</p>
                     )}
                     <div className='mt-2 flex items-center gap-3'>
                         <button
                             type='button'
                             onClick={playAll}
                             disabled={!tracks.length}
-                            className='flex items-center gap-2 rounded-full bg-red-500 px-5 py-2.5 font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50'
+                            className='bg-primary text-primary-foreground hover:bg-primary-hover flex items-center gap-2 rounded-md px-5 py-2.5 font-medium transition-colors disabled:opacity-50'
                         >
                             <Play className='h-4 w-4 fill-current' />
                             Play all
@@ -99,10 +99,10 @@ export default function AlbumDetail() {
                                           payload: toFavoritePayload(payload),
                                       })
                             }
-                            className='flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/10'
+                            className='border-border bg-card text-foreground hover:bg-secondary flex items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors'
                         >
                             <Heart
-                                className={`h-4 w-4 ${is_favorite ? "fill-current text-red-500" : ""}`}
+                                className={`h-4 w-4 ${is_favorite ? "text-primary fill-current" : ""}`}
                             />
                             {is_favorite ? "Favorited" : "Favorite"}
                         </button>
@@ -110,34 +110,34 @@ export default function AlbumDetail() {
                 </div>
             </div>
 
-            <h2 className='mb-3 text-lg font-semibold dark:text-white'>Tracks</h2>
+            <h2 className='text-foreground mb-3 text-lg font-semibold'>Tracks</h2>
             {tracks.length === 0 ? (
-                <p className='text-gray-500 dark:text-gray-400'>No tracks available.</p>
+                <p className='text-muted-foreground'>No tracks available.</p>
             ) : (
                 <ul className='flex flex-col'>
                     {tracks.map((track, index) => (
                         <li
                             key={track.id ?? index}
-                            className='flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-black/5 dark:hover:bg-white/5'
+                            className='hover:bg-secondary flex items-center gap-3 rounded-lg px-2 py-2 transition-colors'
                         >
                             <button
                                 type='button'
                                 onClick={() => playTrack(index)}
-                                className='flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-red-500 text-white'
-                                title={`Play ${track.title}`}
+                                className='bg-primary text-primary-foreground flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full'
+                                aria-label={`Play ${track.title}`}
                             >
                                 <Play className='h-4 w-4 fill-current' />
                             </button>
                             <div className='min-w-0 flex-1'>
-                                <p className='line-clamp-1 text-sm font-medium dark:text-white'>
+                                <p className='text-foreground line-clamp-1 text-sm font-medium'>
                                     {track.title}
                                 </p>
-                                <p className='line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+                                <p className='text-muted-foreground line-clamp-1 text-xs'>
                                     {track.uploader ?? ""}
                                 </p>
                             </div>
                             {typeof track.duration === "number" && (
-                                <span className='text-xs text-gray-400'>
+                                <span className='text-muted-foreground text-xs'>
                                     {Math.floor(track.duration / 60)}:
                                     {String(track.duration % 60).padStart(2, "0")}
                                 </span>

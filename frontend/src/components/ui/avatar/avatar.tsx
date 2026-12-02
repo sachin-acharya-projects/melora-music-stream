@@ -40,14 +40,12 @@ export default function Avatar({ src, name, size = 40, className = "" }: AvatarP
     return (
         <div
             aria-label={name || "User avatar"}
-            className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${
-                initials
-                    ? "bg-gradient-to-br from-red-500 to-rose-700"
-                    : "bg-neutral-300 dark:bg-neutral-700"
+            className={`flex shrink-0 items-center justify-center rounded-full font-bold ${
+                initials ? "bg-primary-soft text-primary" : "bg-surface-3 text-muted-foreground"
             } ${className}`}
             style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
         >
-            {initials || <User className='h-1/2 w-1/2 text-neutral-500 dark:text-neutral-400' />}
+            {initials || <User className='h-1/2 w-1/2' aria-hidden />}
         </div>
     )
 }

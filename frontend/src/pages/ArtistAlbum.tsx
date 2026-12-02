@@ -34,26 +34,26 @@ export default function ArtistAlbum() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <button
                 onClick={() => navigate(`/artists/${slug}`)}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='text-muted-foreground hover:text-primary mb-6 flex cursor-pointer items-center gap-1 text-sm transition-colors'
             >
                 <ChevronLeft className='h-4 w-4' /> {artist?.name ?? "Artist"}
             </button>
 
             {albumsQuery.isLoading ? (
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' aria-hidden />
                 </div>
             ) : !album ? (
                 <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Disc3 className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <Disc3 className='text-primary h-9 w-9' aria-hidden />
                     </span>
                     <div className='flex flex-col gap-1'>
-                        <h2 className='text-lg font-semibold dark:text-white'>Album not found</h2>
-                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                        <h2 className='text-foreground text-lg font-semibold'>Album not found</h2>
+                        <p className='text-muted-foreground text-sm'>
                             This album may have been removed.
                         </p>
                     </div>
@@ -74,22 +74,22 @@ export default function ArtistAlbum() {
                                         src={album.cover_image_url ?? songs[0]?.thumbnail}
                                         alt={album.name}
                                         referrerPolicy='no-referrer'
-                                        className='h-44 w-44 rounded-2xl object-cover shadow-lg sm:h-56 sm:w-56'
+                                        className='h-44 w-44 rounded-xl object-cover shadow-lg sm:h-56 sm:w-56'
                                     />
                                 ) : (
-                                    <div className='flex h-44 w-44 items-center justify-center rounded-2xl bg-gradient-to-br from-red-400 to-red-600 shadow-lg sm:h-56 sm:w-56'>
-                                        <Disc3 className='h-16 w-16 text-white' />
+                                    <div className='bg-primary-soft flex h-44 w-44 items-center justify-center rounded-xl shadow-lg sm:h-56 sm:w-56'>
+                                        <Disc3 className='text-primary h-16 w-16' aria-hidden />
                                     </div>
                                 )}
                             </div>
                             <div className='min-w-0 flex-1 text-center sm:text-left'>
-                                <p className='text-xs font-medium tracking-wide text-red-500 uppercase'>
+                                <p className='text-primary text-xs font-medium tracking-wide uppercase'>
                                     Album
                                 </p>
-                                <h1 className='m-0 text-3xl leading-none font-bold capitalize dark:text-white'>
+                                <h1 className='text-foreground m-0 text-3xl leading-none font-bold capitalize'>
                                     {album.name}
                                 </h1>
-                                <p className='mt-2 text-sm text-gray-500 dark:text-gray-400'>
+                                <p className='text-muted-foreground mt-2 text-sm'>
                                     {songs.length} {songs.length === 1 ? "song" : "songs"}
                                 </p>
                             </div>

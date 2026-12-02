@@ -48,10 +48,11 @@ export function QueueItemMenu({
                     }
                 }}
                 className={cn(
-                    "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5",
-                    open && "bg-black/5 text-red-500 dark:bg-white/5",
+                    "text-muted-foreground hover:text-primary hover:bg-secondary flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors",
+                    open && "bg-secondary text-primary",
                 )}
-                title='More actions'
+                aria-label='More actions'
+                aria-expanded={open}
             >
                 <MoreHorizontal className='h-4 w-4' />
             </button>
@@ -62,7 +63,7 @@ export function QueueItemMenu({
                         <div className='fixed inset-0 z-30' onClick={onClose} />
                         <div
                             onClick={(e) => e.stopPropagation()}
-                            className='dark:bg-card fixed z-40 w-52 overflow-hidden rounded-xl border bg-white p-1 shadow-xl dark:border-white/10'
+                            className='border-border bg-popover text-popover-foreground fixed z-40 w-52 overflow-hidden rounded-lg border p-1 shadow-xl'
                             style={{
                                 top: anchorRect.bottom + 4,
                                 right: Math.max(8, window.innerWidth - anchorRect.right),
@@ -92,7 +93,7 @@ export function QueueItemMenu({
                                 icon={Download}
                                 label='Download'
                             />
-                            <div className='my-1 border-t border-gray-100 dark:border-white/10' />
+                            <div className='border-border my-1 border-t' />
                             <MenuButton
                                 onClick={() => {
                                     onRemove()

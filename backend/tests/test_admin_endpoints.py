@@ -1,4 +1,4 @@
-from typing import Any, Callable
+from typing import Any
 
 import pytest
 from sqlalchemy.orm import Session
@@ -7,6 +7,7 @@ from app.core.config import settings
 from app.db.models.artist import ArtistModel
 from app.db.models.song import SongModel
 from app.db.models.user import UserModel, UserRole
+from app.schemas.song import Song
 from app.services.admin import AdminService
 from app.services.artist import ArtistService
 from app.services.auth import AuthService
@@ -18,8 +19,6 @@ def make_artist(db: Session, name: str) -> ArtistModel:
 
 
 def make_song(db: Session, song_id: str, uploader: str) -> SongModel:
-    from app.schemas.song import Song
-
     return SongService.upsert_song(
         db,
         Song(id=song_id, title=song_id, uploader=uploader, thumbnail="", duration=100),
@@ -81,7 +80,9 @@ def test_dashboard_requires_admin(client, auth_headers: dict[str, str]) -> None:
 # ------------------------------------------------------------------ #
 # Artists
 # ------------------------------------------------------------------ #
-def test_list_artists_includes_hidden(client, db: Session, admin_headers: dict[str, str]) -> None:
+def test_list_artists_includes_hidden(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
     artist = make_artist(db, "Radiohead")
     artist.is_published = False
     db.commit()
@@ -99,7 +100,9 @@ def test_list_artists_includes_hidden(client, db: Session, admin_headers: dict[s
     assert response.json()["total"] == 1
 
 
-def test_update_artist_metadata(client, db: Session, admin_headers: dict[str, str]) -> None:
+def test_update_artist_metadata(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
     artist = make_artist(db, "Radiohead")
     response = client.patch(
         f"/api/v1/admin/artists/{artist.id}",
@@ -111,7 +114,9 @@ def test_update_artist_metadata(client, db: Session, admin_headers: dict[str, st
     assert response.json()["genres"] == ["rock"]
 
 
-def test_feature_and_hide_artist(client, db: Session, admin_headers: dict[str, str]) -> None:
+def test_feature_and_hide_artist(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
     artist = make_artist(db, "Radiohead")
     db.commit()
 
@@ -139,7 +144,9 @@ def test_delete_artist(client, db: Session, admin_headers: dict[str, str]) -> No
     assert db.query(ArtistModel).filter(ArtistModel.id == artist_id).first() is None
 
 
-def test_artists_require_admin(client, db: Session, auth_headers: dict[str, str]) -> None:
+def test_artists_require_admin(
+    client, db: Session, auth_headers: dict[str, str]
+) -> None:
     artist = make_artist(db, "Radiohead")
     response = client.patch(
         f"/api/v1/admin/artists/{artist.id}",
@@ -158,7 +165,12 @@ def test_batch_import_aggregates_results(
     def fake_import_one(item: str, *, thumbnail: str | None) -> dict[str, Any]:
         if item == "fail":
             return {"input": item, "status": "failed", "message": "Import failed"}
-        return {"input": item, "status": "imported", "name": item, "channel_id": "UC" + item}
+        return {
+            "input": item,
+            "status": "imported",
+            "name": item,
+            "channel_id": "UC" + item,
+        }
 
     monkeypatch.setattr(AdminService, "_import_one_artist", fake_import_one)
     response = client.post(
@@ -212,13 +224,9 @@ def test_resolve_channel_by_search(monkeypatch) -> None:
     assert name == "Daft Punk"
 
 
-def test_import_one_artist_already_exists(
-    db: Session, monkeypatch
-) -> None:
+def test_import_one_artist_already_exists(db: Session, monkeypatch) -> None:
     channel_id = "UC" + "a" * 22
-    ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=channel_id
-    )
+    ArtistService.get_or_create_artist(db, "Daft Punk", youtube_channel_id=channel_id)
     db.commit()
     monkeypatch.setattr(
         "app.services.admin.SessionLocal",
@@ -229,9 +237,7 @@ def test_import_one_artist_already_exists(
         "_resolve_channel",
         lambda item: (channel_id, "Daft Punk"),
     )
-    result = AdminService._import_one_artist(
-        "Daft Punk", thumbnail=None
-    )
+    result = AdminService._import_one_artist("Daft Punk", thumbnail=None)
     assert result["status"] == "already_exists"
 
 
@@ -307,22 +313,36 @@ def test_song_feature_hide_delete(
     song = make_song(db, "song-1", "Radiohead")
     db.commit()
 
-    assert client.post(
-        f"/api/v1/admin/songs/{song.id}/feature", headers=admin_headers
-    ).json()["is_featured"] is True
-    assert client.post(
-        f"/api/v1/admin/songs/{song.id}/hide", headers=admin_headers
-    ).json()["is_published"] is False
-    assert client.post(
-        f"/api/v1/admin/songs/{song.id}/publish", headers=admin_headers
-    ).json()["is_published"] is True
-    assert client.delete(
-        f"/api/v1/admin/songs/{song.id}", headers=admin_headers
-    ).json()["deleted"] is True
+    assert (
+        client.post(
+            f"/api/v1/admin/songs/{song.id}/feature", headers=admin_headers
+        ).json()["is_featured"]
+        is True
+    )
+    assert (
+        client.post(
+            f"/api/v1/admin/songs/{song.id}/hide", headers=admin_headers
+        ).json()["is_published"]
+        is False
+    )
+    assert (
+        client.post(
+            f"/api/v1/admin/songs/{song.id}/publish", headers=admin_headers
+        ).json()["is_published"]
+        is True
+    )
+    assert (
+        client.delete(f"/api/v1/admin/songs/{song.id}", headers=admin_headers).json()[
+            "deleted"
+        ]
+        is True
+    )
     assert db.query(SongModel).filter(SongModel.id == song.id).first() is None
 
 
-def test_song_import_invalid_url(client, db: Session, admin_headers: dict[str, str]) -> None:
+def test_song_import_invalid_url(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
     response = client.post(
         "/api/v1/admin/songs/import",
         headers=admin_headers,
@@ -343,10 +363,20 @@ def test_import_playlist_to_catalog(
     monkeypatch.setattr(
         "app.services.admin.youtube_service.extract_playlist_info",
         lambda url: [
-            {"id": "existing-song", "title": "Old", "uploader": "Radiohead",
-             "thumbnail": "", "duration": 100},
-            {"id": "song-new", "title": "New", "uploader": "Coldplay",
-             "thumbnail": "", "duration": 120},
+            {
+                "id": "existing-song",
+                "title": "Old",
+                "uploader": "Radiohead",
+                "thumbnail": "",
+                "duration": 100,
+            },
+            {
+                "id": "song-new",
+                "title": "New",
+                "uploader": "Coldplay",
+                "thumbnail": "",
+                "duration": 120,
+            },
         ],
     )
     response = client.post(
@@ -405,7 +435,9 @@ def test_update_user_role_and_active(
     assert response.json()["is_active"] is False
 
 
-def test_cannot_demote_self(client, db: Session, admin_headers: dict[str, str], admin_user) -> None:
+def test_cannot_demote_self(
+    client, db: Session, admin_headers: dict[str, str], admin_user
+) -> None:
     response = client.patch(
         f"/api/v1/admin/users/{admin_user.id}",
         headers=admin_headers,
@@ -414,7 +446,9 @@ def test_cannot_demote_self(client, db: Session, admin_headers: dict[str, str], 
     assert response.status_code == 400
 
 
-def test_invalid_role_rejected(client, db: Session, admin_headers: dict[str, str], test_user) -> None:
+def test_invalid_role_rejected(
+    client, db: Session, admin_headers: dict[str, str], test_user
+) -> None:
     response = client.patch(
         f"/api/v1/admin/users/{test_user.id}",
         headers=admin_headers,
@@ -555,7 +589,9 @@ def test_unpublished_song_excluded_from_related(
     assert "song-2" not in ids
 
 
-def test_artist_songs_exclude_unpublished(client, db: Session, auth_headers: dict[str, str]) -> None:
+def test_artist_songs_exclude_unpublished(
+    client, db: Session, auth_headers: dict[str, str]
+) -> None:
     artist = make_artist(db, "Radiohead")
     make_song(db, "song-1", "Radiohead")
     hidden = make_song(db, "song-2", "Radiohead")
@@ -565,5 +601,5 @@ def test_artist_songs_exclude_unpublished(client, db: Session, auth_headers: dic
 
     response = client.get(f"/api/v1/artists/{artist.slug}/songs", headers=auth_headers)
     assert response.status_code == 200
-    ids = {item["id"] for item in response.json()}
+    ids = {item["id"] for item in response.json()["items"]}
     assert ids == {"song-1"}

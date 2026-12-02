@@ -22,13 +22,13 @@ const toSong = (item: HistoryItem): Song | null =>
 
 export default function RecentlyPlayed() {
     useTitle("Recently played")
-    const [page, setPage] = useState(1)
+    const [cursor, setCursor] = useState<string | null>(null)
+    const [history, setHistory] = useState<(string | null)[]>([])
     const setPlaylist = usePlayerStore((s) => s.setPlaylist)
 
-    const { data, isLoading } = useRecentlyPlayed({ page, page_size: ITEMS_PER_PAGE })
+    const { data, isLoading } = useRecentlyPlayed({ size: ITEMS_PER_PAGE, cursor })
     const items = data?.items ?? []
     const total = data?.total ?? 0
-    const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE))
 
     const handlePlay = (index: number) => {
         const songs = items.map(toSong).filter((s): s is Song => s !== null)
@@ -37,28 +37,44 @@ export default function RecentlyPlayed() {
         }
     }
 
+    const goNext = () => {
+        if (!data?.next_page) return
+        setHistory((h) => [...h, cursor])
+        setCursor(data.next_page)
+    }
+
+    const goPrev = () => {
+        if (history.length === 0) return
+        const prev = history[history.length - 1]
+        setHistory((h) => h.slice(0, -1))
+        setCursor(prev)
+    }
+
+    const hasPrev = history.length > 0
+    const hasNext = Boolean(data?.next_page)
+
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8'>
-                <h1 className='text-3xl font-bold dark:text-white'>
-                    Recently played <span className='text-red-500'>by you</span>
+                <h1 className='text-foreground text-3xl font-bold'>
+                    Recently played <span className='text-primary'>by you</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     {total} unique {total === 1 ? "song" : "songs"} you've listened to
                 </p>
             </div>
 
             {isLoading && items.length === 0 ? (
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' aria-hidden />
                 </div>
             ) : items.length === 0 ? (
                 <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Clock className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft text-primary flex h-20 w-20 items-center justify-center rounded-full'>
+                        <Clock className='h-9 w-9' aria-hidden />
                     </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>Nothing played yet</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    <h2 className='text-foreground text-lg font-semibold'>Nothing played yet</h2>
+                    <p className='text-muted-foreground text-sm'>
                         Songs you listen to will show up here.
                     </p>
                 </div>
@@ -79,24 +95,28 @@ export default function RecentlyPlayed() {
                 </div>
             )}
 
-            {totalPages > 1 && (
+            {(hasPrev || hasNext) && (
                 <div className='mt-8 flex items-center justify-center gap-4'>
                     <button
-                        onClick={() => setPage(Math.max(1, page - 1))}
-                        disabled={page === 1}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                        type='button'
+                        onClick={goPrev}
+                        disabled={!hasPrev}
+                        className='border-border bg-card text-foreground hover:border-primary/40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border shadow-sm transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-50'
+                        aria-label='Previous page'
                     >
-                        <ChevronLeft className='h-5 w-5' />
+                        <ChevronLeft className='h-5 w-5' aria-hidden />
                     </button>
-                    <span className='text-sm font-medium text-gray-500'>
-                        Page {page} of {totalPages}
+                    <span className='text-muted-foreground text-sm font-medium'>
+                        {items.length} of {total}
                     </span>
                     <button
-                        onClick={() => setPage(Math.min(totalPages, page + 1))}
-                        disabled={page === totalPages}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                        type='button'
+                        onClick={goNext}
+                        disabled={!hasNext}
+                        className='border-border bg-card text-foreground hover:border-primary/40 flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border shadow-sm transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-50'
+                        aria-label='Next page'
                     >
-                        <ChevronRight className='h-5 w-5' />
+                        <ChevronRight className='h-5 w-5' aria-hidden />
                     </button>
                 </div>
             )}

@@ -71,7 +71,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
             accumulated += word.length + 1
             const isWordActive = progress >= wordStart
             return (
-                <span key={index} className={cn(isWordActive && "font-bold text-red-500")}>
+                <span key={index} className={cn(isWordActive && "text-primary font-bold")}>
                     {word}
                     {index < words.length - 1 ? " " : ""}
                 </span>
@@ -82,8 +82,8 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isLoading) {
         return (
             <div className='flex flex-col items-center gap-3 py-16'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-600' />
-                <p className='text-sm text-gray-500 dark:text-gray-400'>Loading lyrics...</p>
+                <Loader2 className='text-primary h-8 w-8 animate-spin' aria-hidden />
+                <p className='text-muted-foreground text-sm'>Loading lyrics...</p>
             </div>
         )
     }
@@ -91,11 +91,11 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isError || lines.length === 0) {
         return (
             <div className='flex flex-col items-center gap-2 py-16 text-center'>
-                <Music2 className='h-8 w-8 text-gray-400' />
-                <p className='text-sm font-medium text-gray-500 dark:text-gray-400'>
-                    No lyrics found
+                <Music2 className='text-muted-foreground h-8 w-8' aria-hidden />
+                <p className='text-foreground text-sm font-medium'>No lyrics found</p>
+                <p className='text-muted-foreground text-xs'>
+                    Lyrics couldn't be found for this track.
                 </p>
-                <p className='text-xs text-gray-400'>Lyrics couldn't be found for this track.</p>
             </div>
         )
     }
@@ -105,22 +105,22 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
             <div className='flex items-center justify-between'>
                 {source === "captions" ? (
                     <span
-                        title='Captions are auto-generated from the video and may differ from the official lyrics.'
+                        aria-label='Captions are auto-generated from the video and may differ from the official lyrics.'
                         className='flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
                     >
                         <Captions className='h-3 w-3' /> Auto-generated captions
                     </span>
                 ) : (
-                    <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                    <p className='text-muted-foreground text-xs font-medium'>
                         {synced ? "Synced lyrics" : "Lyrics · approximate sync"}
                     </p>
                 )}
-                <p className='text-xs text-gray-400'>{song.uploader}</p>
+                <p className='text-muted-foreground text-xs'>{song.uploader}</p>
             </div>
 
             <div
                 ref={containerRef}
-                className='flex max-h-[55vh] scrollbar-thin scrollbar-thumb-gray-200 flex-col gap-3 overflow-y-auto px-1 py-2 dark:scrollbar-thumb-white/10'
+                className='scrollbar-thumb-muted flex max-h-[55vh] scrollbar-thin flex-col gap-3 overflow-y-auto px-1 py-2'
             >
                 {timedLines.map((line, index) => {
                     const isActive = index === activeIndex
@@ -140,10 +140,10 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                             className={cn(
                                 "text-base leading-relaxed transition-colors duration-300",
                                 isActive
-                                    ? "font-medium text-gray-700 dark:text-gray-100"
+                                    ? "text-foreground font-medium"
                                     : seekable
-                                      ? "cursor-pointer text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                                      : "text-gray-500 dark:text-gray-400",
+                                      ? "text-muted-foreground hover:text-foreground cursor-pointer"
+                                      : "text-muted-foreground",
                             )}
                         >
                             {isActive ? renderWords(line.text, lineTime, lineEnd) : line.text}

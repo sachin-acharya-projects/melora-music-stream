@@ -105,7 +105,10 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
         <div>
             <div className='mb-5 flex flex-wrap items-center justify-between gap-4'>
                 <div className='relative'>
-                    <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                    <Search
+                        className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2'
+                        aria-hidden
+                    />
                     <input
                         type='text'
                         value={search}
@@ -114,7 +117,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                             setCurrentPage(1)
                         }}
                         placeholder='Search songs...'
-                        className='dark:bg-card h-11 w-64 rounded-xl border bg-white pr-4 pl-10 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                        aria-label='Search songs'
+                        className='border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:outline-ring h-11 w-64 rounded-md border pr-4 pl-10 text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2'
                     />
                 </div>
 
@@ -132,12 +136,12 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                             setIsPaginated(!isPaginated)
                             setCurrentPage(1)
                         }}
-                        className={`flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium shadow-sm transition-all ${
+                        className={`flex h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-all ${
                             !isPaginated
-                                ? "border-red-500 bg-red-500 text-white dark:bg-red-600"
-                                : "dark:bg-card border-gray-200 bg-white text-gray-700 hover:border-red-200 dark:border-white/10 dark:text-white"
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-border bg-card text-foreground hover:bg-secondary"
                         }`}
-                        title={
+                        aria-label={
                             isPaginated
                                 ? "Disable pagination to view all songs"
                                 : "Enable pagination"
@@ -152,17 +156,17 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
 
             {isLoading ? (
                 <div className='flex justify-center pt-12'>
-                    <Loader2 className='h-10 w-10 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-10 w-10 animate-spin' aria-hidden />
                 </div>
             ) : filtered.length === 0 ? (
                 <div className='flex flex-col items-center gap-4 py-12 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <ListMusic className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <ListMusic className='text-primary h-9 w-9' aria-hidden />
                     </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>
+                    <h2 className='text-foreground text-lg font-semibold'>
                         {search ? "No songs found" : "No songs yet"}
                     </h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='text-muted-foreground text-sm'>
                         {search
                             ? `Nothing matched "${search}". Try a different search.`
                             : "Songs will appear here once available."}
@@ -182,7 +186,7 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                             return viewMode === "grid" ? (
                                 <div
                                     key={song.id}
-                                    className='dark:bg-card group relative cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-white transition-all hover:border-red-300 dark:border-white/10'
+                                    className='border-border bg-card group hover:border-primary/30 relative cursor-pointer overflow-hidden rounded-lg border transition-all'
                                     onClick={() => handlePlay(globalIndex)}
                                 >
                                     <div className='relative aspect-video w-full overflow-hidden'>
@@ -193,8 +197,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                     e.stopPropagation()
                                                     handlePlay(globalIndex)
                                                 }}
-                                                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform hover:scale-110'
-                                                title='Play Now'
+                                                className='bg-primary text-primary-foreground flex h-10 w-10 cursor-pointer items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105'
+                                                aria-label='Play now'
                                             >
                                                 <Play className='h-5 w-5 translate-x-0.5 fill-current' />
                                             </button>
@@ -203,8 +207,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                     e.stopPropagation()
                                                     handleAddToQueue(song)
                                                 }}
-                                                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                                title='Add to Queue'
+                                                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105'
+                                                aria-label='Add to queue'
                                             >
                                                 <ListMusic className='h-5 w-5' />
                                             </button>
@@ -216,8 +220,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                         "_blank",
                                                     )
                                                 }}
-                                                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                                title='Download MP3'
+                                                className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-105'
+                                                aria-label='Download MP3'
                                             >
                                                 <Download className='h-5 w-5' />
                                             </button>
@@ -227,10 +231,10 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                         </span>
                                     </div>
                                     <div className='p-3'>
-                                        <h3 className='line-clamp-2 text-sm font-semibold dark:text-white'>
+                                        <h3 className='text-foreground line-clamp-2 text-sm font-semibold'>
                                             {song.title || "Unknown Title"}
                                         </h3>
-                                        <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+                                        <p className='text-muted-foreground mt-1 text-xs'>
                                             {song.uploader || "Unknown Artist"}
                                         </p>
                                     </div>
@@ -239,9 +243,9 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                 <div
                                     key={song.id}
                                     onClick={() => handlePlay(globalIndex)}
-                                    className='group dark:bg-card flex cursor-pointer items-center gap-4 rounded-xl border border-gray-100 bg-white p-2 transition-all hover:border-red-200 dark:border-white/10'
+                                    className='border-border bg-card group hover:border-primary/30 flex cursor-pointer items-center gap-4 rounded-lg border p-2 transition-all'
                                 >
-                                    <div className='relative h-14 w-24 shrink-0 overflow-hidden rounded-lg'>
+                                    <div className='relative h-14 w-24 shrink-0 overflow-hidden rounded-md'>
                                         <SongThumb song={song} />
                                         <div className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                             <button
@@ -249,22 +253,23 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                     e.stopPropagation()
                                                     handlePlay(globalIndex)
                                                 }}
-                                                className='cursor-pointer rounded-full bg-red-600 p-1.5 text-white shadow-lg'
+                                                className='bg-primary text-primary-foreground cursor-pointer rounded-full p-1.5 shadow-lg'
+                                                aria-label='Play now'
                                             >
                                                 <Play className='h-4 w-4 translate-x-0.5 fill-current' />
                                             </button>
                                         </div>
                                     </div>
                                     <div className='min-w-0 flex-1'>
-                                        <h3 className='truncate text-sm font-semibold dark:text-white'>
+                                        <h3 className='text-foreground truncate text-sm font-semibold'>
                                             {song.title || "Unknown Title"}
                                         </h3>
-                                        <p className='truncate text-xs text-gray-500 dark:text-gray-400'>
+                                        <p className='text-muted-foreground truncate text-xs'>
                                             {song.uploader || "Unknown Artist"}
                                         </p>
                                     </div>
                                     <div className='flex items-center gap-2 pr-2'>
-                                        <span className='mr-2 text-xs font-medium text-gray-400'>
+                                        <span className='text-muted-foreground mr-2 text-xs font-medium'>
                                             {formatDuration(song.duration)}
                                         </span>
                                         <button
@@ -272,8 +277,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                 e.stopPropagation()
                                                 handleAddToQueue(song)
                                             }}
-                                            className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
-                                            title='Add to Queue'
+                                            className='text-muted-foreground hover:text-primary hover:bg-secondary flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors'
+                                            aria-label='Add to queue'
                                         >
                                             <ListMusic className='h-4 w-4' />
                                         </button>
@@ -285,8 +290,8 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                                     "_blank",
                                                 )
                                             }}
-                                            className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
-                                            title='Download'
+                                            className='text-muted-foreground hover:text-primary hover:bg-secondary flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors'
+                                            aria-label='Download'
                                         >
                                             <Download className='h-4 w-4' />
                                         </button>
@@ -301,17 +306,19 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                             <button
                                 onClick={() => setCurrentPage(Math.max(1, safePage - 1))}
                                 disabled={safePage === 1}
-                                className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                                className='border-border bg-card text-foreground flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border disabled:cursor-not-allowed disabled:opacity-50'
+                                aria-label='Previous page'
                             >
                                 <ChevronLeft className='h-5 w-5' />
                             </button>
-                            <span className='text-sm font-medium text-gray-500'>
+                            <span className='text-muted-foreground text-sm font-medium'>
                                 Page {safePage} of {totalPages}
                             </span>
                             <button
                                 onClick={() => setCurrentPage(Math.min(totalPages, safePage + 1))}
                                 disabled={safePage === totalPages}
-                                className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                                className='border-border bg-card text-foreground flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border disabled:cursor-not-allowed disabled:opacity-50'
+                                aria-label='Next page'
                             >
                                 <ChevronRight className='h-5 w-5' />
                             </button>

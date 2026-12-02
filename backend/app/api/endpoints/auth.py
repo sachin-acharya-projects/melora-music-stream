@@ -34,12 +34,21 @@ async def login(request: Request) -> RedirectResponse | HTMLResponse:
     redirect = request.query_params.get("redirect")
     if redirect and str(redirect).startswith("com.melora.app://"):
         request.session["oauth_redirect"] = str(redirect)
+    # Legacy web UI signals itself via ?ui=legacy so the OAuth callback can be
+    # built under FRONTEND_LEGACY_PATH (e.g. /legacy/auth/callback).
+    if request.query_params.get("ui") == "legacy":
+        request.session["oauth_ui"] = "legacy"
+    elif "oauth_ui" in request.session:
+        del request.session["oauth_ui"]
     pending_url = _pending_oauth_url(request)
-    google_redirect = (
-        RedirectResponse(url=pending_url)
-        if pending_url
-        else await oauth.google.authorize_redirect(request, settings.GOOGLE_REDIRECT_URI)  # type: ignore[no-any-return]
-    )
+    if pending_url:
+        google_redirect: RedirectResponse | HTMLResponse = RedirectResponse(
+            url=pending_url
+        )
+    else:
+        google_redirect = await oauth.google.authorize_redirect(
+            request, settings.GOOGLE_REDIRECT_URI
+        )
     # When launched from the app via an external-browser intent, Chrome defers
     # automatic top-level 302 redirects to another origin until a user gesture,
     # so the consent screen never appears on the first load (a refresh "fixes"
@@ -77,7 +86,8 @@ def _pending_oauth_url(request: Request) -> str | None:
             continue
         data = value.get("data")
         if isinstance(data, dict) and data.get("url"):
-            return data["url"]
+            url = data["url"]
+            return url if isinstance(url, str) else None
     return None
 
 
@@ -95,7 +105,7 @@ async def google_callback(request: Request, db: SessionDep) -> RedirectResponse:
     )
     # Redirect target: prefer a deep link the mobile app requested (so the
     # system browser can hand control back to the app); otherwise return to the
-    # same origin that initiated the flow (web or the Capacitor WebView). Either
+    # same origin that initiated the flow (web WebView). Either
     # way we never depend on a separately configured FRONTEND_URL.
     custom_redirect = request.session.get("oauth_redirect")
 
@@ -103,7 +113,18 @@ async def google_callback(request: Request, db: SessionDep) -> RedirectResponse:
         if custom_redirect and str(custom_redirect).startswith("com.melora.app://"):
             return f"{custom_redirect}?{query}"
         origin = f"{request.url.scheme}://{request.url.netloc}"
-        return f"{origin}/auth/callback?{query}"
+        frontend = settings.FRONTEND_URL.rstrip("/")
+        # Dev: frontend runs on a different port (:5173) than backend (:8000),
+        # so FRONTEND_URL must be used for the callback. Prod: same origin,
+        # so frontend == origin and the request origin is used (unchanged).
+        base = frontend if frontend and frontend != origin else origin
+        # Legacy UI: prepend FRONTEND_LEGACY_PATH so the callback lands on
+        # /legacy/auth/callback (or drop it for the current/new UI).
+        if request.session.get("oauth_ui") == "legacy":
+            legacy = settings.FRONTEND_LEGACY_PATH.rstrip("/")
+            if legacy:
+                base = f"{base}{legacy}"
+        return f"{base}/auth/callback?{query}"
 
     try:
         user = AuthService.upsert_google_user(

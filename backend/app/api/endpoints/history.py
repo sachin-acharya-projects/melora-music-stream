@@ -1,8 +1,11 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
+from fastapi_pagination import Page
+from fastapi_pagination.cursor import CursorPage
 
 from app.api.deps import CurrentUser, SessionDep
+from app.core.pagination import CursorPaginationParams, PaginationParams
 from app.schemas.history import HistoryRecordCreate, HistoryUpdate
 from app.services.history import HistoryService
 
@@ -20,12 +23,9 @@ def record_listen(
 def get_history(
     db: SessionDep,
     current_user: CurrentUser,
-    page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=500)] = 50,
-) -> dict[str, Any]:
-    return HistoryService.get_history(
-        db, user_id=current_user.id, page=page, page_size=page_size
-    )
+    pagination: Annotated[PaginationParams, Depends()],
+) -> Page[dict[str, Any]]:
+    return HistoryService.get_history(db, user_id=current_user.id, params=pagination)
 
 
 @router.patch("/{entry_id}")
@@ -53,11 +53,10 @@ def get_recent_history(
 def get_recently_played(
     db: SessionDep,
     current_user: CurrentUser,
-    page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=500)] = 50,
-) -> dict[str, Any]:
-    return HistoryService.get_recently_played(
-        db, user_id=current_user.id, page=page, page_size=page_size
+    pagination: Annotated[CursorPaginationParams, Depends()],
+) -> CursorPage[dict[str, Any]]:
+    return HistoryService.get_recently_played_cursor(
+        db, user_id=current_user.id, cursor=pagination.cursor, params=pagination
     )
 
 

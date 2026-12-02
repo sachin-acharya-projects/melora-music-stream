@@ -1,9 +1,10 @@
 import { RecentlyPlayedCard } from "@/components/recently-played-card/recently-played-card"
+import { EmptyState } from "@/components/ui/empty-state"
 import { useArtist, useArtistRecentlyPlayed } from "@/hooks/useArtists"
 import { usePlayerStore } from "@/hooks/usePlayer"
 import { useTitle } from "@/hooks/useTitle"
 import { type ArtistSong } from "@/types"
-import { Clock, Loader2 } from "lucide-react"
+import { ChevronLeft, Clock, Loader2 } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 
 const RECENTLY_PLAYED_LIMIT = 100
@@ -27,37 +28,34 @@ export default function ArtistRecentlyPlayed() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <button
                 onClick={() => navigate(`/artists/${slug}`)}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='text-muted-foreground hover:text-foreground focus-visible:outline-ring mb-6 flex cursor-pointer items-center gap-1 rounded-sm text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
             >
-                <Clock className='h-4 w-4' /> {artist?.name ?? "Artist"}
+                <ChevronLeft className='h-4 w-4' aria-hidden />
+                Back to {artist?.name ?? "artist"}
             </button>
 
             <div className='mb-6'>
-                <h1 className='text-2xl font-bold dark:text-white'>
-                    Recently played <span className='text-red-500'>by you</span>
+                <h1 className='text-foreground text-2xl font-bold'>
+                    Recently played <span className='text-primary'>by you</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     {songs.length} {songs.length === 1 ? "song" : "songs"} from {artist?.name}
                 </p>
             </div>
 
             {isLoading ? (
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' aria-label='Loading' />
                 </div>
             ) : songs.length === 0 ? (
-                <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Clock className='h-9 w-9 text-red-500' />
-                    </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>Nothing played yet</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        Songs you listen to will show up here.
-                    </p>
-                </div>
+                <EmptyState
+                    icon={Clock}
+                    title='Nothing played yet'
+                    description='Songs you listen to will show up here.'
+                />
             ) : (
                 <div className='grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'>
                     {songs.map((song, index) => (

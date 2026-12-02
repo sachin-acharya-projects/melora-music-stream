@@ -17,7 +17,7 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
 
     if (bars.length === 0) {
         return (
-            <p className='py-10 text-center text-sm text-gray-400'>
+            <p className='text-muted-foreground py-10 text-center text-sm'>
                 No listening activity in the last 30 days yet.
             </p>
         )
@@ -77,15 +77,15 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                 >
                     <defs>
                         <linearGradient id='listening-area' x1='0' y1='0' x2='0' y2='1'>
-                            <stop offset='0%' stopColor='#ef4444' stopOpacity='0.35' />
-                            <stop offset='100%' stopColor='#ef4444' stopOpacity='0.02' />
+                            <stop offset='0%' stopColor='var(--primary)' stopOpacity='0.35' />
+                            <stop offset='100%' stopColor='var(--primary)' stopOpacity='0.02' />
                         </linearGradient>
                     </defs>
                     <path d={areaPath} fill='url(#listening-area)' />
                     <path
                         d={linePath}
                         fill='none'
-                        stroke='#ef4444'
+                        stroke='var(--primary)'
                         strokeWidth={2}
                         strokeLinecap='round'
                         strokeLinejoin='round'
@@ -97,7 +97,7 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                             y1={PADDING.top}
                             x2={hovered.x}
                             y2={baselineY}
-                            stroke='#9ca3af'
+                            stroke='var(--muted-foreground)'
                             strokeWidth={1}
                             strokeDasharray='3 3'
                             vectorEffect='non-scaling-stroke'
@@ -105,18 +105,18 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                     )}
                 </svg>
 
-                <span className='pointer-events-none absolute top-0 left-0 text-[10px] font-medium text-gray-400 dark:text-gray-500'>
+                <span className='text-muted-foreground pointer-events-none absolute top-0 left-0 text-[10px] font-medium'>
                     Peak: {maxPlays} plays
                 </span>
 
                 {hovered && (
                     <>
                         <span
-                            className='pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500 ring-2 ring-white dark:ring-black'
+                            className='bg-primary ring-background pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2'
                             style={{ left: `${xPct(hovered.x)}%`, top: `${yPct(hovered.y)}%` }}
                         />
                         <div
-                            className='pointer-events-none absolute z-10 rounded-md bg-black px-2 py-1 text-xs whitespace-nowrap text-white'
+                            className='bg-popover text-foreground border-border pointer-events-none absolute rounded-md border px-2 py-1 text-xs whitespace-nowrap shadow-md'
                             style={{
                                 left: `${Math.min(88, Math.max(12, xPct(hovered.x)))}%`,
                                 top: `${Math.max(16, yPct(hovered.y))}%`,
@@ -133,7 +133,7 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                     index % labelStep === 0 ? (
                         <span
                             key={p.bar.date}
-                            className='pointer-events-none absolute bottom-0 -translate-x-1/2 text-[9px] text-gray-400'
+                            className='text-muted-foreground pointer-events-none absolute bottom-0 -translate-x-1/2 text-[9px]'
                             style={{ left: `${xPct(p.x)}%` }}
                         >
                             {p.bar.date.slice(5)}
@@ -142,7 +142,7 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                 )}
             </div>
 
-            <div className='mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400'>
+            <div className='text-muted-foreground mt-3 flex flex-wrap items-center justify-between gap-2 text-xs'>
                 <span>Plays per day</span>
                 <span>{totalPlays} plays total</span>
             </div>

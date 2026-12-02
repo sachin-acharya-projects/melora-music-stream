@@ -8,10 +8,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import BaseModel
 from app.db.models.associations import playlist_follows, playlist_song
-from app.db.models.song import SongModel
 
 if TYPE_CHECKING:
     from app.db.models.playlist_share import PlaylistShareModel
+    from app.db.models.song import SongModel
     from app.db.models.user import UserModel
 
 

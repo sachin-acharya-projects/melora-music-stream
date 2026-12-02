@@ -38,7 +38,7 @@ export function MiniPlayer({
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className='fixed right-3 bottom-28 left-3 z-100 flex flex-col overflow-hidden rounded-2xl border bg-white/95 p-4 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:right-6 md:bottom-24 md:left-auto md:w-80'
+            className='bg-card border-border text-foreground z-player fixed right-3 bottom-28 left-3 flex flex-col overflow-hidden rounded-xl border p-4 shadow-lg backdrop-blur-md md:right-6 md:bottom-24 md:left-auto md:w-80'
         >
             <div className='flex items-start justify-between gap-4'>
                 <div
@@ -57,16 +57,19 @@ export function MiniPlayer({
                                 )}
                             />
                         ) : (
-                            <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20' />
+                            <div className='bg-primary-soft flex h-full w-full items-center justify-center' />
                         )}
                         {isLoading && (
                             <div className='absolute inset-0 flex items-center justify-center'>
-                                <Loader2 className='h-6 w-6 animate-spin text-red-600' />
+                                <Loader2
+                                    className='text-primary h-6 w-6 animate-spin'
+                                    aria-hidden
+                                />
                             </div>
                         )}
                     </div>
                     <div className='flex-1 overflow-hidden'>
-                        <h4 className='truncate text-sm font-semibold transition-colors group-hover:text-red-500 dark:text-white'>
+                        <h4 className='group-hover:text-primary truncate text-sm font-semibold transition-colors duration-[150ms]'>
                             {currentSong.title}
                         </h4>
                         <button
@@ -74,8 +77,8 @@ export function MiniPlayer({
                                 e.stopPropagation()
                                 navigate(`/artists/${slugify(currentSong.uploader)}`)
                             }}
-                            className='max-w-full cursor-pointer truncate text-xs text-gray-500 transition-colors hover:text-red-500 dark:text-gray-400'
-                            title={`View ${currentSong.uploader}`}
+                            className='text-muted-foreground hover:text-primary max-w-full cursor-pointer truncate text-xs transition-colors duration-[150ms]'
+                            aria-label={`View ${currentSong.uploader}`}
                         >
                             {currentSong.uploader}
                         </button>
@@ -83,50 +86,59 @@ export function MiniPlayer({
                 </div>
                 <button
                     onClick={onClose}
-                    className='cursor-pointer rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5'
+                    aria-label='Close mini player'
+                    className='text-muted-foreground hover:bg-surface-2 hover:text-foreground cursor-pointer rounded-full p-1 transition-colors duration-[150ms]'
                 >
-                    <X className='h-4 w-4' />
+                    <X className='h-4 w-4' aria-hidden />
                 </button>
             </div>
 
             <div className='mt-4 flex items-center justify-center gap-4'>
                 <button
                     onClick={onCycleRepeat}
-                    className={`cursor-pointer transition-colors ${repeatMode !== "none" ? "text-red-500" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"}`}
+                    aria-label='Cycle repeat mode'
+                    className={`cursor-pointer transition-colors duration-[150ms] ${
+                        repeatMode !== "none"
+                            ? "text-primary"
+                            : "text-muted-foreground hover:text-foreground"
+                    }`}
                 >
                     {repeatMode === "one" ? (
-                        <Repeat1 className='h-4 w-4' />
+                        <Repeat1 className='h-4 w-4' aria-hidden />
                     ) : (
-                        <Repeat className='h-4 w-4' />
+                        <Repeat className='h-4 w-4' aria-hidden />
                     )}
                 </button>
 
                 <button
                     onClick={onPrevious}
-                    className='cursor-pointer text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-500'
+                    aria-label='Previous track'
+                    className='text-foreground hover:text-primary cursor-pointer transition-colors duration-[150ms]'
                 >
-                    <SkipBack className='h-5 w-5 fill-current' />
+                    <SkipBack className='h-5 w-5 fill-current' aria-hidden />
                 </button>
 
                 <button
                     onClick={onTogglePlay}
                     disabled={isLoading}
-                    className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white transition-transform hover:bg-red-700 active:scale-90 disabled:opacity-50'
+                    aria-label={isPlaying ? "Pause" : "Play"}
+                    className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors duration-[150ms] active:scale-95 disabled:opacity-50'
                 >
                     {isLoading ? (
-                        <Loader2 className='h-5 w-5 animate-spin' />
+                        <Loader2 className='h-5 w-5 animate-spin' aria-hidden />
                     ) : isPlaying ? (
-                        <Pause className='h-5 w-5 fill-current' />
+                        <Pause className='h-5 w-5 fill-current' aria-hidden />
                     ) : (
-                        <Play className='h-5 w-5 translate-x-0.5 fill-current' />
+                        <Play className='h-5 w-5 translate-x-0.5 fill-current' aria-hidden />
                     )}
                 </button>
 
                 <button
                     onClick={onNext}
-                    className='cursor-pointer text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-500'
+                    aria-label='Next track'
+                    className='text-foreground hover:text-primary cursor-pointer transition-colors duration-[150ms]'
                 >
-                    <SkipForward className='h-5 w-5 fill-current' />
+                    <SkipForward className='h-5 w-5 fill-current' aria-hidden />
                 </button>
             </div>
 
@@ -137,9 +149,10 @@ export function MiniPlayer({
                     max={duration || 100}
                     value={progress}
                     onChange={(e) => onSeek(parseFloat(e.target.value))}
-                    className='h-1 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-red-600 dark:bg-white/10'
+                    aria-label='Seek'
+                    className='bg-surface-3 accent-primary h-1 w-full cursor-pointer appearance-none rounded-full'
                 />
-                <div className='mt-2 flex justify-between text-[10px] font-medium text-gray-500'>
+                <div className='text-muted-foreground mt-2 flex justify-between text-[10px] font-medium'>
                     <span>
                         {Math.floor(progress / 60)}:
                         {Math.floor(progress % 60)

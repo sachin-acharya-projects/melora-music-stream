@@ -4,22 +4,29 @@ import logging
 import re
 import time
 import uuid
+from base64 import b64decode, b64encode
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, cast
 
 from fastapi import HTTPException
-from sqlalchemy import asc, desc, func, or_
+from fastapi_pagination import Page
+from fastapi_pagination.cursor import CursorPage
+from fastapi_pagination.ext.sqlalchemy import paginate
+from sqlalchemy import asc, desc, func, or_, select
 from ytmusicapi import YTMusic
 
 from app.core.config import settings
 from app.core.messages import Messages
+from app.core.pagination import CursorPaginationParams, PaginationParams
 from app.db.base import SessionLocal
 from app.db.models.artist import ArtistModel
 from app.db.models.associations import song_artist, user_artist_follows
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.song import SongModel
 from app.db.models.user import UserModel, UserRole
+from app.schemas.responses import ArtistRecentlyPlayedResponse
 from app.schemas.song import Song
 from app.services.metadata_enrichment import ArtistEnricher
 from app.services.songs import SongService
@@ -27,6 +34,8 @@ from app.services.stats import StatsService
 from app.services.youtube import youtube_service
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from sqlalchemy.orm import Query, Session
     from sqlalchemy.sql.elements import ColumnElement
 
@@ -168,9 +177,7 @@ class ArtistService:
         return or_(
             ArtistModel.id.in_(db.query(threshold_artist_ids.c.artist_id)),
             ArtistModel.id.in_(db.query(followed_artist_ids.c.artist_id)),
-            ArtistModel.external_ids["youtube_channel_id"]
-            .as_string()
-            .isnot(None),
+            ArtistModel.external_ids["youtube_channel_id"].as_string().isnot(None),
         )
 
     @staticmethod
@@ -253,10 +260,12 @@ class ArtistService:
         search: str | None = None,
         sort_by: str = "follower_count",
         order: str = "desc",
-        page: int = 1,
-        page_size: int = 50,
         source: str | None = None,
-    ) -> dict[str, Any]:
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
+        effective = params or PaginationParams()
+        page = effective.page
+        page_size = effective.size
         if sort_by == "plays":
             return ArtistService._get_all_artists_by_plays(
                 db,
@@ -282,21 +291,23 @@ class ArtistService:
             .limit(page_size)
             .all()
         )
-        return {
-            "total": total,
-            "items": [
+        pages = (total + page_size - 1) // page_size if page_size else 0
+        return Page(
+            items=[
                 ArtistService.serialize_list(artist, current_user_id=user.id)
                 for artist in artists
             ],
-        }
+            total=total,
+            page=page,
+            size=page_size,
+            pages=pages,
+        )
 
     @staticmethod
     def _apply_source_filter(query: Query[Any], source: str | None) -> Query[Any]:
         if source == "youtube":
             return query.filter(
-                ArtistModel.external_ids["youtube_channel_id"]
-                .as_string()
-                .isnot(None)
+                ArtistModel.external_ids["youtube_channel_id"].as_string().isnot(None)
             )
         if source == "platform":
             return query.filter(
@@ -314,7 +325,7 @@ class ArtistService:
         page: int = 1,
         page_size: int = 50,
         source: str | None = None,
-    ) -> dict[str, Any]:
+    ) -> Page[dict[str, Any]]:
         top = StatsService.get_stats(db, user_id=user.id)["top_artists"]
         names = [entry["name"] for entry in top]
         artists_query = db.query(ArtistModel).filter(
@@ -348,7 +359,8 @@ class ArtistService:
             item = ArtistService.serialize_list(artist, current_user_id=user.id)
             item["play_count"] = plays
             items.append(item)
-        return {"total": total, "items": items}
+        pages = (total + page_size - 1) // page_size if page_size else 0
+        return Page(items=items, total=total, page=page, size=page_size, pages=pages)
 
     @staticmethod
     def get_following_artists(
@@ -357,20 +369,37 @@ class ArtistService:
         *,
         search: str | None = None,
         source: str | None = None,
-    ) -> list[dict[str, Any]]:
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
         query = (
-            db.query(ArtistModel)
+            select(ArtistModel)
             .join(ArtistModel.followers)
-            .filter(UserModel.id == user.id, ArtistModel.is_published.is_(True))
+            .where(UserModel.id == user.id, ArtistModel.is_published.is_(True))
         )
-        query = ArtistService._apply_source_filter(query, source)
+        if source == "youtube":
+            query = query.where(
+                ArtistModel.external_ids["youtube_channel_id"].as_string().isnot(None)
+            )
+        elif source == "platform":
+            query = query.where(
+                ArtistModel.external_ids["youtube_channel_id"].as_string().is_(None)
+            )
         if search:
-            query = query.filter(ArtistModel.name.ilike(f"%{search}%"))
-        artists = query.all()
-        return [
-            ArtistService.serialize_list(artist, current_user_id=user.id)
-            for artist in artists
-        ]
+            query = query.where(ArtistModel.name.ilike(f"%{search}%"))
+        query = query.order_by(ArtistModel.name.asc(), ArtistModel.id)
+
+        def _to_response(artists: Sequence[Any]) -> Sequence[Any]:
+            return [
+                ArtistService.serialize_list(
+                    cast("ArtistModel", artist), current_user_id=user.id
+                )
+                for artist in artists
+            ]
+
+        page = paginate(
+            db, query, params=params or PaginationParams(), transformer=_to_response
+        )
+        return cast("Page[dict[str, Any]]", page)
 
     @staticmethod
     def get_featured_artists(db: Session, user: UserModel) -> dict[str, Any]:
@@ -420,8 +449,10 @@ class ArtistService:
         add_section("popular", "Popular", popular)
 
         top = StatsService.get_top_artists(
-            db, user_id=user.id, limit=settings.ARTIST_TOP_SONGS_LIMIT
-        )
+            db,
+            user_id=user.id,
+            params=PaginationParams(size=settings.ARTIST_TOP_SONGS_LIMIT),
+        ).items
         play_counts: dict[str, int] = {}
         if top:
             names = [entry["name"] for entry in top]
@@ -475,17 +506,23 @@ class ArtistService:
 
     @staticmethod
     def get_suggested_artists(
-        db: Session, user_id: str, *, page: int = 1, page_size: int = 20
-    ) -> dict[str, Any]:
+        db: Session, user_id: str, *, params: PaginationParams | None = None
+    ) -> Page[dict[str, Any]]:
         """Return a page of suggested artists for the user."""
+        effective = params or PaginationParams()
         items = ArtistService._suggested_artists(
             db, user_id, limit=settings.ARTIST_SUGGESTIONS_MAX
         )
-        start = (page - 1) * page_size
-        return {
-            "total": len(items),
-            "items": items[start : start + page_size],
-        }
+        total = len(items)
+        start = (effective.page - 1) * effective.size
+        pages = (total + effective.size - 1) // effective.size if effective.size else 0
+        return Page(
+            items=items[start : start + effective.size],
+            total=total,
+            page=effective.page,
+            size=effective.size,
+            pages=pages,
+        )
 
     @staticmethod
     def _suggested_artists(
@@ -524,8 +561,10 @@ class ArtistService:
     def _discover_related_artists(db: Session, user_id: str) -> list[dict[str, Any]]:
         """Fetch "fans might also like" artists from YouTube Music."""
         top = StatsService.get_top_artists(
-            db, user_id=user_id, limit=settings.ARTIST_SUGGESTIONS_TOP_ARTISTS
-        )
+            db,
+            user_id=user_id,
+            params=PaginationParams(size=settings.ARTIST_SUGGESTIONS_TOP_ARTISTS),
+        ).items
         top_names = [entry["name"] for entry in top if entry.get("name")]
         if not top_names:
             return []
@@ -629,7 +668,9 @@ class ArtistService:
         """Rank unplayed library artists by weighted genre overlap."""
         genre_plays = {
             entry["name"]: entry["plays"]
-            for entry in StatsService.get_genres(db, user_id=user_id)
+            for entry in StatsService.get_genres(
+                db, user_id=user_id, params=PaginationParams(size=100)
+            ).items
         }
         if not genre_plays:
             return []
@@ -655,9 +696,7 @@ class ArtistService:
 
         scored: list[tuple[int, int, ArtistModel, str]] = []
         for artist in (
-            db.query(ArtistModel)
-            .filter(ArtistModel.is_published.is_(True))
-            .all()
+            db.query(ArtistModel).filter(ArtistModel.is_published.is_(True)).all()
         ):
             if artist.id in known_ids:
                 continue
@@ -959,26 +998,40 @@ class ArtistService:
         slug: str,
         user_id: str,
         *,
-        limit: int = settings.ARTIST_RECENT_SONGS_LIMIT,
-    ) -> list[dict[str, Any]]:
-        """Return the user's most recent plays of this artist's songs."""
+        cursor: str | None = None,
+        params: CursorPaginationParams | None = None,
+    ) -> CursorPage[dict[str, Any]]:
+        """Return the user's most recent plays of this artist's songs (cursor-based)."""
         db_artist = db.query(ArtistModel).filter(ArtistModel.slug == slug).first()
         if db_artist is None:
             raise HTTPException(status_code=404, detail=Messages.ARTIST_NOT_FOUND)
 
         songs_by_id = {song.id: song for song in db_artist.songs}
         if not songs_by_id:
-            return []
+            return CursorPage(items=[], total=0, next_page=None, previous_page=None)
 
-        entries = (
-            db.query(ListeningHistoryModel)
-            .filter(
+        effective_params = params or CursorPaginationParams()
+        limit = effective_params.size
+
+        query = (
+            select(ListeningHistoryModel)
+            .where(
                 ListeningHistoryModel.user_id == user_id,
                 ListeningHistoryModel.song_id.in_(songs_by_id.keys()),
             )
             .order_by(ListeningHistoryModel.played_at.desc())
-            .all()
         )
+
+        if cursor:
+            with suppress(Exception):
+                cursor_ts = datetime.fromisoformat(b64decode(cursor).decode())
+                query = query.where(ListeningHistoryModel.played_at < cursor_ts)
+
+        query = query.limit(limit + 1)
+        entries = list(db.execute(query).scalars().all())
+
+        has_next = len(entries) > limit
+        entries = entries[:limit]
 
         recent: list[dict[str, Any]] = []
         seen: set[str] = set()
@@ -988,35 +1041,70 @@ class ArtistService:
             song = songs_by_id[entry.song_id]
             seen.add(entry.song_id)
             recent.append(
-                {
-                    "id": song.id,
-                    "title": song.title,
-                    "uploader": song.uploader,
-                    "thumbnail": song.thumbnail,
-                    "duration": song.duration,
-                    "created_at": song.created_at.isoformat()
+                ArtistRecentlyPlayedResponse(
+                    id=song.id,
+                    title=song.title or "",
+                    uploader=song.uploader,
+                    thumbnail=song.thumbnail,
+                    duration=song.duration,
+                    created_at=song.created_at.isoformat()
                     if song.created_at is not None
                     else None,
-                    "played_at": entry.played_at.isoformat()
+                    played_at=entry.played_at.isoformat()
                     if entry.played_at is not None
                     else None,
-                }
+                ).model_dump()
             )
-            if len(recent) >= limit:
-                break
-        return recent
+
+        next_cursor = None
+        prev_cursor = None
+        if has_next and recent:
+            last_played = entries[-1].played_at
+            if last_played:
+                next_cursor = b64encode(last_played.isoformat().encode()).decode()
+        if cursor:
+            prev_cursor = cursor
+
+        # total is the number of remaining rows including this page
+        remaining = len(recent) + (1 if has_next else 0)
+        return CursorPage(
+            items=recent,
+            total=remaining,
+            next_page=next_cursor,
+            previous_page=prev_cursor,
+        )
 
     @staticmethod
-    def get_artist_songs(db: Session, slug: str) -> list[dict[str, Any]]:
+    def get_artist_songs(
+        db: Session, slug: str, *, params: PaginationParams | None = None
+    ) -> Page[dict[str, Any]]:
         db_artist = db.query(ArtistModel).filter(ArtistModel.slug == slug).first()
         if db_artist is None:
             raise HTTPException(status_code=404, detail=Messages.ARTIST_NOT_FOUND)
         channel_id = ArtistService._channel_id(db_artist)
         if channel_id and not (db_artist.channel_metadata or {}).get("ytmusic_albums"):
-            return ArtistService._merge_channel_and_library_songs(
+            songs = ArtistService._merge_channel_and_library_songs(
                 db, db_artist, channel_id
             )
-        return ArtistService._song_dicts(db_artist)
+        else:
+            songs = ArtistService._song_dicts(db_artist)
+
+        effective_params = params or PaginationParams()
+        total = len(songs)
+        start = (effective_params.page - 1) * effective_params.size
+        end = start + effective_params.size
+        pages = (
+            (total + effective_params.size - 1) // effective_params.size
+            if effective_params.size
+            else 0
+        )
+        return Page(
+            items=songs[start:end],
+            total=total,
+            page=effective_params.page,
+            size=effective_params.size,
+            pages=pages,
+        )
 
     @staticmethod
     def _stored_ytmusic_albums(db_artist: ArtistModel) -> dict[str, Any]:
@@ -1041,7 +1129,13 @@ class ArtistService:
         return {"albums": albums}
 
     @staticmethod
-    def get_artist_albums(db: Session, slug: str) -> dict[str, Any]:
+    def get_artist_albums(
+        db: Session,
+        slug: str,
+        *,
+        songs_limit: int = 5,
+        params: PaginationParams | None = None,
+    ) -> dict[str, Any]:
         """Return songs grouped into albums.
 
         For artists linked to a YouTube channel the channel's playlists are
@@ -1052,65 +1146,97 @@ class ArtistService:
         db_artist = db.query(ArtistModel).filter(ArtistModel.slug == slug).first()
         if db_artist is None:
             raise HTTPException(status_code=404, detail=Messages.ARTIST_NOT_FOUND)
+
+        def _trim_songs(albums: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            for album in albums:
+                if isinstance(album.get("songs"), list):
+                    album["songs"] = album["songs"][:songs_limit]
+            return albums
+
         if (db_artist.channel_metadata or {}).get("ytmusic_albums") is not None:
-            return ArtistService._stored_ytmusic_albums(db_artist)
-        channel_id = ArtistService._channel_id(db_artist)
-        if not channel_id:
-            return {
-                "albums": [
+            result = ArtistService._stored_ytmusic_albums(db_artist)
+            albums = _trim_songs(result.get("albums", []))
+        else:
+            channel_id = ArtistService._channel_id(db_artist)
+            if not channel_id:
+                albums = [
                     {
                         "id": None,
                         "name": "Singles",
                         "cover_image_url": None,
-                        "songs": ArtistService._song_dicts(db_artist),
+                        "songs": ArtistService._song_dicts(db_artist)[:songs_limit],
                     }
                 ]
-            }
+            else:
+                metadata = dict(db_artist.channel_metadata or {})
+                cached = metadata.get("albums_cache")
+                if (
+                    isinstance(cached, dict)
+                    and isinstance(cached.get("albums"), list)
+                    and time.time() - float(cached.get("fetched_at") or 0)
+                    < settings.ARTIST_CHANNEL_CACHE_TTL_SECONDS
+                ):
+                    albums = _trim_songs(cast("list[dict[str, Any]]", cached["albums"]))
+                else:
+                    try:
+                        playlists = youtube_service.get_channel_playlists(
+                            channel_id, limit=settings.ARTIST_CHANNEL_PLAYLIST_LIMIT
+                        )
+                    except Exception:
+                        logger.warning(
+                            "Failed to fetch channel playlists for %s",
+                            channel_id,
+                            exc_info=True,
+                        )
+                        playlists = []
 
-        metadata = dict(db_artist.channel_metadata or {})
-        cached = metadata.get("albums_cache")
-        if (
-            isinstance(cached, dict)
-            and isinstance(cached.get("albums"), list)
-            and time.time() - float(cached.get("fetched_at") or 0)
-            < settings.ARTIST_CHANNEL_CACHE_TTL_SECONDS
-        ):
-            return {"albums": cast("list[dict[str, Any]]", cached["albums"])}
+                    raw_albums = ArtistService._channel_playlist_albums(playlists)
+                    known_ids = {
+                        song["id"] for album in raw_albums for song in album["songs"]
+                    }
+                    singles = ArtistService._channel_singles(
+                        db, db_artist, channel_id, known_ids
+                    )
+                    if singles:
+                        raw_albums.append(
+                            {
+                                "id": None,
+                                "name": "Singles",
+                                "cover_image_url": None,
+                                "songs": singles,
+                            }
+                        )
 
-        try:
-            playlists = youtube_service.get_channel_playlists(
-                channel_id, limit=settings.ARTIST_CHANNEL_PLAYLIST_LIMIT
-            )
-        except Exception:
-            logger.warning(
-                "Failed to fetch channel playlists for %s",
-                channel_id,
-                exc_info=True,
-            )
-            playlists = []
+                    for album in raw_albums:
+                        if not album["cover_image_url"] and album["songs"]:
+                            album["cover_image_url"] = (
+                                album["songs"][0]["thumbnail"] or None
+                            )
 
-        albums = ArtistService._channel_playlist_albums(playlists)
-        known_ids = {song["id"] for album in albums for song in album["songs"]}
-        singles = ArtistService._channel_singles(db, db_artist, channel_id, known_ids)
-        if singles:
-            albums.append(
-                {
-                    "id": None,
-                    "name": "Singles",
-                    "cover_image_url": None,
-                    "songs": singles,
-                }
-            )
+                    metadata["albums_cache"] = {
+                        "fetched_at": time.time(),
+                        "albums": raw_albums,
+                    }
+                    db_artist.channel_metadata = metadata
+                    db.commit()
+                    albums = _trim_songs(raw_albums)
 
-        for album in albums:
-            if not album["cover_image_url"] and album["songs"]:
-                album["cover_image_url"] = album["songs"][0]["thumbnail"] or None
-
-        metadata["albums_cache"] = {"fetched_at": time.time(), "albums": albums}
-        db_artist.channel_metadata = metadata
-        db.commit()
-
-        return {"albums": albums}
+        effective_params = params or PaginationParams()
+        total = len(albums)
+        start = (effective_params.page - 1) * effective_params.size
+        end = start + effective_params.size
+        pages = (
+            (total + effective_params.size - 1) // effective_params.size
+            if effective_params.size
+            else 0
+        )
+        return {
+            "albums": albums[start:end],
+            "total": total,
+            "page": effective_params.page,
+            "size": effective_params.size,
+            "pages": pages,
+        }
 
     @staticmethod
     def _channel_playlist_albums(

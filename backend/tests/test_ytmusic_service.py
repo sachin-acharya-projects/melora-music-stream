@@ -25,7 +25,10 @@ class FakeYTMusic:
         self.raise_on: str | None = None
 
     def search(
-        self, query: str, limit: int, filter: str | None = None  # noqa: A002
+        self,
+        query: str,
+        limit: int,
+        filter: str | None = None,  # noqa: A002
     ) -> list[dict[str, Any]]:
         if self.raise_on == "search":
             raise RuntimeError("boom")
@@ -171,15 +174,28 @@ def test_search_all_partitions_results(
 
     assert results["top_result"]["type"] == "song"
     assert results["top_result"]["id"] == "abc123"
-    assert results["artists"] == [{"id": "UC-artist", "name": "Radiohead", "thumbnail": "artist.jpg"}]
+    assert results["artists"] == [
+        {"id": "UC-artist", "name": "Radiohead", "thumbnail": "artist.jpg"}
+    ]
     assert {s["id"] for s in results["songs"]} == {"song-2"}
     assert results["albums"][0]["id"] == "MPREb-album"
     assert results["albums"][0]["audio_playlist_id"] == "OLAK-album"
     assert results["playlists"] == [
-        {"id": "PL-playlist", "title": "Radiohead Essentials", "thumbnail": "pl.jpg", "song_count": 25}
+        {
+            "id": "PL-playlist",
+            "title": "Radiohead Essentials",
+            "thumbnail": "pl.jpg",
+            "song_count": 25,
+        }
     ]
     assert results["videos"] == [
-        {"id": "vid-mv", "title": "Creep (Video)", "uploader": "The Band", "thumbnail": "large.jpg", "duration": 187}
+        {
+            "id": "vid-mv",
+            "title": "Creep (Video)",
+            "uploader": "The Band",
+            "thumbnail": "large.jpg",
+            "duration": 187,
+        }
     ]
     assert svc.search_all("radiohead")["cached"] is True
 
@@ -207,7 +223,12 @@ def test_search_all_top_result_artist(
 ) -> None:
     svc, fake = service
     fake.search_results = [
-        {"resultType": "artist", "browseId": "UC-a", "title": "Artist", "thumbnails": []},
+        {
+            "resultType": "artist",
+            "browseId": "UC-a",
+            "title": "Artist",
+            "thumbnails": [],
+        },
         {"resultType": "song", **TRACK},
     ]
     results = svc.search_all("artist")
@@ -297,7 +318,9 @@ def test_find_mood_playlist_matches_keywords(
 ) -> None:
     svc, fake = service
     fake.mood_categories = {"Moods": [{"title": "Chill", "params": "Pchill"}]}
-    fake.mood_playlists = {"Pchill": [{"playlistId": "pl-chill", "title": "Deep Chill"}]}
+    fake.mood_playlists = {
+        "Pchill": [{"playlistId": "pl-chill", "title": "Deep Chill"}]
+    }
     mood = {"id": "chill", "label": "Chill", "genres": ["chill", "lofi"]}
     playlist = svc.find_mood_playlist(mood)
     assert playlist is not None

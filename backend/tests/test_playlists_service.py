@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.pagination import PaginationParams
 from app.db.models.playlist import PlaylistModel, PlaylistVisibility
 from app.db.models.user import UserModel
 from app.schemas.song import PlaylistUpdate, Song
@@ -45,15 +46,15 @@ def add_song(db: Session, playlist_id: str, song: Song, user: UserModel) -> None
 class TestGetAllPlaylists:
     def test_empty_list(self, db: Session, test_user: UserModel) -> None:
         result = PlaylistService.get_all_playlists(db, test_user)
-        assert result == []
+        assert result.items == []
 
     def test_returns_own_playlists(self, db: Session, test_user: UserModel) -> None:
         make_playlist(db, "My Playlist", test_user)
 
         result = PlaylistService.get_all_playlists(db, test_user)
-        assert len(result) == 1
-        assert result[0]["name"] == "My Playlist"
-        assert result[0]["is_owner"] is True
+        assert len(result.items) == 1
+        assert result.items[0]["name"] == "My Playlist"
+        assert result.items[0]["is_owner"] is True
 
     def test_excludes_private_playlists_from_others(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -61,7 +62,7 @@ class TestGetAllPlaylists:
         make_playlist(db, "Other Private", admin_user)
 
         result = PlaylistService.get_all_playlists(db, test_user)
-        assert result == []
+        assert result.items == []
 
     def test_includes_public_playlists_from_others(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -71,8 +72,8 @@ class TestGetAllPlaylists:
         )
 
         result = PlaylistService.get_all_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Other Public"]
-        assert result[0]["is_owner"] is False
+        assert [p["name"] for p in result.items] == ["Other Public"]
+        assert result.items[0]["is_owner"] is False
 
     def test_sorts_by_name_asc(self, db: Session, test_user: UserModel) -> None:
         db.add_all(
@@ -87,7 +88,7 @@ class TestGetAllPlaylists:
         result = PlaylistService.get_all_playlists(
             db, test_user, sort_by="name", order="asc"
         )
-        assert [p["name"] for p in result] == ["Alpha", "Mid", "Zeta"]
+        assert [p["name"] for p in result.items] == ["Alpha", "Mid", "Zeta"]
 
     def test_sorts_by_name_desc(self, db: Session, test_user: UserModel) -> None:
         db.add_all(
@@ -102,7 +103,7 @@ class TestGetAllPlaylists:
         result = PlaylistService.get_all_playlists(
             db, test_user, sort_by="name", order="desc"
         )
-        assert [p["name"] for p in result] == ["Zeta", "Mid", "Alpha"]
+        assert [p["name"] for p in result.items] == ["Zeta", "Mid", "Alpha"]
 
     def test_sorts_by_created_at_desc(self, db: Session, test_user: UserModel) -> None:
         base = datetime(2024, 1, 1, tzinfo=UTC)
@@ -116,7 +117,7 @@ class TestGetAllPlaylists:
         result = PlaylistService.get_all_playlists(
             db, test_user, sort_by="created_at", order="desc"
         )
-        assert [p["name"] for p in result] == ["Newer", "Older"]
+        assert [p["name"] for p in result.items] == ["Newer", "Older"]
 
 
 class TestDiscoverPlaylists:
@@ -135,7 +136,7 @@ class TestDiscoverPlaylists:
         db.commit()
 
         result = PlaylistService.get_discover_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Popular", "Niche"]
+        assert [p["name"] for p in result.items] == ["Popular", "Niche"]
 
     def test_excludes_own_playlists(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -144,7 +145,7 @@ class TestDiscoverPlaylists:
         make_playlist(db, "Theirs", admin_user, visibility=PlaylistVisibility.PUBLIC)
 
         result = PlaylistService.get_discover_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Theirs"]
+        assert [p["name"] for p in result.items] == ["Theirs"]
 
     def test_respects_limit(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -152,8 +153,10 @@ class TestDiscoverPlaylists:
         make_playlist(db, "One", admin_user, visibility=PlaylistVisibility.PUBLIC)
         make_playlist(db, "Two", admin_user, visibility=PlaylistVisibility.PUBLIC)
 
-        result = PlaylistService.get_discover_playlists(db, test_user, limit=1)
-        assert len(result) == 1
+        result = PlaylistService.get_discover_playlists(
+            db, test_user, params=PaginationParams(size=1)
+        )
+        assert len(result.items) == 1
 
 
 class TestFollowingPlaylists:
@@ -169,8 +172,8 @@ class TestFollowingPlaylists:
         PlaylistService.toggle_follow(db, playlist_id=followed.id, user=test_user)
 
         result = PlaylistService.get_following_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Followed"]
-        assert result[0]["is_following"] is True
+        assert [p["name"] for p in result.items] == ["Followed"]
+        assert result.items[0]["is_following"] is True
 
 
 class TestToggleFollow:

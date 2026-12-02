@@ -123,9 +123,7 @@ def get_bug_report(
     user: CurrentUser,
 ) -> BugReportResponse:
     """Fetch one of the current user's bug reports."""
-    report = BugReportService.get_for_user(
-        db, report_id=report_id, user_id=user.id
-    )
+    report = BugReportService.get_for_user(db, report_id=report_id, user_id=user.id)
     if not report:
         raise HTTPException(status_code=404, detail="Bug report not found")
     return BugReportResponse.model_validate(report)
@@ -135,8 +133,12 @@ def get_bug_report(
 def list_bug_reports(
     db: SessionDep,
     _: Annotated[None, Depends(require_admin)],
-    status: Annotated[str | None, Query(pattern="^(pending|in_progress|resolved)$")] = None,
-    severity: Annotated[str | None, Query(pattern="^(low|medium|high|critical)$")] = None,
+    status: Annotated[
+        str | None, Query(pattern="^(pending|in_progress|resolved)$")
+    ] = None,
+    severity: Annotated[
+        str | None, Query(pattern="^(low|medium|high|critical)$")
+    ] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=500)] = 50,
 ) -> dict[str, Any]:

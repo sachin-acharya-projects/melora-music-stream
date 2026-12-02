@@ -117,7 +117,9 @@ class TestPendingOAuthUrl:
     def test_returns_unexpired_pending_url(self) -> None:
         session = {
             "_state_google_abc": {
-                "data": {"url": "https://accounts.google.com/o/oauth2/v2/auth?state=abc"},
+                "data": {
+                    "url": "https://accounts.google.com/o/oauth2/v2/auth?state=abc"
+                },
                 "exp": time.time() + 60,
             }
         }
@@ -129,7 +131,9 @@ class TestPendingOAuthUrl:
     def test_ignores_expired_pending_state(self) -> None:
         session = {
             "_state_google_abc": {
-                "data": {"url": "https://accounts.google.com/o/oauth2/v2/auth?state=abc"},
+                "data": {
+                    "url": "https://accounts.google.com/o/oauth2/v2/auth?state=abc"
+                },
                 "exp": time.time() - 10,
             }
         }

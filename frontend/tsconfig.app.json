@@ -25,9 +25,8 @@
         "noUncheckedSideEffectImports": true,
 
         /* Import Alias */
-        "baseUrl": ".",
         "paths": {
-            "@/*": ["src/*"]
+            "@/*": ["./src/*"]
         }
     },
     "include": ["src"]

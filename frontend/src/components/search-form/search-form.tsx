@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { History, RefreshCw, Search } from "lucide-react"
 import { useState } from "react"
 
@@ -35,25 +37,29 @@ export default function SearchForm({
     }
 
     const showSuggestions = focused && !!value.trim() && (suggestions?.length ?? 0) > 0
-    const showRecent =
-        !value.trim() && !showSuggestions && (recentSearches?.length ?? 0) > 0
+    const showRecent = !value.trim() && !showSuggestions && (recentSearches?.length ?? 0) > 0
 
     return (
-        <form className='flex flex-col gap-3' onSubmit={handleSubmit}>
+        <form className='flex flex-col gap-3' onSubmit={handleSubmit} role='search'>
             <div className='flex gap-2'>
                 <div className='w-full md:w-140'>
                     <div className='relative'>
-                        <input
-                            type='text'
-                            className='w-full rounded-lg border bg-white p-4 dark:bg-black'
+                        <Input
+                            type='search'
+                            aria-label='Search music'
                             placeholder='Search music, artists, albums...'
                             value={value}
                             onChange={(e) => onValueChange(e.target.value)}
                             onFocus={() => setFocused(true)}
                             onBlur={() => setTimeout(() => setFocused(false), 150)}
+                            className='h-12 pr-10'
+                        />
+                        <Search
+                            className='text-muted-foreground pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2'
+                            aria-hidden
                         />
                         {showSuggestions && (
-                            <ul className='dark:bg-card absolute top-full right-0 left-0 z-20 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-white/10'>
+                            <ul className='bg-popover border-border absolute top-full right-0 left-0 z-20 mt-1 overflow-hidden rounded-md border shadow-lg'>
                                 {suggestions!.map((suggestion) => (
                                     <li key={suggestion}>
                                         <button
@@ -63,60 +69,64 @@ export default function SearchForm({
                                                 onValueChange(suggestion)
                                                 onSearch(suggestion)
                                             }}
-                                            className='flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-sm transition-colors hover:bg-red-50 dark:text-white dark:hover:bg-red-950'
+                                            className='text-popover-foreground hover:bg-accent flex w-full cursor-pointer items-center gap-2 px-4 py-2.5 text-left text-sm transition-colors duration-[150ms]'
                                         >
-                                            <Search className='h-4 w-4 shrink-0 text-gray-400' />
+                                            <Search
+                                                className='text-muted-foreground h-4 w-4 shrink-0'
+                                                aria-hidden
+                                            />
                                             <span className='truncate'>{suggestion}</span>
                                         </button>
                                     </li>
                                 ))}
                             </ul>
                         )}
+                        {showRecent && (
+                            <div className='mt-2 flex flex-wrap gap-2'>
+                                {recentSearches!.map((q) => (
+                                    <button
+                                        key={q}
+                                        type='button'
+                                        onClick={() => onSearch(q)}
+                                        className='bg-surface-1 text-foreground hover:bg-surface-2 border-border flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors duration-[150ms]'
+                                    >
+                                        <History
+                                            className='text-muted-foreground h-3.5 w-3.5'
+                                            aria-hidden
+                                        />
+                                        <span className='max-w-48 truncate'>{q}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
-
-                <div>
-                    <button
-                        type='submit'
-                        disabled={isLoading}
-                        className='bg-secondary text-primary cursor-pointer rounded-lg border p-4 disabled:opacity-50'
-                        title='Search'
-                    >
-                        <Search />
-                    </button>
-                </div>
-
+                <Button
+                    type='submit'
+                    size='icon'
+                    loading={isLoading}
+                    aria-label='Search'
+                    className='h-12 w-12 shrink-0'
+                >
+                    <Search className='h-5 w-5' aria-hidden />
+                </Button>
                 {cached && onRefresh && (
-                    <div>
-                        <button
-                            type='button'
-                            onClick={onRefresh}
-                            disabled={isRefreshing}
-                            className='bg-secondary text-primary cursor-pointer rounded-lg border p-4 disabled:opacity-50'
-                            title='Refresh results'
-                        >
-                            <RefreshCw className={isRefreshing ? "animate-spin" : ""} />
-                        </button>
-                    </div>
+                    <Button
+                        type='button'
+                        variant='secondary'
+                        size='icon'
+                        onClick={onRefresh}
+                        disabled={isRefreshing}
+                        aria-label='Refresh results'
+                        className='h-12 w-12 shrink-0'
+                    >
+                        <RefreshCw
+                            className={isRefreshing ? "h-5 w-5 animate-spin" : "h-5 w-5"}
+                            aria-hidden
+                        />
+                    </Button>
                 )}
             </div>
-
-            {showRecent && (
-                <div className='flex flex-wrap gap-2'>
-                    {recentSearches!.map((q) => (
-                        <button
-                            key={q}
-                            type='button'
-                            onClick={() => onSearch(q)}
-                            className='flex items-center gap-1.5 rounded-full border bg-white px-3 py-1.5 text-sm text-gray-700 transition-colors hover:bg-red-50 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:hover:bg-red-950'
-                        >
-                            <History className='h-3.5 w-3.5 text-gray-400' />
-                            <span className='max-w-48 truncate'>{q}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
         </form>
     )
 }
-

@@ -20,7 +20,6 @@ export default function Queue() {
 
     const { playlists, addSongsBulk, createPlaylist, isAddingBulk, isCreating } = usePlaylists()
 
-    // Dialog state
     const [isClearDialogOpen, setIsClearDialogOpen] = useState(false)
 
     const handlePlay = (index: number) => {
@@ -63,12 +62,14 @@ export default function Queue() {
     if (queue.length === 0) {
         return (
             <div className='flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center'>
-                <div className='rounded-full bg-gray-100 p-6 dark:bg-white/5'>
-                    <Trash2 className='h-12 w-12 text-gray-400' />
-                </div>
+                <span className='bg-primary-soft text-primary flex h-16 w-16 items-center justify-center rounded-full'>
+                    <Trash2 className='h-8 w-8' aria-hidden />
+                </span>
                 <div>
-                    <h2 className='text-2xl font-bold dark:text-white'>Your queue is empty</h2>
-                    <p className='text-gray-500'>
+                    <h2 className='text-foreground text-2xl font-bold tracking-tight'>
+                        Your queue is empty
+                    </h2>
+                    <p className='text-muted-foreground mt-1 text-sm'>
                         Add some songs from the search or playlists to get started.
                     </p>
                 </div>
@@ -79,20 +80,23 @@ export default function Queue() {
     const isPlaylistActionLoading = isAddingBulk || isCreating
 
     return (
-        <div className='mx-auto w-full max-w-4xl px-4 py-10'>
+        <div className='max-w-wide mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
-                <h1 className='text-3xl font-bold dark:text-white'>Download Queue</h1>
+                <h1 className='text-foreground text-3xl font-bold tracking-tight'>
+                    Download Queue
+                </h1>
 
-                <div className='flex items-center gap-3'>
+                <div className='flex flex-wrap items-center gap-3'>
                     <button
+                        type='button'
                         onClick={handlePlayAll}
-                        className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-red-700'
+                        className='bg-primary text-primary-foreground hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors duration-[150ms]'
                     >
-                        <Play className='h-4 w-4 fill-current' />
+                        <Play className='h-4 w-4 fill-current' aria-hidden />
                         Play All
                     </button>
 
-                    <div className='flex items-center gap-2 border-x px-3 dark:border-white/10'>
+                    <div className='border-border flex items-center gap-2 border-x px-3'>
                         <PlaylistSelector
                             playlists={playlists}
                             value={playlistInput}
@@ -100,22 +104,24 @@ export default function Queue() {
                             className='w-48'
                         />
                         <button
+                            type='button'
                             onClick={handleAddAllToPlaylist}
                             disabled={!playlistInput || isPlaylistActionLoading}
-                            className='flex min-w-25 cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50'
+                            className='border-border bg-surface-2 text-foreground hover:bg-surface-3 flex min-w-25 cursor-pointer items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             {isPlaylistActionLoading ? (
-                                <Loader2 className='h-4 w-4 animate-spin' />
+                                <Loader2 className='h-4 w-4 animate-spin' aria-hidden />
                             ) : (
-                                <Plus className='h-4 w-4' />
+                                <Plus className='h-4 w-4' aria-hidden />
                             )}
                             <span>Add All</span>
                         </button>
                     </div>
 
                     <button
+                        type='button'
                         onClick={() => setIsClearDialogOpen(true)}
-                        className='cursor-pointer text-sm font-medium text-red-500 hover:text-red-600'
+                        className='text-destructive cursor-pointer text-sm font-medium transition-opacity duration-[150ms] hover:opacity-80'
                     >
                         Clear All
                     </button>
@@ -126,19 +132,22 @@ export default function Queue() {
                 axis='y'
                 values={queue}
                 onReorder={reorder}
-                className='flex flex-col gap-4'
+                className='flex flex-col gap-3'
             >
                 {queue.map((song, index) => (
                     <Reorder.Item
                         key={song.id}
                         value={song}
-                        className='group dark:bg-card flex items-center gap-4 rounded-2xl border bg-white p-3 transition-shadow select-none hover:shadow-md dark:border-white/10'
+                        className='border-border bg-card group flex items-center gap-4 rounded-lg border p-3 transition-shadow select-none hover:shadow-md'
                     >
-                        <div className='cursor-grab p-1 text-gray-400 active:cursor-grabbing'>
+                        <div
+                            className='text-muted-foreground cursor-grab p-1 active:cursor-grabbing'
+                            aria-hidden
+                        >
                             <GripVertical className='h-5 w-5' />
                         </div>
 
-                        <div className='relative h-20 w-36 shrink-0 overflow-hidden rounded-lg'>
+                        <div className='relative h-20 w-36 shrink-0 overflow-hidden rounded-md'>
                             <img
                                 src={song.thumbnail}
                                 alt={song.title}
@@ -149,10 +158,12 @@ export default function Queue() {
                             />
                             <div className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                 <button
+                                    type='button'
                                     onClick={() => handlePlay(index)}
-                                    className='cursor-pointer rounded-full bg-white p-2 text-black transition-transform hover:scale-110'
+                                    aria-label={`Play ${song.title}`}
+                                    className='bg-primary text-primary-foreground cursor-pointer rounded-full p-2 transition-transform hover:scale-110'
                                 >
-                                    <Play className='h-5 w-5 fill-current' />
+                                    <Play className='h-5 w-5 fill-current' aria-hidden />
                                 </button>
                             </div>
                             <span className='absolute right-1 bottom-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] text-white'>
@@ -161,27 +172,27 @@ export default function Queue() {
                         </div>
 
                         <div className='flex flex-1 flex-col justify-center overflow-hidden'>
-                            <h3 className='truncate font-semibold dark:text-white'>{song.title}</h3>
-                            <p className='text-sm text-gray-500 dark:text-gray-400'>
-                                {song.uploader}
-                            </p>
+                            <h3 className='text-foreground truncate font-semibold'>{song.title}</h3>
+                            <p className='text-muted-foreground text-sm'>{song.uploader}</p>
                         </div>
 
                         <div className='flex items-center gap-2'>
                             <button
+                                type='button'
                                 onClick={() => handleDownload(song.id)}
-                                className='cursor-pointer rounded-lg p-2 transition-colors hover:bg-slate-100 hover:text-gray-500 dark:text-white dark:hover:bg-gray-900 dark:hover:text-gray-300'
-                                title='Download Now'
+                                aria-label='Download now'
+                                className='text-muted-foreground hover:bg-surface-2 hover:text-foreground cursor-pointer rounded-md p-2 transition-colors duration-[150ms]'
                             >
-                                <Download className='h-6 w-6' />
+                                <Download className='h-5 w-5' aria-hidden />
                             </button>
 
                             <button
+                                type='button'
                                 onClick={() => remove(song.id)}
-                                className='cursor-pointer rounded-lg border p-2 text-gray-400 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-500 dark:border-white/10 dark:hover:bg-red-500/10'
-                                title='Remove from Queue'
+                                aria-label='Remove from queue'
+                                className='text-muted-foreground hover:border-destructive hover:text-destructive cursor-pointer rounded-md border border-transparent p-2 transition-colors duration-[150ms]'
                             >
-                                <Trash2 className='h-6 w-6' />
+                                <Trash2 className='h-5 w-5' aria-hidden />
                             </button>
                         </div>
                     </Reorder.Item>

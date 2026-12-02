@@ -40,7 +40,7 @@ class TestGetPlaylists:
     def test_empty(self, client, auth_headers: dict[str, str]) -> None:
         response = client.get("/api/v1/playlists/", headers=auth_headers)
         assert response.status_code == 200
-        assert response.json() == []
+        assert response.json()["items"] == []
 
     def test_returns_own_playlists(
         self, client, db: Session, test_user: UserModel, auth_headers: dict[str, str]
@@ -49,7 +49,7 @@ class TestGetPlaylists:
 
         response = client.get("/api/v1/playlists/", headers=auth_headers)
         assert response.status_code == 200
-        data = response.json()
+        data = response.json()["items"]
         assert len(data) == 1
         assert data[0]["name"] == "My Playlist"
         assert data[0]["is_owner"] is True
@@ -68,7 +68,7 @@ class TestGetPlaylists:
 
         response = client.get("/api/v1/playlists/", headers=auth_headers)
         assert response.status_code == 200
-        assert response.json()[0]["name"] == "Other Public"
+        assert response.json()["items"][0]["name"] == "Other Public"
 
     def test_search_filters_by_name(
         self,
@@ -85,7 +85,7 @@ class TestGetPlaylists:
 
         response = client.get("/api/v1/playlists/?q=chill", headers=auth_headers)
         assert response.status_code == 200
-        assert [p["name"] for p in response.json()] == ["My Chill Mix"]
+        assert [p["name"] for p in response.json()["items"]] == ["My Chill Mix"]
 
     def test_search_returns_empty_when_no_match(
         self,
@@ -98,7 +98,7 @@ class TestGetPlaylists:
 
         response = client.get("/api/v1/playlists/?q=zzz", headers=auth_headers)
         assert response.status_code == 200
-        assert response.json() == []
+        assert response.json()["items"] == []
 
 
 class TestDiscover:
@@ -116,7 +116,7 @@ class TestDiscover:
 
         response = client.get("/api/v1/playlists/discover", headers=auth_headers)
         assert response.status_code == 200
-        assert [p["name"] for p in response.json()] == ["Public One"]
+        assert [p["name"] for p in response.json()["items"]] == ["Public One"]
 
     def test_excludes_own_public_playlists(
         self,
@@ -131,7 +131,7 @@ class TestDiscover:
 
         response = client.get("/api/v1/playlists/discover", headers=auth_headers)
         assert response.status_code == 200
-        assert [p["name"] for p in response.json()] == ["Theirs"]
+        assert [p["name"] for p in response.json()["items"]] == ["Theirs"]
 
     def test_search_filters_discover(
         self,
@@ -149,14 +149,14 @@ class TestDiscover:
             "/api/v1/playlists/discover?q=chill", headers=auth_headers
         )
         assert response.status_code == 200
-        assert [p["name"] for p in response.json()] == ["Chill Beats"]
+        assert [p["name"] for p in response.json()["items"]] == ["Chill Beats"]
 
 
 class TestFollowing:
     def test_empty(self, client, auth_headers: dict[str, str]) -> None:
         response = client.get("/api/v1/playlists/following", headers=auth_headers)
         assert response.status_code == 200
-        assert response.json() == []
+        assert response.json()["items"] == []
 
     def test_returns_followed(
         self,
@@ -172,7 +172,7 @@ class TestFollowing:
         client.post(f"/api/v1/playlists/{playlist.id}/follow", headers=auth_headers)
 
         response = client.get("/api/v1/playlists/following", headers=auth_headers)
-        assert [p["name"] for p in response.json()] == ["Followed"]
+        assert [p["name"] for p in response.json()["items"]] == ["Followed"]
 
     def test_search_filters_following(
         self,
@@ -194,7 +194,7 @@ class TestFollowing:
             "/api/v1/playlists/following?q=chill", headers=auth_headers
         )
         assert response.status_code == 200
-        assert [p["name"] for p in response.json()] == ["Liked Chill"]
+        assert [p["name"] for p in response.json()["items"]] == ["Liked Chill"]
 
 
 class TestFollow:
@@ -494,7 +494,9 @@ class TestRemoveSongFromPlaylist:
 
 
 class TestReorderPlaylist:
-    def _add_songs(self, client, playlist_id: str, auth_headers: dict[str, str]) -> None:
+    def _add_songs(
+        self, client, playlist_id: str, auth_headers: dict[str, str]
+    ) -> None:
         for song_id in ("s1", "s2", "s3"):
             client.post(
                 f"/api/v1/playlists/{playlist_id}/add",

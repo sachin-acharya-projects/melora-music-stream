@@ -89,9 +89,7 @@ export default function Artists() {
     const tabs: ArtistsTab[] = VALID_TABS
 
     const rawTab = searchParams.get("view")
-    const tab: ArtistsTab = tabs.includes(rawTab as ArtistsTab)
-        ? (rawTab as ArtistsTab)
-        : "browse"
+    const tab: ArtistsTab = tabs.includes(rawTab as ArtistsTab) ? (rawTab as ArtistsTab) : "browse"
 
     const rawSortBy = searchParams.get("sort_by")
     const sortBy: ArtistSortField = VALID_SORT_FIELDS.includes(rawSortBy as ArtistSortField)
@@ -216,22 +214,22 @@ export default function Artists() {
 
     const emptyState = (
         <div className='flex flex-col items-center gap-6 py-16 text-center'>
-            <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
+            <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
                 {tab === "following" ? (
-                    <Users className='h-9 w-9 text-red-500' />
+                    <Users className='text-primary h-9 w-9' aria-hidden />
                 ) : (
-                    <Mic2 className='h-9 w-9 text-red-500' />
+                    <Mic2 className='text-primary h-9 w-9' aria-hidden />
                 )}
             </span>
             <div className='flex flex-col gap-1'>
-                <h2 className='text-lg font-semibold dark:text-white'>
+                <h2 className='text-foreground text-lg font-semibold'>
                     {isFiltering
                         ? "No artists found"
                         : tab === "following"
                           ? "Not following anyone yet"
                           : "No artists yet"}
                 </h2>
-                <p className='text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground text-sm'>
                     {isFiltering
                         ? `Nothing matched "${query}". Try a different search.`
                         : tab === "following"
@@ -243,30 +241,28 @@ export default function Artists() {
     )
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
                 <div>
-                    <h1 className='text-3xl font-bold dark:text-white'>
-                        {TAB_LABELS[tab].title} <span className='text-red-500'>Artists</span>
+                    <h1 className='text-foreground text-3xl font-bold'>
+                        {TAB_LABELS[tab].title} <span className='text-primary'>Artists</span>
                     </h1>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                        {TAB_LABELS[tab].subtitle}
-                    </p>
+                    <p className='text-muted-foreground mt-1 text-sm'>{TAB_LABELS[tab].subtitle}</p>
                 </div>
                 <div className='flex items-center gap-3'>
                     <motion.div
                         layout
                         transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
-                        className='dark:bg-card flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-white/10'
+                        className='border-border bg-card inline-flex items-center gap-1 rounded-lg border p-1'
                     >
                         {VALID_TABS.map((t) => (
                             <button
                                 key={t}
                                 onClick={() => setTab(t)}
-                                className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                                className={`cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-all ${
                                     tab === t
-                                        ? "bg-red-600 text-white"
-                                        : "text-gray-600 hover:text-red-500 dark:text-gray-300"
+                                        ? "bg-primary text-primary-foreground"
+                                        : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
                                 {t === "browse"
@@ -282,17 +278,21 @@ export default function Artists() {
                         transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
                         className='relative'
                     >
-                        <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                        <Search
+                            className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2'
+                            aria-hidden
+                        />
                         <input
                             type='text'
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
+                            aria-label='Search artists'
                             placeholder={
                                 tab === "youtube"
                                     ? "Search YouTube artists..."
                                     : "Search artists..."
                             }
-                            className='dark:bg-card h-11 w-56 rounded-xl border bg-white pr-4 pl-10 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                            className='border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:outline-ring h-11 w-56 rounded-md border pr-4 pl-10 text-sm transition-all focus-visible:outline-2 focus-visible:outline-offset-2'
                         />
                     </motion.div>
                     <motion.div
@@ -309,7 +309,7 @@ export default function Artists() {
                             onClick={toggleViewAll}
                             layout
                             transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
-                            className='dark:bg-card flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-white px-3 text-sm font-medium shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
+                            className='border-border bg-card text-foreground hover:bg-secondary flex h-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors'
                         >
                             <AnimatePresence mode='popLayout' initial={false}>
                                 <motion.span
@@ -321,9 +321,9 @@ export default function Artists() {
                                     transition={{ duration: 0.15 }}
                                 >
                                     {hasActiveSort ? (
-                                        <LayoutGrid className='h-4 w-4 text-red-500' />
+                                        <LayoutGrid className='text-primary h-4 w-4' />
                                     ) : (
-                                        <List className='h-4 w-4 text-red-500' />
+                                        <List className='text-primary h-4 w-4' />
                                     )}
                                     {hasActiveSort ? "Featured" : "View All Artists"}
                                 </motion.span>
@@ -350,18 +350,21 @@ export default function Artists() {
                         {!debouncedQuery ? (
                             youtubeLibrary.isLoading ? (
                                 <div className='flex justify-center pt-20'>
-                                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                                    <Loader2
+                                        className='text-primary h-12 w-12 animate-spin'
+                                        aria-hidden
+                                    />
                                 </div>
                             ) : youtubeLibraryArtists.length === 0 ? (
                                 <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                                        <Youtube className='h-9 w-9 text-red-500' />
+                                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                                        <Youtube className='text-primary h-9 w-9' aria-hidden />
                                     </span>
                                     <div className='flex flex-col gap-1'>
-                                        <h2 className='text-lg font-semibold dark:text-white'>
+                                        <h2 className='text-foreground text-lg font-semibold'>
                                             No YouTube artists yet
                                         </h2>
-                                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                        <p className='text-muted-foreground text-sm'>
                                             Search above to find artists on YouTube and import their
                                             channels to browse and play their songs.
                                         </p>
@@ -369,7 +372,7 @@ export default function Artists() {
                                 </div>
                             ) : (
                                 <>
-                                    <p className='mb-4 text-sm text-gray-500 dark:text-gray-400'>
+                                    <p className='text-muted-foreground mb-4 text-sm'>
                                         Artists imported from YouTube across the library. Search
                                         above to find and import more.
                                     </p>
@@ -389,7 +392,7 @@ export default function Artists() {
                                                 type='button'
                                                 onClick={() => youtubeLibrary.fetchNextPage()}
                                                 disabled={youtubeLibrary.isFetchingNextPage}
-                                                className='flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-semibold text-white transition-all hover:bg-red-700 disabled:cursor-wait disabled:opacity-60'
+                                                className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 cursor-pointer items-center gap-2 rounded-md px-6 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60'
                                             >
                                                 {youtubeLibrary.isFetchingNextPage && (
                                                     <Loader2 className='h-4 w-4 animate-spin' />
@@ -402,18 +405,21 @@ export default function Artists() {
                             )
                         ) : isLoading ? (
                             <div className='flex justify-center pt-20'>
-                                <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                                <Loader2
+                                    className='text-primary h-12 w-12 animate-spin'
+                                    aria-hidden
+                                />
                             </div>
                         ) : (youtube.data?.items ?? []).length === 0 ? (
                             <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                                <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                                    <Search className='h-9 w-9 text-red-500' />
+                                <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                                    <Search className='text-primary h-9 w-9' aria-hidden />
                                 </span>
                                 <div className='flex flex-col gap-1'>
-                                    <h2 className='text-lg font-semibold dark:text-white'>
+                                    <h2 className='text-foreground text-lg font-semibold'>
                                         No artists found
                                     </h2>
-                                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                    <p className='text-muted-foreground text-sm'>
                                         Nothing matched "{query}". Try a different search.
                                     </p>
                                 </div>
@@ -440,10 +446,10 @@ export default function Artists() {
                                         key={option.value}
                                         type='button'
                                         onClick={() => setFollowingSource(option.value)}
-                                        className={`cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-all ${
+                                        className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
                                             followingSource === option.value
-                                                ? "bg-red-600 text-white"
-                                                : "dark:bg-card border border-gray-200 bg-white text-gray-600 hover:text-red-500 dark:border-white/10 dark:text-gray-300"
+                                                ? "bg-primary text-primary-foreground"
+                                                : "border-border bg-card text-foreground hover:bg-secondary border"
                                         }`}
                                     >
                                         {option.label}
@@ -455,7 +461,10 @@ export default function Artists() {
                             <>
                                 {featured.isLoading && (
                                     <div className='flex justify-center pb-10'>
-                                        <Loader2 className='h-10 w-10 animate-spin text-red-600' />
+                                        <Loader2
+                                            className='text-primary h-10 w-10 animate-spin'
+                                            aria-hidden
+                                        />
                                     </div>
                                 )}
                                 {(featured.data?.sections ?? []).map((section) => (
@@ -486,7 +495,10 @@ export default function Artists() {
                             <>
                                 {isLoading ? (
                                     <div className='flex justify-center pt-20'>
-                                        <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                                        <Loader2
+                                            className='text-primary h-12 w-12 animate-spin'
+                                            aria-hidden
+                                        />
                                     </div>
                                 ) : visible.length === 0 ? (
                                     emptyState
@@ -509,7 +521,7 @@ export default function Artists() {
                                             type='button'
                                             onClick={() => browse.fetchNextPage()}
                                             disabled={browse.isFetchingNextPage}
-                                            className='flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-semibold text-white transition-all hover:bg-red-700 disabled:cursor-wait disabled:opacity-60'
+                                            className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 cursor-pointer items-center gap-2 rounded-md px-6 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60'
                                         >
                                             {browse.isFetchingNextPage && (
                                                 <Loader2 className='h-4 w-4 animate-spin' />

@@ -3,14 +3,14 @@ import { type Song } from "@/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 
-export function useHistory(options: { page?: number; page_size?: number } = {}) {
+export function useHistory(options: { page?: number; size?: number } = {}) {
     return useQuery({
         queryKey: ["history", options],
         queryFn: () => historyService.getAll(options),
     })
 }
 
-export function useRecentlyPlayed(options: { page?: number; page_size?: number } = {}) {
+export function useRecentlyPlayed(options: { size?: number; cursor?: string | null } = {}) {
     return useQuery({
         queryKey: ["history", "recently-played", options],
         queryFn: () => historyService.getRecentlyPlayed(options),

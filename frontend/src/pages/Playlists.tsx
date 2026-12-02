@@ -62,7 +62,7 @@ export default function Playlists() {
     if (isLoading || discover.isLoading || following.isLoading) {
         return (
             <div className='flex justify-center pt-20'>
-                <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                <Loader2 className='text-primary h-12 w-12 animate-spin' />
             </div>
         )
     }

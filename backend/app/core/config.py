@@ -52,6 +52,8 @@ class Settings(BaseSettings):
 
     # Frontend
     FRONTEND_URL: str = "http://localhost:5173"
+    # Appended to FRONTEND_URL when the client signals the legacy UI (e.g. ?ui=legacy).
+    FRONTEND_LEGACY_PATH: str = "/legacy"
     BACKEND_URL: str = "http://localhost:8000"
 
     # Service tunables
@@ -162,6 +164,7 @@ def resolve_avatar_url(url: str | None) -> str | None:
     if url and url.startswith("/"):
         return f"{settings.BACKEND_URL.rstrip('/')}{url}"
     return url
+
 
 # Ensure directories exist
 Path(settings.DOWNLOADS_DIR).mkdir(parents=True, exist_ok=True)

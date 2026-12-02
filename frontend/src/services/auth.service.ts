@@ -1,10 +1,6 @@
 import { API_BASE_URL } from "@/config"
-import { Capacitor } from "@capacitor/core"
-import ExternalBrowser from "@/plugins/external-browser"
 import { http, refreshHttp } from "@/utils/api/http"
 import { ENDPOINTS } from "@/utils/api/endpoints"
-
-export const MOBILE_OAUTH_DEEPLINK = "com.melora.app://auth/callback"
 
 export interface User {
     id: string
@@ -53,25 +49,9 @@ export const authService = {
     },
 
     loginWithGoogle: async () => {
-        const loginUrl = `${API_BASE_URL}${ENDPOINTS.AUTH.LOGIN}`
-        // On mobile the WebView drops the OAuth session cookie on Google's
-        // redirect, so the consent must run in the system browser, which
-        // persists the cookie and returns into the app via the deep link.
-        if (Capacitor.isNativePlatform()) {
-            // API_BASE_URL may be relative (no scheme) on the deployed build,
-            // which is fine for same-origin fetch but unusable as an Android
-            // intent. Build an absolute URL from the WebView's own origin.
-            const absoluteLoginUrl = `${window.location.origin}/api/v1/auth/login`
-            const url = `${absoluteLoginUrl}?redirect=${encodeURIComponent(MOBILE_OAUTH_DEEPLINK)}`
-            try {
-                await ExternalBrowser.open({ url })
-            } catch {
-                // Fallback to the in-app WebView flow if no browser can launch.
-                window.location.href = absoluteLoginUrl
-            }
-            return
-        }
-        window.location.href = loginUrl
+        // Same-URL dual UI: OAuth always returns to /auth/callback; the tree
+        // is chosen after GET /auth/me via privacy_settings.legacy_ui.
+        window.location.href = `${API_BASE_URL}${ENDPOINTS.AUTH.LOGIN}`
     },
 
     logout: async () => {
@@ -85,6 +65,19 @@ export const authService = {
     getCurrentUser: async (): Promise<User> => {
         const { data } = await http.get<User>(ENDPOINTS.AUTH.ME)
         return data
+    },
+
+    /** Partial profile update. `privacy_settings` is replace-all server-side — always send the full merged dict. */
+    updateMe: async (
+        data: Partial<
+            Pick<
+                User,
+                "display_name" | "bio" | "avatar_url" | "favorite_genres" | "privacy_settings"
+            >
+        >,
+    ): Promise<User> => {
+        const { data: updated } = await http.patch<User>(ENDPOINTS.AUTH.ME, data)
+        return updated
     },
 
     refreshAccessToken: async (): Promise<TokenResponse> => {

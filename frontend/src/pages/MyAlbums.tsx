@@ -7,14 +7,16 @@ export default function MyAlbums() {
     const unfavoriteAlbum = useUnfavoriteAlbum()
 
     if (isLoading) {
-        return <p className='p-6 text-gray-500 dark:text-gray-400'>Loading your albums…</p>
+        return <p className='text-muted-foreground p-6'>Loading your albums…</p>
     }
 
     if (!favorites || favorites.length === 0) {
         return (
             <div className='flex flex-col items-center gap-3 p-10 text-center'>
-                <Music2 className='h-10 w-10 text-gray-400' />
-                <p className='text-gray-500 dark:text-gray-400'>
+                <span className='bg-primary-soft flex h-16 w-16 items-center justify-center rounded-full'>
+                    <Music2 className='text-primary h-8 w-8' aria-hidden />
+                </span>
+                <p className='text-muted-foreground'>
                     No albums yet. Favorite an album from search to keep it here.
                 </p>
             </div>
@@ -22,8 +24,8 @@ export default function MyAlbums() {
     }
 
     return (
-        <div className='p-6'>
-            <h1 className='mb-6 text-2xl font-bold dark:text-white'>My Albums</h1>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
+            <h1 className='text-foreground mb-6 text-2xl font-bold'>My Albums</h1>
             <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'>
                 {favorites.map(({ album }) => {
                     return (
@@ -43,15 +45,15 @@ export default function MyAlbums() {
                                             className='h-full w-full object-cover'
                                         />
                                     ) : (
-                                        <span className='flex h-full w-full items-center justify-center bg-gray-100 dark:bg-white/10'>
-                                            <Music2 className='h-8 w-8 text-gray-400' />
+                                        <span className='bg-primary-soft flex h-full w-full items-center justify-center'>
+                                            <Music2 className='text-primary h-8 w-8' aria-hidden />
                                         </span>
                                     )}
                                 </span>
-                                <span className='line-clamp-1 text-sm font-semibold dark:text-white'>
+                                <span className='text-foreground line-clamp-1 text-sm font-semibold'>
                                     {album.title}
                                 </span>
-                                <span className='line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+                                <span className='text-muted-foreground line-clamp-1 text-xs'>
                                     {album.artist_name ?? ""}
                                     {album.year ? ` · ${album.year}` : ""}
                                 </span>
@@ -60,9 +62,9 @@ export default function MyAlbums() {
                                 type='button'
                                 onClick={() => unfavoriteAlbum.mutate(album.browse_id)}
                                 className='absolute top-2 right-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70'
-                                title='Remove from My Albums'
+                                aria-label='Remove from My Albums'
                             >
-                                <Heart className='h-4 w-4 fill-current text-red-500' />
+                                <Heart className='text-primary h-4 w-4 fill-current' />
                             </button>
                         </div>
                     )

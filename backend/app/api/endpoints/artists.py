@@ -1,13 +1,17 @@
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, BackgroundTasks, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from fastapi_pagination import Page
+from fastapi_pagination.cursor import CursorPage
 
 from app.api.deps import (
     CurrentUser,
     OptionalUser,
     SessionDep,
 )
+from app.core.pagination import CursorPaginationParams, PaginationParams
 from app.schemas.artist import YouTubeArtistImport
+from app.schemas.responses import ArtistRecentlyPlayedResponse, SongResponse
 from app.services.artist import ArtistService
 from app.services.youtube_artist import YouTubeArtistService
 
@@ -18,25 +22,23 @@ router = APIRouter()
 def get_artists(
     db: SessionDep,
     user: CurrentUser,
+    pagination: Annotated[PaginationParams, Depends()],
     search: Annotated[str | None, Query(max_length=100)] = None,
     sort_by: Annotated[
         str,
         Query(pattern="^(name|follower_count|monthly_listeners|created_at|plays)$"),
     ] = "follower_count",
     order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
-    page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=500)] = 50,
     source: Annotated[str | None, Query(pattern="^(youtube)$")] = None,
-) -> dict[str, Any]:
+) -> Page[dict[str, Any]]:
     return ArtistService.get_all_artists(
         db,
         user,
         search=search,
         sort_by=sort_by,
         order=order,
-        page=page,
-        page_size=page_size,
         source=source,
+        params=pagination,
     )
 
 
@@ -49,22 +51,22 @@ def get_featured_artists(db: SessionDep, user: CurrentUser) -> dict[str, Any]:
 def get_suggested_artists(
     db: SessionDep,
     user: CurrentUser,
-    page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> dict[str, Any]:
-    return ArtistService.get_suggested_artists(
-        db, user.id, page=page, page_size=page_size
-    )
+    pagination: Annotated[PaginationParams, Depends()],
+) -> Page[dict[str, Any]]:
+    return ArtistService.get_suggested_artists(db, user.id, params=pagination)
 
 
 @router.get("/following")
 def get_following_artists(
     db: SessionDep,
     user: CurrentUser,
+    pagination: Annotated[PaginationParams, Depends()],
     search: Annotated[str | None, Query(max_length=100)] = None,
     source: Annotated[str | None, Query(pattern="^(youtube|platform)$")] = None,
-) -> list[dict[str, Any]]:
-    return ArtistService.get_following_artists(db, user, search=search, source=source)
+) -> Page[dict[str, Any]]:
+    return ArtistService.get_following_artists(
+        db, user, search=search, source=source, params=pagination
+    )
 
 
 @router.get("/youtube/search")
@@ -103,19 +105,34 @@ def get_artist_recently_played(
     db: SessionDep,
     user: CurrentUser,
     slug: str,
-    limit: Annotated[int, Query(ge=1, le=500)] = 10,
-) -> list[dict[str, Any]]:
-    return ArtistService.get_recently_played(db, slug, user.id, limit=limit)
+    pagination: Annotated[CursorPaginationParams, Depends()],
+) -> CursorPage[ArtistRecentlyPlayedResponse]:
+    page = ArtistService.get_recently_played(
+        db, slug, user.id, cursor=pagination.cursor, params=pagination
+    )
+    return cast("CursorPage[ArtistRecentlyPlayedResponse]", page)
 
 
 @router.get("/{slug}/songs")
-def get_artist_songs(db: SessionDep, slug: str) -> list[dict[str, Any]]:
-    return ArtistService.get_artist_songs(db, slug)
+def get_artist_songs(
+    db: SessionDep,
+    slug: str,
+    pagination: Annotated[PaginationParams, Depends()],
+) -> Page[SongResponse]:
+    page = ArtistService.get_artist_songs(db, slug, params=pagination)
+    return cast("Page[SongResponse]", page)
 
 
 @router.get("/{slug}/albums")
-def get_artist_albums(db: SessionDep, slug: str) -> dict[str, Any]:
-    return ArtistService.get_artist_albums(db, slug)
+def get_artist_albums(
+    db: SessionDep,
+    slug: str,
+    pagination: Annotated[PaginationParams, Depends()],
+    songs_limit: Annotated[int, Query(ge=0, le=20)] = 5,
+) -> dict[str, Any]:
+    return ArtistService.get_artist_albums(
+        db, slug, songs_limit=songs_limit, params=pagination
+    )
 
 
 @router.post("/{artist_id}/follow")

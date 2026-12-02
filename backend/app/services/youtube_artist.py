@@ -25,7 +25,9 @@ class YouTubeArtistService:
     """Search and import YouTube channels as artists."""
 
     @staticmethod
-    def search(db: Session, *, query: str, limit: int = settings.ARTIST_SEARCH_LIMIT) -> dict[str, Any]:
+    def search(
+        db: Session, *, query: str, limit: int = settings.ARTIST_SEARCH_LIMIT
+    ) -> dict[str, Any]:
         channels = youtube_service.search_artists(query, limit=limit)
         items = []
         for channel in channels:
@@ -49,7 +51,9 @@ class YouTubeArtistService:
     def import_artist(db: Session, data: YouTubeArtistImport) -> dict[str, Any]:
         channel_id = YouTubeChannelService.normalize_channel_id(data.channel_id)
         if not channel_id:
-            raise HTTPException(status_code=400, detail=Messages.INVALID_YOUTUBE_CHANNEL_ID)
+            raise HTTPException(
+                status_code=400, detail=Messages.INVALID_YOUTUBE_CHANNEL_ID
+            )
 
         db_artist = ArtistService.get_or_create_artist(
             db, data.name, youtube_channel_id=channel_id

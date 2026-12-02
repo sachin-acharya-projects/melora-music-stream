@@ -1,6 +1,9 @@
 import { AuthProvider } from "@/contexts/AuthContext"
 import { useAuth } from "@/hooks/useAuth"
 import { usePlayerStore } from "@/hooks/usePlayer"
+import { useThemeStore } from "@/hooks/useTheme"
+import { routePaths, routerBasename } from "@/routes"
+import LegacyAppContent from "@/legacy/app"
 import MobileTabBar from "@/components/mobile-nav/mobile-tab-bar"
 import MobileHeader from "@/components/mobile-nav/mobile-header"
 import Home from "@/pages/Home"
@@ -51,13 +54,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
     if (isLoading) {
         return (
             <div className='flex min-h-screen items-center justify-center'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
+                <Loader2 className='text-primary h-8 w-8 animate-spin' />
             </div>
         )
     }
 
     if (!isAuthenticated) {
-        return <Navigate to='/login' replace />
+        return <Navigate to={routePaths.login} replace />
     }
 
     return <>{children}</>
@@ -69,22 +72,23 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
     if (isLoading) {
         return (
             <div className='flex min-h-screen items-center justify-center'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
+                <Loader2 className='text-primary h-8 w-8 animate-spin' />
             </div>
         )
     }
 
     if (isAuthenticated) {
-        return <Navigate to='/' replace />
+        return <Navigate to={routePaths.home} replace />
     }
 
     return <>{children}</>
 }
 
-function AppContent() {
+function NewAppContent() {
     const initialize = usePlayerStore((s) => s.initialize)
     const currentSong = usePlayerStore((s) => s.currentSong)
-    const { isAuthenticated, isLoading } = useAuth()
+    const { isAuthenticated } = useAuth()
+    const themeMode = useThemeStore((s) => s.mode)
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -92,42 +96,34 @@ function AppContent() {
         }
     }, [initialize, isAuthenticated])
 
-    if (isLoading) {
-        return (
-            <div className='flex min-h-screen items-center justify-center'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
-            </div>
-        )
-    }
-
     return (
-            <section>
-                {isAuthenticated && <Navbar />}
-                {isAuthenticated && <MobileHeader />}
-                {isAuthenticated && <MobileTabBar />}
-                <Background />
-                <main
-                    className={
-                        isAuthenticated
-                            ? currentSong
-                                ? "pt-safe-overlay pb-44 md:pb-0"
-                                : "pt-safe-overlay pb-24 md:pb-0"
-                            : ""
-                    }
-                >
+        <section>
+            {isAuthenticated && <Navbar />}
+            {isAuthenticated && <MobileHeader />}
+            {isAuthenticated && <MobileTabBar />}
+            <Background />
+            <main
+                className={
+                    isAuthenticated
+                        ? currentSong
+                            ? "pt-safe-overlay pb-44 md:pb-0"
+                            : "pt-safe-overlay pb-24 md:pb-0"
+                        : ""
+                }
+            >
                 <Routes>
                     <Route
-                        path='/login'
+                        path={routePaths.login}
                         element={
                             <PublicOnlyRoute>
                                 <Login />
                             </PublicOnlyRoute>
                         }
                     />
-                    <Route path='/auth/callback' element={<AuthCallback />} />
+                    <Route path={routePaths.authCallback} element={<AuthCallback />} />
                     <Route path='/s/:token' element={<SharedPlaylist />} />
                     <Route
-                        path='/'
+                        path={routePaths.home}
                         element={
                             <ProtectedRoute>
                                 <Home />
@@ -135,7 +131,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/playlists'
+                        path={routePaths.playlists}
                         element={
                             <ProtectedRoute>
                                 <Playlists />
@@ -143,7 +139,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/artists'
+                        path={routePaths.artists}
                         element={
                             <ProtectedRoute>
                                 <Artists />
@@ -151,7 +147,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/artists/suggested'
+                        path={routePaths.artistsSuggested}
                         element={
                             <ProtectedRoute>
                                 <ArtistsSuggested />
@@ -183,7 +179,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/recommendations'
+                        path={routePaths.recommendations}
                         element={
                             <ProtectedRoute>
                                 <Recommendations />
@@ -191,7 +187,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/albums'
+                        path={routePaths.albums}
                         element={
                             <ProtectedRoute>
                                 <MyAlbums />
@@ -207,7 +203,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/history'
+                        path={routePaths.history}
                         element={
                             <ProtectedRoute>
                                 <History />
@@ -215,7 +211,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/recently-played'
+                        path={routePaths.recentlyPlayed}
                         element={
                             <ProtectedRoute>
                                 <RecentlyPlayed />
@@ -223,7 +219,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/stats'
+                        path={routePaths.stats}
                         element={
                             <ProtectedRoute>
                                 <Stats />
@@ -231,7 +227,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/radio'
+                        path={routePaths.radio}
                         element={
                             <ProtectedRoute>
                                 <Radio />
@@ -239,7 +235,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/queue'
+                        path={routePaths.queue}
                         element={
                             <ProtectedRoute>
                                 <Queue />
@@ -247,7 +243,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/now-playing'
+                        path={routePaths.nowPlaying}
                         element={
                             <ProtectedRoute>
                                 <NowPlaying />
@@ -255,7 +251,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/profile'
+                        path={routePaths.profile}
                         element={
                             <ProtectedRoute>
                                 <Profile />
@@ -263,7 +259,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/notifications'
+                        path={routePaths.notifications}
                         element={
                             <ProtectedRoute>
                                 <Notifications />
@@ -271,7 +267,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/notifications/settings'
+                        path={routePaths.notificationSettings}
                         element={
                             <ProtectedRoute>
                                 <NotificationSettings />
@@ -280,7 +276,7 @@ function AppContent() {
                     />
                     {BUG_REPORTER_ENABLED && (
                         <Route
-                            path='/report-bugs'
+                            path={routePaths.reportBugs}
                             element={
                                 <ProtectedRoute>
                                     <ReportedBugs />
@@ -289,7 +285,7 @@ function AppContent() {
                         />
                     )}
                     <Route
-                        path='/admin'
+                        path={routePaths.admin}
                         element={
                             <AdminRoute>
                                 <AdminDashboard />
@@ -297,7 +293,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/admin/artists'
+                        path={routePaths.adminArtists}
                         element={
                             <AdminRoute>
                                 <AdminArtists />
@@ -305,7 +301,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/admin/songs'
+                        path={routePaths.adminSongs}
                         element={
                             <AdminRoute>
                                 <AdminSongs />
@@ -313,7 +309,7 @@ function AppContent() {
                         }
                     />
                     <Route
-                        path='/admin/users'
+                        path={routePaths.adminUsers}
                         element={
                             <AdminRoute>
                                 <AdminUsers />
@@ -322,7 +318,7 @@ function AppContent() {
                     />
                     {BUG_REPORTER_ENABLED && (
                         <Route
-                            path='/admin/bugs'
+                            path={routePaths.adminBugs}
                             element={
                                 <AdminRoute>
                                     <AdminBugs />
@@ -330,7 +326,7 @@ function AppContent() {
                             }
                         />
                     )}
-                    <Route path='*' element={<Navigate to='/' replace />} />
+                    <Route path='*' element={<Navigate to={routePaths.home} replace />} />
                 </Routes>
             </main>
             {isAuthenticated && <AudioPlayer />}
@@ -357,15 +353,43 @@ function AppContent() {
                 pauseOnFocusLoss
                 draggable
                 pauseOnHover
-                theme='light'
+                theme={themeMode === "dark" ? "dark" : "light"}
             />
         </section>
     )
 }
 
+function AppContent() {
+    const { user, isLoading } = useAuth()
+    const themeMode = useThemeStore((s) => s.mode)
+    const legacyUi = user?.privacy_settings?.legacy_ui === true
+
+    useEffect(() => {
+        document.documentElement.classList.toggle("dark", themeMode === "dark")
+    }, [themeMode])
+
+    useEffect(() => {
+        document.documentElement.classList.toggle("legacy-ui", legacyUi)
+    }, [legacyUi])
+
+    if (isLoading) {
+        return (
+            <div className='flex min-h-screen items-center justify-center'>
+                <Loader2 className='text-primary h-8 w-8 animate-spin' />
+            </div>
+        )
+    }
+
+    if (legacyUi) {
+        return <LegacyAppContent />
+    }
+
+    return <NewAppContent />
+}
+
 export default function App() {
     return (
-        <BrowserRouter>
+        <BrowserRouter basename={routerBasename}>
             <AuthProvider>
                 <AppContent />
             </AuthProvider>

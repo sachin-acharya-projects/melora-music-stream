@@ -22,13 +22,13 @@ export default function Recommendations() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-6'>
-                <h1 className='flex items-center gap-2 text-2xl font-bold dark:text-white'>
-                    <Sparkles className='h-5 w-5 text-red-500' />
-                    Made for <span className='text-red-500'>you</span>
+                <h1 className='text-foreground flex items-center gap-2 text-2xl font-bold'>
+                    <Sparkles className='text-primary h-5 w-5' aria-hidden />
+                    Made for <span className='text-primary'>you</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     Suggested from your listening history
                 </p>
             </div>

@@ -1,10 +1,12 @@
 from collections import Counter
 from datetime import UTC, datetime, timedelta
-from typing import Any, cast
+from typing import Any
 
+from fastapi_pagination import Page
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.pagination import PaginationParams
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.song import SongModel
 from app.db.models.user_stats import UserStatsModel
@@ -42,28 +44,45 @@ class StatsService:
         return StatsService.recalculate(db, user_id=user_id)
 
     @staticmethod
+    def _paginate_list(items: list[Any], params: PaginationParams) -> Page[Any]:
+        total = len(items)
+        start = (params.page - 1) * params.size
+        end = start + params.size
+        pages = (total + params.size - 1) // params.size if params.size else 0
+        return Page(
+            items=items[start:end],
+            total=total,
+            page=params.page,
+            size=params.size,
+            pages=pages,
+        )
+
+    @staticmethod
     def get_top_artists(
-        db: Session, *, user_id: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
+        db: Session, *, user_id: str, params: PaginationParams | None = None
+    ) -> Page[dict[str, Any]]:
         artists = StatsService.get_stats(db, user_id=user_id)["top_artists"]
-        return cast("list[dict[str, Any]]", artists)[:limit]
+        effective = params or PaginationParams()
+        return StatsService._paginate_list(artists, effective)
 
     @staticmethod
     def get_top_songs(
-        db: Session, *, user_id: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
+        db: Session, *, user_id: str, params: PaginationParams | None = None
+    ) -> Page[dict[str, Any]]:
         songs = StatsService.get_stats(db, user_id=user_id)["top_songs"]
-        return cast("list[dict[str, Any]]", songs)[:limit]
+        effective = params or PaginationParams()
+        return StatsService._paginate_list(songs, effective)
 
     @staticmethod
     def get_genres(
-        db: Session, *, user_id: str, limit: int = 10
-    ) -> list[dict[str, Any]]:
+        db: Session, *, user_id: str, params: PaginationParams | None = None
+    ) -> Page[dict[str, Any]]:
         genres = StatsService.get_stats(db, user_id=user_id)["genres"]
-        return cast("list[dict[str, Any]]", genres)[:limit]
+        effective = params or PaginationParams()
+        return StatsService._paginate_list(genres, effective)
 
     @staticmethod
-    def recalculate(db: Session, *, user_id: str) -> dict[str, Any]:
+    def recalculate(db: Session, *, user_id: str) -> dict[str, Any]:  # noqa: PLR0912
         entries = (
             db.query(ListeningHistoryModel)
             .filter(ListeningHistoryModel.user_id == user_id)
@@ -123,8 +142,7 @@ class StatsService:
             for name in names:
                 artist_plays[name] += 1
         top_artists = [
-            {"name": name, "plays": count}
-            for name, count in artist_plays.most_common()
+            {"name": name, "plays": count} for name, count in artist_plays.most_common()
         ]
 
         # Genres are resolved once per artist (not per play) and only for the

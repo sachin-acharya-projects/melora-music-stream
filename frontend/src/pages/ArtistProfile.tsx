@@ -61,27 +61,27 @@ export default function ArtistProfile() {
     if (isLoading && !artist) {
         return (
             <div className='flex justify-center pt-20'>
-                <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                <Loader2 className='text-primary h-12 w-12 animate-spin' aria-hidden />
             </div>
         )
     }
 
     if (!artist) {
         return (
-            <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+            <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
                 <button
                     onClick={() => navigate("/artists")}
-                    className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                    className='text-muted-foreground hover:text-primary mb-6 flex cursor-pointer items-center gap-1 text-sm transition-colors'
                 >
                     <ChevronLeft className='h-4 w-4' /> Artists
                 </button>
                 <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Mic2 className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <Mic2 className='text-primary h-9 w-9' aria-hidden />
                     </span>
                     <div className='flex flex-col gap-1'>
-                        <h2 className='text-lg font-semibold dark:text-white'>Artist not found</h2>
-                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                        <h2 className='text-foreground text-lg font-semibold'>Artist not found</h2>
+                        <p className='text-muted-foreground text-sm'>
                             This artist may have been removed.
                         </p>
                     </div>
@@ -112,18 +112,18 @@ export default function ArtistProfile() {
         if (albumsQuery.isLoading) {
             return (
                 <div className='flex justify-center pt-12'>
-                    <Loader2 className='h-10 w-10 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-10 w-10 animate-spin' aria-hidden />
                 </div>
             )
         }
         if (albums.length === 0) {
             return (
                 <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Disc3 className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <Disc3 className='text-primary h-9 w-9' aria-hidden />
                     </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>No albums</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    <h2 className='text-foreground text-lg font-semibold'>No albums</h2>
+                    <p className='text-muted-foreground text-sm'>
                         No albums available for this artist.
                     </p>
                 </div>
@@ -137,9 +137,9 @@ export default function ArtistProfile() {
                         <div
                             key={album.id ?? album.name}
                             onClick={() => navigate(`/artists/${slug}/album/${albumKey(album)}`)}
-                            className='dark:bg-card group cursor-pointer rounded-2xl border border-gray-200 bg-white p-3 shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10'
+                            className='bg-card border-border hover:border-primary/40 group cursor-pointer rounded-lg border p-3 transition-[transform,box-shadow,border-color] duration-[150ms] ease-out hover:-translate-y-1 hover:shadow-lg'
                         >
-                            <div className='relative aspect-square w-full overflow-hidden rounded-xl'>
+                            <div className='relative aspect-square w-full overflow-hidden rounded-lg'>
                                 {cover ? (
                                     <img
                                         src={cover}
@@ -150,15 +150,15 @@ export default function ArtistProfile() {
                                         className='h-full w-full object-cover'
                                     />
                                 ) : (
-                                    <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-400 to-red-600'>
-                                        <Disc3 className='h-10 w-10 text-white' />
+                                    <div className='bg-primary-soft flex h-full w-full items-center justify-center'>
+                                        <Disc3 className='text-primary h-10 w-10' aria-hidden />
                                     </div>
                                 )}
                             </div>
-                            <h3 className='mt-3 truncate text-sm font-semibold dark:text-white'>
+                            <h3 className='text-foreground mt-3 truncate text-sm font-semibold'>
                                 {album.name}
                             </h3>
-                            <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground mt-0.5 text-xs'>
                                 {album.songs.length} {album.songs.length === 1 ? "song" : "songs"}
                             </p>
                         </div>
@@ -169,10 +169,10 @@ export default function ArtistProfile() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <button
                 onClick={() => navigate("/artists")}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='text-muted-foreground hover:text-primary mb-6 flex cursor-pointer items-center gap-1 text-sm transition-colors'
             >
                 <ChevronLeft className='h-4 w-4' /> Artists
             </button>
@@ -187,8 +187,8 @@ export default function ArtistProfile() {
                             className='h-44 w-44 rounded-full object-cover shadow-lg sm:h-56 sm:w-56'
                         />
                     ) : (
-                        <div className='flex h-44 w-44 items-center justify-center rounded-full bg-gradient-to-br from-red-400 to-red-600 shadow-lg sm:h-56 sm:w-56'>
-                            <span className='text-6xl font-bold text-white'>
+                        <div className='bg-primary-soft text-primary flex h-44 w-44 items-center justify-center rounded-full shadow-lg sm:h-56 sm:w-56'>
+                            <span className='text-6xl font-bold'>
                                 {artist.name.charAt(0).toUpperCase()}
                             </span>
                         </div>
@@ -197,16 +197,16 @@ export default function ArtistProfile() {
 
                 <div className='min-w-0 flex-1 text-center sm:text-left'>
                     <div className='flex flex-wrap items-center justify-center gap-2 sm:justify-start'>
-                        <h1 className='m-0 text-3xl leading-none font-bold capitalize dark:text-white'>
+                        <h1 className='text-foreground m-0 text-3xl leading-none font-bold capitalize'>
                             {artist.name}
                         </h1>
                         {artist.is_from_youtube && (
-                            <span className='inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                            <span className='bg-primary-soft text-primary inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium'>
                                 <Youtube className='h-3.5 w-3.5' /> YouTube
                             </span>
                         )}
                     </div>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='text-muted-foreground mt-1 text-sm'>
                         {artist.follower_count.toLocaleString()}{" "}
                         {artist.follower_count === 1 ? "follower" : "followers"}
                         {artist.monthly_listeners != null &&
@@ -218,7 +218,7 @@ export default function ArtistProfile() {
                             {artist.genres.map((genre) => (
                                 <span
                                     key={genre}
-                                    className='rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:bg-white/10 dark:text-gray-300'
+                                    className='bg-secondary text-foreground rounded-full px-2.5 py-0.5 text-xs font-medium'
                                 >
                                     {genre}
                                 </span>
@@ -227,23 +227,21 @@ export default function ArtistProfile() {
                     )}
 
                     {artist.bio && (
-                        <p className='mt-3 max-w-xl text-sm text-gray-500 dark:text-gray-400'>
-                            {artist.bio}
-                        </p>
+                        <p className='text-muted-foreground mt-3 max-w-xl text-sm'>{artist.bio}</p>
                     )}
 
                     <div className='mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start'>
                         <button
                             onClick={() => handlePlay(playableSongs, 0)}
                             disabled={playableSongs.length === 0}
-                            className='flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                            className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             <Play className='h-4 w-4 translate-x-0.5 fill-current' /> Play
                         </button>
                         <button
                             onClick={handleShuffle}
                             disabled={playableSongs.length === 0}
-                            className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                            className='border-border bg-card text-foreground hover:bg-secondary flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             <Shuffle className='h-4 w-4' /> Shuffle
                         </button>
@@ -251,10 +249,10 @@ export default function ArtistProfile() {
                             onClick={handleFollow}
                             disabled={followArtist.isPending}
                             className={cn(
-                                "flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                                "flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
                                 artist.is_following
-                                    ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-400"
-                                    : "dark:bg-card border-gray-200 bg-white hover:border-red-200 dark:border-white/10 dark:text-white",
+                                    ? "border-primary/40 bg-primary-soft text-primary"
+                                    : "border-border bg-card hover:bg-secondary text-foreground",
                             )}
                         >
                             {followArtist.isPending ? (
@@ -263,7 +261,7 @@ export default function ArtistProfile() {
                                 <Heart
                                     className={cn(
                                         "h-4 w-4",
-                                        artist.is_following && "fill-red-500 text-red-500",
+                                        artist.is_following && "text-primary fill-current",
                                     )}
                                 />
                             )}
@@ -272,7 +270,7 @@ export default function ArtistProfile() {
                         {artist.more_info && (
                             <button
                                 onClick={() => setShowMoreInfo(true)}
-                                className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
+                                className='border-border bg-card text-foreground hover:bg-secondary flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-all'
                             >
                                 <Info className='h-4 w-4' /> More Info
                             </button>
@@ -285,30 +283,30 @@ export default function ArtistProfile() {
                 <section className='mb-10'>
                     <div className='mb-4 flex items-center justify-between'>
                         <div className='flex items-center gap-2'>
-                            <Clock className='h-4 w-4 text-red-500' />
-                            <h2 className='text-lg font-bold dark:text-white'>
+                            <Clock className='text-primary h-4 w-4' aria-hidden />
+                            <h2 className='text-foreground text-lg font-bold'>
                                 Recently played by you
                             </h2>
                         </div>
                         <div className='flex items-center gap-4'>
                             <Link
                                 to={`/artists/${slug}/recently-played`}
-                                className='flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-red-600 transition-colors hover:text-red-700 dark:text-red-400'
+                                className='text-primary hover:text-primary-hover flex h-8 cursor-pointer items-center text-sm leading-none font-medium transition-colors'
                             >
                                 View All
                             </Link>
                             <div className='flex items-center gap-2'>
                                 <button
                                     onClick={() => scrollRecentlyPlayed(-1)}
-                                    className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
-                                    title='Scroll left'
+                                    className='border-border bg-card text-foreground hover:bg-secondary flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors'
+                                    aria-label='Scroll left'
                                 >
                                     <ChevronLeft className='h-4 w-4' />
                                 </button>
                                 <button
                                     onClick={() => scrollRecentlyPlayed(1)}
-                                    className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
-                                    title='Scroll right'
+                                    className='border-border bg-card text-foreground hover:bg-secondary flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors'
+                                    aria-label='Scroll right'
                                 >
                                     <ChevronRight className='h-4 w-4' />
                                 </button>
@@ -334,23 +332,23 @@ export default function ArtistProfile() {
                 </section>
             )}
 
-            <div className='sticky top-22 z-40 -mx-4 mb-4 border-y border-gray-100 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-white/5 dark:bg-black/90'>
-                <div className='dark:bg-card inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-white/10'>
+            <div className='border-border bg-background/90 sticky top-22 z-40 -mx-4 mb-4 border-y px-4 py-3 backdrop-blur-sm'>
+                <div className='border-border bg-card inline-flex items-center gap-1 rounded-lg border p-1'>
                     {(["songs", "albums"] as ArtistTab[]).map((t) => (
                         <button
                             key={t}
                             onClick={() => setTab(t)}
-                            className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-all ${
+                            className={`cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-all ${
                                 tab === t
-                                    ? "bg-red-600 text-white"
-                                    : "text-gray-600 hover:text-red-500 dark:text-gray-300"
+                                    ? "bg-primary text-primary-foreground"
+                                    : "text-muted-foreground hover:text-foreground"
                             }`}
                         >
                             {t === "songs" ? `Songs (${songs.length})` : "Albums"}
                         </button>
                     ))}
                 </div>
-                <p className='mt-2 text-xs text-gray-400'>
+                <p className='text-muted-foreground mt-2 text-xs'>
                     {songs.length} {songs.length === 1 ? "song" : "songs"} ·{" "}
                     {formatDuration(totalDuration)}
                 </p>

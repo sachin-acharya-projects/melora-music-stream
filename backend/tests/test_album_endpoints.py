@@ -6,8 +6,20 @@ from fastapi.testclient import TestClient
 from app.services.ytmusic import ytmusic_service
 
 ALBUM_TRACKS = [
-    {"id": "al-1", "title": "Track One", "uploader": "Radiohead", "thumbnail": "", "duration": 200},
-    {"id": "al-2", "title": "Track Two", "uploader": "Radiohead", "thumbnail": "", "duration": 210},
+    {
+        "id": "al-1",
+        "title": "Track One",
+        "uploader": "Radiohead",
+        "thumbnail": "",
+        "duration": 200,
+    },
+    {
+        "id": "al-2",
+        "title": "Track Two",
+        "uploader": "Radiohead",
+        "thumbnail": "",
+        "duration": 210,
+    },
 ]
 
 
@@ -25,7 +37,9 @@ def mock_ytmusic(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def test_favorite_then_list_and_get(client: TestClient, auth_headers: dict[str, str]) -> None:
+def test_favorite_then_list_and_get(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
     payload: dict[str, Any] = {
         "title": "OK Computer",
         "artist_name": "Radiohead",
@@ -33,7 +47,9 @@ def test_favorite_then_list_and_get(client: TestClient, auth_headers: dict[str, 
         "thumbnail_url": "https://img/a.png",
         "audio_playlist_id": "OLAK-a",
     }
-    resp = client.post("/api/v1/albums/MPREb-a/favorite", json=payload, headers=auth_headers)
+    resp = client.post(
+        "/api/v1/albums/MPREb-a/favorite", json=payload, headers=auth_headers
+    )
     assert resp.status_code == 200
     body = resp.json()
     assert body["browse_id"] == "MPREb-a"
@@ -41,7 +57,10 @@ def test_favorite_then_list_and_get(client: TestClient, auth_headers: dict[str, 
 
     listing = client.get("/api/v1/albums/favorites", headers=auth_headers)
     assert listing.status_code == 200
-    assert len(listing.json()) == 1
+    body = listing.json()
+    assert body["total"] == 1
+    assert len(body["items"]) == 1
+    assert body["items"][0]["album"]["browse_id"] == "MPREb-a"
 
     detail = client.get("/api/v1/albums/MPREb-a", headers=auth_headers)
     assert detail.status_code == 200
@@ -64,9 +83,13 @@ def test_unfavorite(client: TestClient, auth_headers: dict[str, str]) -> None:
     resp = client.delete("/api/v1/albums/MPREb-a/favorite", headers=auth_headers)
     assert resp.status_code == 200
     assert resp.json()["ok"] is True
-    assert client.get("/api/v1/albums/favorites", headers=auth_headers).json() == []
+    empty = client.get("/api/v1/albums/favorites", headers=auth_headers).json()
+    assert empty["items"] == []
+    assert empty["total"] == 0
 
 
-def test_get_missing_album_returns_404(client: TestClient, auth_headers: dict[str, str]) -> None:
+def test_get_missing_album_returns_404(
+    client: TestClient, auth_headers: dict[str, str]
+) -> None:
     resp = client.get("/api/v1/albums/MPREb-missing", headers=auth_headers)
     assert resp.status_code == 404

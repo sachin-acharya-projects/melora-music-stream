@@ -58,7 +58,9 @@ class TestNotificationSettings:
         assert settings == default_notification_settings()
         assert settings["new_release"]["in_app"] is True
 
-    def test_update_settings_merges_partial(self, db: Session, test_user: UserModel) -> None:
+    def test_update_settings_merges_partial(
+        self, db: Session, test_user: UserModel
+    ) -> None:
         updated = notification_service.update_settings(
             db,
             user=test_user,
@@ -68,7 +70,9 @@ class TestNotificationSettings:
         assert updated["new_release"]["in_app"] is True
         assert updated["new_release"]["push"] is False
 
-    def test_update_settings_ignores_non_boolean(self, db: Session, test_user: UserModel) -> None:
+    def test_update_settings_ignores_non_boolean(
+        self, db: Session, test_user: UserModel
+    ) -> None:
         updated = notification_service.update_settings(
             db,
             user=test_user,
@@ -82,7 +86,9 @@ class TestNotificationSettings:
             db, user=test_user, settings={"new_release": {"push": True}}
         )
         db.refresh(test_user)
-        assert notification_service.get_settings(test_user)["new_release"]["push"] is True
+        assert (
+            notification_service.get_settings(test_user)["new_release"]["push"] is True
+        )
 
 
 class TestDispatch:
@@ -145,15 +151,23 @@ class TestInbox:
         )
         db.add(other)
         db.commit()
-        notification_service.dispatch(db, user=other, event_type="new_release", title="Other's")
-        notification_service.dispatch(db, user=test_user, event_type="new_release", title="Mine")
+        notification_service.dispatch(
+            db, user=other, event_type="new_release", title="Other's"
+        )
+        notification_service.dispatch(
+            db, user=test_user, event_type="new_release", title="Mine"
+        )
 
         notifications = notification_service.list_for_user(db, user_id=test_user.id)
         assert [n.title for n in notifications] == ["Mine"]
 
     def test_unread_count(self, db: Session, test_user: UserModel) -> None:
-        notification_service.dispatch(db, user=test_user, event_type="new_release", title="A")
-        notification_service.dispatch(db, user=test_user, event_type="new_release", title="B")
+        notification_service.dispatch(
+            db, user=test_user, event_type="new_release", title="A"
+        )
+        notification_service.dispatch(
+            db, user=test_user, event_type="new_release", title="B"
+        )
         row = db.query(NotificationModel).order_by(NotificationModel.created_at).first()
         assert notification_service.unread_count(db, user_id=test_user.id) == 2
         notification_service.mark_read(db, user_id=test_user.id, notification_id=row.id)
@@ -171,9 +185,16 @@ class TestInbox:
         )
         db.add(other)
         db.commit()
-        notification_service.dispatch(db, user=other, event_type="new_release", title="A")
+        notification_service.dispatch(
+            db, user=other, event_type="new_release", title="A"
+        )
         row = db.query(NotificationModel).first()
-        assert notification_service.mark_read(db, user_id=test_user.id, notification_id=row.id) is None
+        assert (
+            notification_service.mark_read(
+                db, user_id=test_user.id, notification_id=row.id
+            )
+            is None
+        )
         assert row.is_read is False
 
     def test_mark_all_read(self, db: Session, test_user: UserModel) -> None:
@@ -202,8 +223,12 @@ class TestProviders:
         assert row.title == "Hi"
         assert row.data == {"a": 1}
 
-    def test_get_active_providers_includes_in_app(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        monkeypatch.setattr("app.core.config.settings.EMAIL_NOTIFICATIONS_ENABLED", False)
+    def test_get_active_providers_includes_in_app(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "app.core.config.settings.EMAIL_NOTIFICATIONS_ENABLED", False
+        )
         monkeypatch.setattr("app.core.config.settings.FCM_NOTIFICATIONS_ENABLED", False)
         channels = [p.channel for p in get_active_providers()]
         assert channels == ["in_app"]
@@ -211,7 +236,9 @@ class TestProviders:
     def test_get_active_providers_includes_email_and_fcm_when_enabled(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        monkeypatch.setattr("app.core.config.settings.EMAIL_NOTIFICATIONS_ENABLED", True)
+        monkeypatch.setattr(
+            "app.core.config.settings.EMAIL_NOTIFICATIONS_ENABLED", True
+        )
         monkeypatch.setattr("app.core.config.settings.FCM_NOTIFICATIONS_ENABLED", True)
         channels = [p.channel for p in get_active_providers()]
         assert set(channels) == {"in_app", "email", "fcm"}

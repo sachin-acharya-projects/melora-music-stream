@@ -21,9 +21,9 @@ export default function AdminThumb({
         const Icon = variant === "song" ? Music2 : Mic2
         return (
             <div
-                className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20 ${className}`}
+                className={`bg-primary-soft flex shrink-0 items-center justify-center ${className}`}
             >
-                <Icon className='h-1/3 w-1/3 text-gray-400' />
+                <Icon className='text-primary h-1/3 w-1/3' aria-hidden />
             </div>
         )
     }

@@ -4,7 +4,7 @@ from datetime import datetime  # noqa: TC003 - runtime-evaluated by SQLAlchemy
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, JSON, String, Text
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import BaseModel
@@ -37,6 +37,4 @@ class BugReportModel(BaseModel):
     )
     screenshot_url: Mapped[str | None] = mapped_column(String, nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    network_context: Mapped[dict[str, Any] | None] = mapped_column(
-        JSON, nullable=True
-    )
+    network_context: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)

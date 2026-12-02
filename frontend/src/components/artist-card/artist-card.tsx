@@ -1,5 +1,6 @@
 import { type Artist } from "@/types"
 import { formatCount } from "@/lib/utils"
+import { routePaths } from "@/routes"
 import { Download, Heart, Loader2, Youtube } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
@@ -26,13 +27,13 @@ export function ArtistCard({
             onImport?.(artist)
             return
         }
-        navigate(`/artists/${artist.slug}`)
+        navigate(routePaths.artist(artist.slug))
     }
 
     return (
         <div
             onClick={openArtist}
-            className='dark:bg-card group relative cursor-pointer rounded-2xl border border-gray-200 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10'
+            className='bg-card border-border hover:border-primary/40 group relative cursor-pointer rounded-lg border p-4 text-center transition-[transform,box-shadow,border-color] duration-[150ms] ease-out hover:-translate-y-1 hover:shadow-lg'
         >
             <div className='relative mx-auto aspect-square w-full overflow-hidden rounded-full'>
                 {artist.thumbnail_url ? (
@@ -45,8 +46,8 @@ export function ArtistCard({
                         className='h-full w-full object-cover'
                     />
                 ) : (
-                    <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-400 to-red-600'>
-                        <span className='text-4xl font-bold text-white'>
+                    <div className='bg-primary-soft text-primary flex h-full w-full items-center justify-center'>
+                        <span className='text-4xl font-bold'>
                             {artist.name.charAt(0).toUpperCase()}
                         </span>
                     </div>
@@ -55,22 +56,22 @@ export function ArtistCard({
             </div>
             {artist.is_from_youtube && (
                 <span
-                    className='absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 shadow-md'
-                    title='YouTube artist'
+                    className='bg-primary text-primary-foreground absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full shadow-md'
+                    aria-label='YouTube artist'
                 >
-                    <Youtube className='h-3.5 w-3.5 text-white' />
+                    <Youtube className='h-3.5 w-3.5' />
                 </span>
             )}
 
-            <h3 className='mt-3 truncate text-sm font-semibold capitalize dark:text-white'>
+            <h3 className='text-foreground mt-3 truncate text-sm font-semibold capitalize'>
                 {artist.name}
             </h3>
             {artist.reason && (
-                <p className='mt-1 inline-block max-w-full truncate rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                <p className='bg-primary-soft text-primary mt-1 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10px] font-medium'>
                     {artist.reason}
                 </p>
             )}
-            <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+            <p className='text-muted-foreground mt-1 text-xs'>
                 {artist.play_count != null
                     ? `${artist.play_count} ${artist.play_count === 1 ? "play" : "plays"}`
                     : artist.subscribers != null
@@ -80,14 +81,14 @@ export function ArtistCard({
                         }`}
             </p>
             {artist.subscribers != null && (
-                <p className='mt-0.5 text-[11px] text-gray-400 dark:text-gray-500'>
+                <p className='text-muted-foreground mt-0.5 text-[11px]'>
                     {artist.follower_count.toLocaleString()}{" "}
                     {artist.follower_count === 1 ? "follower" : "followers"}
                 </p>
             )}
 
             {artist.is_external && onImport && (
-                <span className='mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                <span className='bg-primary-soft text-primary mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium'>
                     {isImporting ? (
                         <Loader2 className='h-3 w-3 animate-spin' />
                     ) : (
@@ -106,10 +107,10 @@ export function ArtistCard({
                     disabled={isFollowing}
                     className={`absolute top-2 right-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
                         artist.is_following
-                            ? "border-red-500 bg-red-600 text-white"
+                            ? "border-primary bg-primary text-primary-foreground"
                             : "border-white/40 bg-black/40 text-white"
                     }`}
-                    title={artist.is_following ? "Unfollow" : "Follow"}
+                    aria-label={artist.is_following ? "Unfollow" : "Follow"}
                 >
                     {isFollowing ? (
                         <Loader2 className='h-4 w-4 animate-spin' />

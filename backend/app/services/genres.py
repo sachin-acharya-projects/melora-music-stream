@@ -14,15 +14,17 @@ an artist with no MusicBrainz data isn't re-queried for a month.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING
 
 from sqlalchemy import func
-from sqlalchemy.orm import Session
 
 from app.core.cache import cache_get_or_set
 from app.core.config import settings
 from app.db.models.artist import ArtistModel
 from app.services.metadata_enrichment import ArtistEnricher
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 

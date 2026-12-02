@@ -29,6 +29,7 @@ def test_record_and_listen_history(
     assert list_response.status_code == 200
     assert list_response.json()["total"] == 1
     assert list_response.json()["items"][0]["song"]["id"] == "vid1"
+    assert list_response.json()["pages"] == 1
 
 
 def test_recent_history(client, db: Session, auth_headers: dict[str, str]) -> None:

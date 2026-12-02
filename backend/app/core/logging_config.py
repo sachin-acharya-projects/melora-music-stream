@@ -38,9 +38,7 @@ def setup_logging() -> None:
 
     formatter = logging.Formatter(LOG_FORMAT)
 
-    if not any(
-        isinstance(handler, logging.StreamHandler) for handler in root.handlers
-    ):
+    if not any(isinstance(handler, logging.StreamHandler) for handler in root.handlers):
         # stderr matches uvicorn and is flushed per line, so logs appear
         # immediately even when the server output is piped to a file.
         console = logging.StreamHandler(sys.stderr)
@@ -49,9 +47,7 @@ def setup_logging() -> None:
 
     log_dir = Path(settings.LOGS_DIR)
     log_dir.mkdir(parents=True, exist_ok=True)
-    if not any(
-        isinstance(handler, RotatingFileHandler) for handler in root.handlers
-    ):
+    if not any(isinstance(handler, RotatingFileHandler) for handler in root.handlers):
         file_handler = RotatingFileHandler(
             log_dir / "app.log",
             maxBytes=MAX_FILE_BYTES,

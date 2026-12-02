@@ -7,6 +7,7 @@ import { usePlaylistMenu } from "@/hooks/usePlaylistMenu"
 import { usePlayerStore } from "@/hooks/usePlayer"
 import { usePlaylists } from "@/hooks/usePlaylists"
 import { formatDuration } from "@/lib/utils"
+import { routePaths } from "@/routes"
 import { playlistService, type PlaylistSortOptions } from "@/services/playlist.service"
 import { type Playlist } from "@/types"
 import { MESSAGES } from "@/utils/messages"
@@ -115,7 +116,8 @@ export function PlaylistCollection({
         [playlists, selectedPlaylistIds],
     )
 
-    const openPlaylist = (id: string) => navigate(`/playlists?view=${view}&playlist=${id}`)
+    const openPlaylist = (id: string) =>
+        navigate(`${routePaths.playlists}?view=${view}&playlist=${id}`)
 
     const clearSelection = () => setSelectedPlaylistIds([])
 
@@ -139,7 +141,7 @@ export function PlaylistCollection({
             const songs = details.flatMap((detail) => detail.songs)
             if (songs.length > 0) {
                 setPlaylist(songs, 0, selectedPlaylists[0]?.id ?? null)
-                navigate(`/playlists?playlist=${selectedPlaylists[0]?.id}`)
+                navigate(`${routePaths.playlists}?playlist=${selectedPlaylists[0]?.id}`)
             }
         } catch {
             toast.error(MESSAGES.SEARCH_PLAY_FAILED)
@@ -203,28 +205,27 @@ export function PlaylistCollection({
         try {
             const detail = await playlistService.getById(playlist.id, { page_size: 500 })
             setPlaylist(detail.songs, 0, playlist.id)
-            navigate(`/playlists?view=${view}&playlist=${playlist.id}`)
+            navigate(`${routePaths.playlists}?view=${view}&playlist=${playlist.id}`)
         } catch {
             toast.error(MESSAGES.SEARCH_PLAY_FAILED)
         }
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
                 <div>
-                    <h1 className='text-3xl font-bold dark:text-white'>
-                        {TAB_LABELS[view].title.split(" ")[0]}{" "}
-                        <span className='text-red-500'>Playlists</span>
+                    <h1 className='font-bold text-inherit'>
+                        {TAB_LABELS[view].title.split("")[0]}
+                        {""}
+                        <span className='text-primary'>Playlists</span>
                     </h1>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                        {TAB_LABELS[view].subtitle}
-                    </p>
+                    <p className='text-muted-foreground mt-1'>{TAB_LABELS[view].subtitle}</p>
                 </div>
                 <div className='flex items-center gap-3'>
                     {onSearchChange && (
                         <div className='relative'>
-                            <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                            <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                             <input
                                 type='text'
                                 value={search}
@@ -236,20 +237,20 @@ export function PlaylistCollection({
                                           ? "Search followed playlists..."
                                           : "Search your playlists..."
                                 }
-                                className='dark:bg-card h-11 w-56 rounded-xl border bg-white pr-4 pl-10 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                                className='border-border bg-card text-foreground focus-visible:border-primary focus-visible:outline-ring h-11 w-56 rounded-md border pr-4 pl-10 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
                             />
                         </div>
                     )}
                     {onTabChange && (
-                        <div className='dark:bg-card flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-white/10'>
+                        <div className='bg-card border-border flex items-center gap-1 rounded-xl border p-1'>
                             {(Object.keys(TAB_LABELS) as PlaylistsTab[]).map((tab) => (
                                 <button
                                     key={tab}
                                     onClick={() => onTabChange(tab)}
                                     className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-medium transition-all ${
                                         view === tab
-                                            ? "bg-red-600 text-white"
-                                            : "text-gray-600 hover:text-red-500 dark:text-gray-300"
+                                            ? "bg-primary text-white"
+                                            : "text-muted-foreground hover:text-primary"
                                     }`}
                                 >
                                     {tab === "mine"
@@ -281,9 +282,9 @@ export function PlaylistCollection({
                         />
                         <button
                             onClick={() => setIsSearchAddOpen(true)}
-                            className='dark:bg-card flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
+                            className='bg-card hover:border-primary/30 border-border flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all'
                         >
-                            <Search className='h-4 w-4 text-red-500' /> Search & Add
+                            <Search className='text-primary h-4 w-4' /> Search & Add
                         </button>
                     </div>
                 </div>
@@ -291,29 +292,27 @@ export function PlaylistCollection({
 
             {playlists.length === 0 ? (
                 <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <ListMusic className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <ListMusic className='text-primary h-9 w-9' />
                     </span>
                     <div className='flex flex-col gap-1'>
                         {search.trim() ? (
                             <>
-                                <h2 className='text-lg font-semibold dark:text-white'>
-                                    No playlists found
-                                </h2>
-                                <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                <h2 className='font-semibold text-inherit'>No playlists found</h2>
+                                <p className='text-muted-foreground'>
                                     No results for “{search.trim()}”. Try a different search.
                                 </p>
                             </>
                         ) : (
                             <>
-                                <h2 className='text-lg font-semibold dark:text-white'>
+                                <h2 className='font-semibold text-inherit'>
                                     {isOwnerView
                                         ? "No playlists yet"
                                         : view === "following"
                                           ? "Not following anyone yet"
                                           : "No public playlists yet"}
                                 </h2>
-                                <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                <p className='text-muted-foreground'>
                                     {isOwnerView
                                         ? "Create your first playlist to start organizing your music"
                                         : view === "following"
@@ -326,7 +325,7 @@ export function PlaylistCollection({
                     {isOwnerView && !search.trim() && (
                         <button
                             onClick={() => openModal("create")}
-                            className='flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-5 text-sm font-medium text-white transition-colors hover:bg-red-700'
+                            className='bg-primary hover:bg-primary-hover flex h-11 cursor-pointer items-center gap-2 rounded-xl px-5 font-medium text-white transition-colors'
                         >
                             <Plus className='h-4 w-4' /> Create Playlist
                         </button>
@@ -344,7 +343,7 @@ export function PlaylistCollection({
                             <div
                                 key={playlist.id}
                                 onClick={() => openPlaylist(playlist.id)}
-                                className='dark:bg-card group relative cursor-pointer rounded-2xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10'
+                                className='bg-card border-border hover:border-primary/40 group relative cursor-pointer rounded-2xl border transition-[transform,box-shadow,border-color] duration-[150ms] ease-out hover:-translate-y-1 hover:shadow-lg'
                             >
                                 <div className='relative aspect-square overflow-hidden rounded-t-2xl'>
                                     <PlaylistArt playlist={playlist} className='h-full w-full' />
@@ -355,15 +354,15 @@ export function PlaylistCollection({
                                                 e.stopPropagation()
                                                 togglePlaylistSelect(playlist.id)
                                             }}
-                                            title={
+                                            aria-label={
                                                 selectedPlaylistIds.includes(playlist.id)
                                                     ? "Deselect"
                                                     : "Select"
                                             }
                                             className={`absolute top-2 left-2 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 shadow-lg transition-all ${
                                                 selectedPlaylistIds.includes(playlist.id)
-                                                    ? "border-red-600 bg-red-600 text-white opacity-100"
-                                                    : "border-white/70 bg-black/40 text-white opacity-0 group-hover:opacity-100 max-md:opacity-100 hover:border-red-600 hover:bg-red-600"
+                                                    ? "border-primary bg-primary text-white opacity-100"
+                                                    : "hover:border-primary hover:bg-primary border-white/70 bg-black/40 text-white opacity-0 group-hover:opacity-100 max-md:opacity-100"
                                             }`}
                                         >
                                             {selectedPlaylistIds.includes(playlist.id) && (
@@ -378,8 +377,8 @@ export function PlaylistCollection({
                                                 e.stopPropagation()
                                                 handlePlayAll(playlist)
                                             }}
-                                            className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform hover:scale-110'
-                                            title='Play All'
+                                            className='bg-primary flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-110'
+                                            aria-label='Play All'
                                         >
                                             <Play className='h-5 w-5 translate-x-0.5 fill-current' />
                                         </button>
@@ -392,7 +391,7 @@ export function PlaylistCollection({
                                                         setNewName(playlist.name)
                                                     }}
                                                     className='flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                                    title='Rename'
+                                                    aria-label='Rename'
                                                 >
                                                     <Edit2 className='h-4 w-4' />
                                                 </button>
@@ -402,7 +401,7 @@ export function PlaylistCollection({
                                                         setPlaylistToDelete(playlist)
                                                     }}
                                                     className='flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                                    title='Delete'
+                                                    aria-label='Delete'
                                                 >
                                                     <Trash2 className='h-4 w-4' />
                                                 </button>
@@ -415,8 +414,8 @@ export function PlaylistCollection({
                                                     toggleFollow(playlist)
                                                 }}
                                                 disabled={isFollowing}
-                                                className='flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white/20 px-3 text-sm font-medium text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110 disabled:opacity-60'
-                                                title={
+                                                className='flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-white/20 px-3 font-medium text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110 disabled:opacity-60'
+                                                aria-label={
                                                     playlist.is_following ? "Unfollow" : "Follow"
                                                 }
                                             >
@@ -426,7 +425,7 @@ export function PlaylistCollection({
                                                     <Heart
                                                         className={`h-4 w-4 ${
                                                             playlist.is_following
-                                                                ? "fill-red-500 text-red-500"
+                                                                ? "fill-primary text-primary"
                                                                 : ""
                                                         }`}
                                                     />
@@ -447,8 +446,8 @@ export function PlaylistCollection({
                                                 )
                                             }}
                                             data-more-btn={playlist.id}
-                                            className='absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-0 shadow-lg backdrop-blur-sm transition-all group-hover:opacity-100 max-md:opacity-100 hover:bg-black/70'
-                                            title='More options'
+                                            className='absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-0 shadow-lg backdrop-blur-sm transition-all group-hover:opacity-100 hover:bg-black/70 max-md:opacity-100'
+                                            aria-label='More options'
                                         >
                                             <MoreHorizontal className='h-4 w-4' />
                                         </button>
@@ -467,7 +466,7 @@ export function PlaylistCollection({
                                                 value={newName}
                                                 onChange={(e) => setNewName(e.target.value)}
                                                 autoFocus
-                                                className='w-full rounded border px-2 py-1 text-sm dark:border-white/10 dark:bg-black dark:text-white'
+                                                className='border-border bg-surface-2 w-full rounded border px-2 py-1 text-inherit'
                                             />
                                             <button
                                                 type='submit'
@@ -478,7 +477,7 @@ export function PlaylistCollection({
                                             <button
                                                 type='button'
                                                 onClick={() => setEditingId(null)}
-                                                className='cursor-pointer text-red-500'
+                                                className='text-primary cursor-pointer'
                                             >
                                                 <X className='h-4 w-4' />
                                             </button>
@@ -486,19 +485,19 @@ export function PlaylistCollection({
                                     ) : (
                                         <>
                                             <div className='flex items-center gap-1.5'>
-                                                <h3 className='truncate text-sm font-semibold capitalize dark:text-white'>
+                                                <h3 className='truncate font-semibold text-inherit capitalize'>
                                                     {playlist.name}
                                                 </h3>
                                                 {playlist.visibility === "public" ? (
                                                     <span
-                                                        className='flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+                                                        className='flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
                                                         title='Public playlist'
                                                     >
                                                         <Eye className='h-3 w-3' />
                                                     </span>
                                                 ) : (
                                                     <span
-                                                        className='flex shrink-0 items-center gap-1 rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400'
+                                                        className='bg-surface-3 text-muted-foreground flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 font-medium'
                                                         title='Private playlist'
                                                     >
                                                         <EyeOff className='h-3 w-3' />
@@ -506,7 +505,7 @@ export function PlaylistCollection({
                                                 )}
                                                 {(playlist.follower_count ?? 0) > 0 && (
                                                     <span
-                                                        className='flex shrink-0 items-center gap-1 text-[10px] font-medium text-gray-400'
+                                                        className='text-muted-foreground flex shrink-0 items-center gap-1 font-medium'
                                                         title='Followers'
                                                     >
                                                         <Heart className='h-3 w-3' />
@@ -515,15 +514,16 @@ export function PlaylistCollection({
                                                 )}
                                                 {playlist.is_collaborative && (
                                                     <span
-                                                        className='flex shrink-0 items-center gap-1 rounded-full bg-purple-100 px-1.5 py-0.5 text-[10px] font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-400'
+                                                        className='bg-primary-soft text-primary flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 font-medium'
                                                         title='Collaborative playlist'
                                                     >
                                                         <Users className='h-3 w-3' />
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
-                                                {songCount} {songCount === 1 ? "song" : "songs"} ·{" "}
+                                            <p className='text-muted-foreground mt-0.5'>
+                                                {songCount} {songCount === 1 ? "song" : "songs"} ·
+                                                {""}
                                                 {formatDuration(totalDuration)}
                                             </p>
                                             {playlist.description && (
@@ -537,7 +537,7 @@ export function PlaylistCollection({
                                                                 : playlist.id,
                                                         )
                                                     }}
-                                                    className={`mt-1 cursor-pointer text-left text-xs text-gray-400 transition-colors hover:text-red-500 dark:text-gray-500 ${
+                                                    className={`text-muted-foreground hover:text-primary mt-1 cursor-pointer text-left text-xs transition-colors ${
                                                         expandedDescriptionId === playlist.id
                                                             ? ""
                                                             : "line-clamp-2"
@@ -561,7 +561,7 @@ export function PlaylistCollection({
                     {isOwnerView && (
                         <button
                             onClick={() => openModal("create")}
-                            className='flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-300 text-gray-400 transition-colors hover:border-red-500 hover:text-red-500 dark:border-white/10'
+                            className='border-border text-muted-foreground hover:border-primary hover:text-primary flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl transition-colors'
                         >
                             <Plus className='h-8 w-8' />
                             <span className='text-sm font-medium'>New Playlist</span>
@@ -577,17 +577,17 @@ export function PlaylistCollection({
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: 80, opacity: 0 }}
                         transition={{ duration: 0.25 }}
-                        className='fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-6 rounded-2xl border border-red-500/20 bg-white/90 px-6 py-3 shadow-2xl backdrop-blur-md dark:border-white/10 dark:bg-black/90'
+                        className='z-modal border-primary/20 bg-popover/90 fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-6 rounded-2xl border px-6 py-3 shadow-2xl backdrop-blur-md'
                     >
-                        <p className='text-sm font-bold whitespace-nowrap dark:text-white'>
+                        <p className='font-bold whitespace-nowrap text-inherit'>
                             {selectedPlaylistIds.length} selected
                         </p>
 
                         <div className='flex items-center gap-3'>
                             <button
                                 onClick={toggleSelectAll}
-                                className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-100 px-4 py-2 text-sm font-bold text-red-600 transition-all hover:bg-red-600 hover:text-white dark:bg-red-950'
-                                title='Toggle All'
+                                className='bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold transition-all'
+                                aria-label='Toggle All'
                             >
                                 <CheckSquare className='h-4 w-4' />
                                 <span>
@@ -599,14 +599,14 @@ export function PlaylistCollection({
 
                             <button
                                 onClick={handleBulkPlay}
-                                className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95'
+                                className='bg-primary flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold text-white transition-transform active:scale-95'
                             >
                                 <Play className='h-4 w-4 fill-current' /> Play
                             </button>
 
                             <button
                                 onClick={() => setIsBulkDeleteOpen(true)}
-                                className='flex cursor-pointer items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-red-50 hover:text-red-600 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-red-500/10'
+                                className='bg-surface-2 text-foreground hover:bg-primary-soft hover:text-primary flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold'
                             >
                                 <Trash2 className='h-4 w-4' /> Delete
                             </button>
@@ -614,7 +614,7 @@ export function PlaylistCollection({
 
                         <button
                             onClick={clearSelection}
-                            className='cursor-pointer text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white'
+                            className='text-muted-foreground hover:text-foreground cursor-pointer'
                         >
                             Clear
                         </button>
@@ -649,22 +649,22 @@ export function PlaylistCollection({
 
             {isModalOpen && (
                 <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+                    className='z-modal fixed inset-0 flex items-center justify-center bg-black/50 p-4'
                     onClick={() => setIsModalOpen(false)}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className='dark:bg-card w-full max-w-xl rounded-2xl border bg-white p-6 shadow-xl dark:border-white/10'
+                        className='bg-card border-border w-full max-w-xl rounded-2xl border p-6 shadow-xl'
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className='mb-4 flex items-center justify-between'>
-                            <h2 className='text-lg font-bold dark:text-white'>
+                            <h2 className='font-bold text-inherit'>
                                 {modalMode === "import" ? "Import Playlist" : "New Playlist"}
                             </h2>
                             <button
                                 onClick={() => setIsModalOpen(false)}
-                                className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
+                                className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
                             >
                                 <X className='h-5 w-5' />
                             </button>
@@ -672,18 +672,18 @@ export function PlaylistCollection({
 
                         {isImporting ? (
                             <div className='flex flex-col items-center gap-3 py-10'>
-                                <Loader2 className='h-10 w-10 animate-spin text-red-600' />
-                                <p className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                <Loader2 className='text-primary h-10 w-10 animate-spin' />
+                                <p className='text-foreground font-medium'>
                                     Importing playlist from YouTube...
                                 </p>
-                                <p className='text-xs text-gray-400'>
+                                <p className='text-muted-foreground'>
                                     Large playlists can take a while.
                                 </p>
                             </div>
                         ) : (
                             <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
                                 <div className='flex flex-col gap-1.5'>
-                                    <label className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                    <label className='text-foreground font-medium'>
                                         {modalMode === "import" ? "Import into" : "Playlist Name"}
                                     </label>
                                     <PlaylistSelector
@@ -698,7 +698,7 @@ export function PlaylistCollection({
                                         }
                                     />
                                     {modalMode === "import" && (
-                                        <p className='text-xs text-gray-400'>
+                                        <p className='text-muted-foreground'>
                                             Pick an existing playlist to merge into, or type a new
                                             name.
                                         </p>
@@ -707,7 +707,7 @@ export function PlaylistCollection({
 
                                 {modalMode === "import" && (
                                     <div className='flex flex-col gap-1.5'>
-                                        <label className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                        <label className='text-foreground font-medium'>
                                             YouTube URL
                                         </label>
                                         <input
@@ -717,7 +717,7 @@ export function PlaylistCollection({
                                             placeholder='https://www.youtube.com/playlist?list=...'
                                             autoFocus
                                             required
-                                            className='h-11 w-full rounded-lg border bg-gray-50 px-3 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                                            className='bg-surface-2 text-foreground border-border h-11 w-full rounded-lg border px-3'
                                         />
                                     </div>
                                 )}
@@ -725,7 +725,7 @@ export function PlaylistCollection({
                                 {modalMode === "create" && (
                                     <>
                                         <div className='flex flex-col gap-1.5'>
-                                            <label className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                            <label className='text-foreground font-medium'>
                                                 Description (optional)
                                             </label>
                                             <textarea
@@ -733,15 +733,15 @@ export function PlaylistCollection({
                                                 onChange={(e) => setDescription(e.target.value)}
                                                 placeholder="What's this playlist about?"
                                                 rows={2}
-                                                className='w-full rounded-lg border bg-gray-50 px-3 py-2 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                                                className='bg-surface-2 text-foreground border-border w-full rounded-lg border px-3 py-2'
                                             />
                                         </div>
-                                        <div className='flex items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 dark:border-white/5 dark:bg-black'>
+                                        <div className='border-border bg-surface-2 flex items-center justify-between rounded-xl border px-4 py-3'>
                                             <div className='flex flex-col gap-0.5'>
-                                                <span className='text-sm font-medium dark:text-white'>
+                                                <span className='font-medium text-inherit'>
                                                     {visibility === "public" ? "Public" : "Private"}
                                                 </span>
-                                                <span className='text-xs text-gray-500 dark:text-gray-400'>
+                                                <span className='text-muted-foreground'>
                                                     {visibility === "public"
                                                         ? "Anyone can discover and follow this playlist"
                                                         : "Only you can see this playlist"}
@@ -759,12 +759,12 @@ export function PlaylistCollection({
                                                 className={`relative h-6 w-11 cursor-pointer rounded-full transition-colors ${
                                                     visibility === "public"
                                                         ? "bg-emerald-500"
-                                                        : "bg-gray-300 dark:bg-white/10"
+                                                        : "bg-muted bg-surface-3"
                                                 }`}
-                                                title='Toggle visibility'
+                                                aria-label='Toggle visibility'
                                             >
                                                 <span
-                                                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+                                                    className={`bg-foreground absolute top-0.5 h-5 w-5 rounded-full shadow transition-transform ${
                                                         visibility === "public"
                                                             ? "left-[22px]"
                                                             : "left-0.5"
@@ -779,7 +779,7 @@ export function PlaylistCollection({
                                     <button
                                         type='button'
                                         onClick={() => setModalMode("import")}
-                                        className='flex cursor-pointer items-center gap-2 self-start text-sm font-medium text-red-600 transition-colors hover:text-red-700'
+                                        className='text-primary hover:text-primary-hover flex cursor-pointer items-center gap-2 self-start font-medium transition-colors'
                                     >
                                         <Import className='h-4 w-4' /> Import from YouTube instead
                                     </button>
@@ -789,14 +789,14 @@ export function PlaylistCollection({
                                     <button
                                         type='button'
                                         onClick={() => setIsModalOpen(false)}
-                                        className='cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/5'
+                                        className='text-muted-foreground hover:bg-surface-3 cursor-pointer rounded-lg px-4 py-2 font-medium transition-colors'
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type='submit'
                                         disabled={isCreating || isImporting}
-                                        className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                                        className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                     >
                                         {isCreating || isImporting ? (
                                             <Loader2 className='h-4 w-4 animate-spin' />

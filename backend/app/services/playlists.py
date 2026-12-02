@@ -1,11 +1,15 @@
-from typing import Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, cast
 
 from fastapi import HTTPException
+from fastapi_pagination import Page
+from fastapi_pagination.ext.sqlalchemy import paginate
 from sqlalchemy import asc, desc, func, select, update
-from sqlalchemy.orm import Query, Session, contains_eager, selectinload
+from sqlalchemy.orm import Query, Session, selectinload
 
 from app.core.config import resolve_avatar_url
 from app.core.messages import Messages
+from app.core.pagination import PaginationParams
 from app.db.models.associations import playlist_song
 from app.db.models.playlist import (
     CollaboratorRole,
@@ -15,8 +19,12 @@ from app.db.models.playlist import (
 )
 from app.db.models.song import SongModel
 from app.db.models.user import UserModel
+from app.schemas.responses import PlaylistSummaryResponse
 from app.schemas.song import PlaylistUpdate, Song
 from app.services.songs import SongService
+
+if TYPE_CHECKING:
+    from sqlalchemy.sql.elements import ColumnElement
 
 
 class PlaylistService:
@@ -37,85 +45,109 @@ class PlaylistService:
         sort_by: str = "created_at",
         order: str = "desc",
         search: str | None = None,
-    ) -> list[dict[str, Any]]:
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
         """Get the user's playlists plus public playlists from other users."""
         sort_col = getattr(PlaylistModel, sort_by, PlaylistModel.created_at)
         order_func = asc if order == "asc" else desc
 
         query = (
-            db.query(PlaylistModel)
+            select(PlaylistModel)
             .outerjoin(PlaylistModel.songs)
-            .options(contains_eager(PlaylistModel.songs))
-            .filter(
+            .options(selectinload(PlaylistModel.songs))
+            .where(
                 (PlaylistModel.user_id == user.id)
                 | (PlaylistModel.visibility == PlaylistVisibility.PUBLIC)
             )
         )
-        query = PlaylistService._apply_search_filter(query, search)
+        if search:
+            query = query.where(PlaylistModel.name.ilike(f"%{search}%"))
 
-        playlists = query.order_by(
-            order_func(sort_col), PlaylistModel.id, SongModel.title
-        ).all()
+        query = query.order_by(order_func(sort_col), PlaylistModel.id)
 
-        return [
-            PlaylistService._serialize_summary(playlist, current_user_id=user.id)
-            for playlist in playlists
-        ]
+        def _to_response(playlists: Sequence[Any]) -> Sequence[Any]:
+            return [
+                PlaylistService._serialize_summary(
+                    cast("PlaylistModel", playlist), current_user_id=user.id
+                ).model_dump()
+                for playlist in playlists
+            ]
+
+        page = paginate(
+            db, query, params=params or PaginationParams(), transformer=_to_response
+        )
+        return cast("Page[dict[str, Any]]", page)
 
     @staticmethod
     def get_discover_playlists(
         db: Session,
         user: UserModel,
         *,
-        limit: int = 50,
         search: str | None = None,
-    ) -> list[dict[str, Any]]:
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
         """Get public playlists from other users ordered by popularity (follower count)."""
         query = (
-            db.query(PlaylistModel)
+            select(PlaylistModel)
             .options(selectinload(PlaylistModel.songs))
-            .filter(
+            .where(
                 PlaylistModel.visibility == PlaylistVisibility.PUBLIC,
                 PlaylistModel.user_id != user.id,
             )
         )
-        query = PlaylistService._apply_search_filter(query, search)
+        if search:
+            query = query.where(PlaylistModel.name.ilike(f"%{search}%"))
 
-        playlists = (
-            query.order_by(PlaylistModel.follower_count.desc(), PlaylistModel.id)
-            .limit(limit)
-            .all()
+        query = query.order_by(PlaylistModel.follower_count.desc(), PlaylistModel.id)
+
+        def _to_response(playlists: Sequence[Any]) -> Sequence[Any]:
+            return [
+                PlaylistService._serialize_summary(
+                    cast("PlaylistModel", playlist), current_user_id=user.id
+                ).model_dump()
+                for playlist in playlists
+            ]
+
+        page = paginate(
+            db, query, params=params or PaginationParams(), transformer=_to_response
         )
-        return [
-            PlaylistService._serialize_summary(playlist, current_user_id=user.id)
-            for playlist in playlists
-        ]
+        return cast("Page[dict[str, Any]]", page)
 
     @staticmethod
     def get_following_playlists(
-        db: Session, user: UserModel, *, search: str | None = None
-    ) -> list[dict[str, Any]]:
+        db: Session,
+        user: UserModel,
+        *,
+        search: str | None = None,
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
         """Get the playlists a user follows."""
         query = (
-            db.query(PlaylistModel)
+            select(PlaylistModel)
             .join(PlaylistModel.followers)
             .options(selectinload(PlaylistModel.songs))
-            .filter(UserModel.id == user.id)
+            .where(UserModel.id == user.id)
         )
-        query = PlaylistService._apply_search_filter(query, search)
+        if search:
+            query = query.where(PlaylistModel.name.ilike(f"%{search}%"))
 
-        playlists = query.order_by(
-            PlaylistModel.created_at.desc(), PlaylistModel.id
-        ).all()
-        return [
-            PlaylistService._serialize_summary(playlist, current_user_id=user.id)
-            for playlist in playlists
-        ]
+        query = query.order_by(PlaylistModel.created_at.desc(), PlaylistModel.id)
+
+        def _to_response(playlists: Sequence[Any]) -> Sequence[Any]:
+            return [
+                PlaylistService._serialize_summary(
+                    cast("PlaylistModel", playlist), current_user_id=user.id
+                ).model_dump()
+                for playlist in playlists
+            ]
+
+        page = paginate(
+            db, query, params=params or PaginationParams(), transformer=_to_response
+        )
+        return cast("Page[dict[str, Any]]", page)
 
     @staticmethod
-    def get_playlist_options(
-        db: Session, user: UserModel
-    ) -> list[dict[str, str]]:
+    def get_playlist_options(db: Session, user: UserModel) -> list[dict[str, str]]:
         """Lightweight id + name pairs for pickers (no song payload)."""
         playlists = (
             db.query(PlaylistModel)
@@ -174,12 +206,10 @@ class PlaylistService:
         if sort_by == "position":
             songs_query = songs_query.order_by(order_func(playlist_song.c.position))
         else:
-            songs_query = songs_query.order_by(order_func(sort_col))
-        songs = (
-            songs_query.offset((page - 1) * page_size)
-            .limit(page_size)
-            .all()
-        )
+            songs_query = songs_query.order_by(
+                order_func(cast("ColumnElement[Any]", sort_col))
+            )
+        songs = songs_query.offset((page - 1) * page_size).limit(page_size).all()
 
         all_songs_query = (
             db.query(SongModel)
@@ -378,7 +408,9 @@ class PlaylistService:
                 "role": collab.role,
                 "username": collab.user.username if collab.user else None,
                 "display_name": collab.user.display_name if collab.user else None,
-                "avatar_url": resolve_avatar_url(collab.user.avatar_url) if collab.user else None,
+                "avatar_url": resolve_avatar_url(collab.user.avatar_url)
+                if collab.user
+                else None,
             }
             for collab in db_playlist.collaborators
         ]
@@ -590,7 +622,9 @@ class PlaylistService:
         if db_song is None or str(db_song.id) not in [
             str(s.id) for s in db_playlist.songs
         ]:
-            raise HTTPException(status_code=404, detail=Messages.SONG_NOT_FOUND_IN_PLAYLIST)
+            raise HTTPException(
+                status_code=404, detail=Messages.SONG_NOT_FOUND_IN_PLAYLIST
+            )
 
         db_playlist.songs.remove(db_song)
         db.commit()
@@ -712,7 +746,7 @@ class PlaylistService:
     @staticmethod
     def _serialize_summary(
         playlist: PlaylistModel, *, current_user_id: str | None
-    ) -> dict[str, Any]:
+    ) -> PlaylistSummaryResponse:
         """Serialize a playlist without embedding every song.
 
         Used by the list endpoints (playlists/, discover, following) so large
@@ -720,14 +754,15 @@ class PlaylistService:
         first few thumbnails for card art instead.
         """
         songs = playlist.songs
-        return {
-            **PlaylistService._serialize_base(
-                playlist, current_user_id=current_user_id
-            ),
-            "song_count": len(songs),
-            "total_duration": sum(song.duration or 0 for song in songs),
-            "thumbnails": [song.thumbnail for song in songs[:4] if song.thumbnail],
-        }
+        base = PlaylistService._serialize_base(
+            playlist, current_user_id=current_user_id
+        )
+        return PlaylistSummaryResponse(
+            **base,
+            song_count=len(songs),
+            total_duration=sum(song.duration or 0 for song in songs),
+            thumbnails=[song.thumbnail for song in songs[:4] if song.thumbnail],
+        )
 
     @staticmethod
     def _serialize(

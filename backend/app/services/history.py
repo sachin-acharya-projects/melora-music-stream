@@ -1,10 +1,15 @@
+from base64 import b64decode, b64encode
+from contextlib import suppress
 from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import HTTPException
+from fastapi_pagination import Page
+from fastapi_pagination.cursor import CursorPage
 from sqlalchemy.orm import Session
 
 from app.core.messages import Messages
+from app.core.pagination import CursorPaginationParams, PaginationParams
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.song import SongModel
 from app.schemas.history import HistoryRecordCreate
@@ -52,7 +57,9 @@ class HistoryService:
             .first()
         )
         if entry is None:
-            raise HTTPException(status_code=404, detail=Messages.HISTORY_ENTRY_NOT_FOUND)
+            raise HTTPException(
+                status_code=404, detail=Messages.HISTORY_ENTRY_NOT_FOUND
+            )
         entry.play_duration = play_duration
         db.commit()
         db.refresh(entry)
@@ -63,28 +70,30 @@ class HistoryService:
         db: Session,
         *,
         user_id: str,
-        page: int = 1,
-        page_size: int = 50,
-    ) -> dict[str, Any]:
+        params: PaginationParams | None = None,
+    ) -> Page[dict[str, Any]]:
+        effective = params or PaginationParams()
         base = db.query(ListeningHistoryModel).filter(
             ListeningHistoryModel.user_id == user_id
         )
         total = base.count()
         entries = (
             base.order_by(ListeningHistoryModel.played_at.desc())
-            .offset((page - 1) * page_size)
-            .limit(page_size)
+            .offset((effective.page - 1) * effective.size)
+            .limit(effective.size)
             .all()
         )
-        return {
-            "total": total,
-            "items": [HistoryService._serialize_entry(db, entry) for entry in entries],
-        }
+        pages = (total + effective.size - 1) // effective.size if effective.size else 0
+        return Page(
+            items=[HistoryService._serialize_entry(db, entry) for entry in entries],
+            total=total,
+            page=effective.page,
+            size=effective.size,
+            pages=pages,
+        )
 
     @staticmethod
-    def _deduped_rows(
-        db: Session, *, user_id: str
-    ) -> list[tuple[str, str, datetime]]:
+    def _deduped_rows(db: Session, *, user_id: str) -> list[tuple[str, str, datetime]]:
         """History rows (id, song_id, played_at), newest first, one per song.
 
         A song replayed several times appears once, at its most recent play.
@@ -161,8 +170,47 @@ class HistoryService:
             "total": total,
             "page": page,
             "page_size": page_size,
-            "items": HistoryService._serialize_rows(db, rows[start : start + page_size]),
+            "items": HistoryService._serialize_rows(
+                db, rows[start : start + page_size]
+            ),
         }
+
+    @staticmethod
+    def get_recently_played_cursor(
+        db: Session,
+        *,
+        user_id: str,
+        cursor: str | None = None,
+        params: CursorPaginationParams | None = None,
+    ) -> CursorPage[dict[str, Any]]:
+        """Return deduped recently-played rows using cursor-based pagination."""
+        effective = params or CursorPaginationParams()
+        limit = effective.size
+
+        rows = HistoryService._deduped_rows(db, user_id=user_id)
+        if cursor:
+            with suppress(Exception):
+                cursor_ts = datetime.fromisoformat(b64decode(cursor).decode())
+                rows = [r for r in rows if r[2] < cursor_ts]
+
+        page_rows = rows[: limit + 1]
+        has_next = len(page_rows) > limit
+        page_rows = page_rows[:limit]
+
+        items = HistoryService._serialize_rows(db, page_rows)
+
+        next_cursor = None
+        if has_next and page_rows:
+            last_played = page_rows[-1][2]
+            if last_played:
+                next_cursor = b64encode(last_played.isoformat().encode()).decode()
+
+        return CursorPage(
+            items=items,
+            total=len(rows),
+            next_page=next_cursor,
+            previous_page=cursor,
+        )
 
     @staticmethod
     def get_stats(db: Session, *, user_id: str) -> dict[str, Any]:

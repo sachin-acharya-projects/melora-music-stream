@@ -3,6 +3,7 @@ import { useMediaSession } from "@/hooks/useMediaSession"
 import { usePlayerStore } from "@/hooks/usePlayer"
 import { useStreaming } from "@/hooks/useStreaming"
 import { useRecordListen, useUpdatePlayDuration } from "@/hooks/useHistory"
+import { routePaths } from "@/routes"
 import { AnimatePresence } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router-dom"
@@ -65,7 +66,7 @@ export default function AudioPlayer() {
         failed: boolean
     } | null>(null)
 
-    const isNowPlayingPage = location.pathname === "/now-playing"
+    const isNowPlayingPage = location.pathname === routePaths.nowPlaying
 
     const { data: streamData, isLoading: isFetchingUrl } = useStreaming(currentSong?.id)
 

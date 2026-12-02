@@ -1,7 +1,4 @@
-import type {
-    BugReportSeverity,
-    BugReportStatus,
-} from "@sachin-acharya-projects/bug-reporter"
+import type { BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
 
 export const STATUS_LABELS: Record<BugReportStatus, string> = {
     pending: "Pending",
@@ -23,8 +20,8 @@ export const STATUS_STYLES: Record<BugReportStatus, string> = {
 }
 
 export const SEVERITY_STYLES: Record<BugReportSeverity, string> = {
-    low: "bg-neutral-100 text-neutral-600 dark:bg-white/10 dark:text-neutral-300",
+    low: "bg-surface-3 text-muted-foreground",
     medium: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400",
-    high: "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-400",
-    critical: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400",
+    high: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400",
+    critical: "bg-destructive/10 text-destructive",
 }

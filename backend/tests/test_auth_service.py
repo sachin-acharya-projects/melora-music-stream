@@ -112,9 +112,7 @@ class TestGetUserFromToken:
         assert user is not None
         assert user.id == "user-123"
 
-    def test_db_lookup_deactivated_user_raises_clear_message(
-        self, db: Session
-    ) -> None:
+    def test_db_lookup_deactivated_user_raises_clear_message(self, db: Session) -> None:
         user = UserModel(
             id="user-inactive",
             email="inactive@example.com",

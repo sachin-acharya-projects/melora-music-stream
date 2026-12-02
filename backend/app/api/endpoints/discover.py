@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Query
 
@@ -9,9 +9,9 @@ router = APIRouter()
 
 @router.get("/")
 def get_discover_feed(
-    top_songs_limit: int = Query(20, ge=1, le=100),
-    new_releases_limit: int = Query(6, ge=1, le=100),
-    mood_playlists_limit: int = Query(20, ge=1, le=100),
+    top_songs_limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    new_releases_limit: Annotated[int, Query(ge=1, le=100)] = 6,
+    mood_playlists_limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> dict[str, Any]:
     """Global discovery feed: trending songs, new releases, and mood playlists.
 

@@ -61,7 +61,7 @@ export default function PlaylistSelector({
                     onFocus={() => {
                         if (showSuggestions) setIsOpen(true)
                     }}
-                    className={`h-12 w-full rounded-lg border bg-white px-3 text-sm dark:border-white/10 dark:bg-black dark:text-white ${
+                    className={`border-border bg-surface-2 focus-visible:outline-ring h-12 w-full rounded-lg border px-3 text-sm text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 ${
                         showSuggestions ? "pr-10" : ""
                     }`}
                     placeholder={placeholder}
@@ -70,7 +70,7 @@ export default function PlaylistSelector({
                     <button
                         type='button'
                         onClick={() => setIsOpen(!isOpen)}
-                        className='absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 text-gray-400 hover:text-gray-600 dark:hover:text-white'
+                        className='text-muted-foreground hover:text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1'
                     >
                         <ChevronDown
                             className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -85,7 +85,7 @@ export default function PlaylistSelector({
                         initial={{ opacity: 0, y: openUpward ? -10 : 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: openUpward ? -10 : 10 }}
-                        className={`absolute left-0 z-50 max-h-48 w-full overflow-y-auto rounded-xl border bg-white p-1 shadow-xl dark:border-white/10 dark:bg-black ${
+                        className={`z-modal border-border bg-popover absolute left-0 max-h-48 w-full overflow-y-auto rounded-xl border p-1 shadow-xl ${
                             openUpward ? "bottom-full mb-2" : "top-full mt-2"
                         }`}
                     >
@@ -97,10 +97,10 @@ export default function PlaylistSelector({
                                     onChange(p.name)
                                     setIsOpen(false)
                                 }}
-                                className='flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-left text-xs hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                                className='hover:bg-surface-3 flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-inherit'
                             >
                                 <span className='truncate capitalize'>{p.name}</span>
-                                {/* <span className='ml-2 shrink-0 text-[9px] font-bold text-gray-400 uppercase'>
+                                {/* <span className='ml-2 shrink-0 text-muted-foreground font-bold uppercase'>
                                     Existing
                                 </span> */}
                             </button>

@@ -82,7 +82,10 @@ export const adminService = {
         return data
     },
 
-    batchImportArtists: async (items: string[], thumbnail?: string | null): Promise<BatchImportResponse> => {
+    batchImportArtists: async (
+        items: string[],
+        thumbnail?: string | null,
+    ): Promise<BatchImportResponse> => {
         const { data } = await http.post<BatchImportResponse>(ENDPOINTS.ADMIN.ARTIST_BATCH_IMPORT, {
             items,
             thumbnail,
@@ -134,7 +137,9 @@ export const adminService = {
     },
 
     deleteSong: async (id: string): Promise<{ id: string; deleted: boolean }> => {
-        const { data } = await http.delete<{ id: string; deleted: boolean }>(ENDPOINTS.ADMIN.SONG(id))
+        const { data } = await http.delete<{ id: string; deleted: boolean }>(
+            ENDPOINTS.ADMIN.SONG(id),
+        )
         return data
     },
 

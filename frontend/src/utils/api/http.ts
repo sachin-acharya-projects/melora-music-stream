@@ -1,5 +1,6 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { API_BASE_URL } from "@/config"
+import { absolutePath, routePaths } from "@/routes"
 import { authService, AUTH_ERROR_STORAGE_KEY, type TokenResponse } from "@/services/auth.service"
 import { ENDPOINTS } from "@/utils/api/endpoints"
 import { MESSAGES } from "@/utils/messages"
@@ -50,8 +51,7 @@ function truncate(value: unknown, maxLength = 1000): string | null {
 
 function recordFailure(error: AxiosError): void {
     const config = error.config as
-        | (InternalAxiosRequestConfig & { metadata?: { startTime?: number } })
-        | undefined
+        (InternalAxiosRequestConfig & { metadata?: { startTime?: number } }) | undefined
     const url = config?.url
     if (!url || config.data instanceof FormData) {
         return
@@ -63,9 +63,7 @@ function recordFailure(error: AxiosError): void {
         url,
         status: response?.status ?? null,
         duration_ms:
-            config?.metadata?.startTime != null
-                ? Date.now() - config.metadata.startTime
-                : null,
+            config?.metadata?.startTime != null ? Date.now() - config.metadata.startTime : null,
         message: error.message,
         request_payload: truncate(config.data),
         response: truncate(response?.data),
@@ -90,8 +88,9 @@ function isDeactivatedError(error: AxiosError): boolean {
 function handleAccountDeactivated(): void {
     authService.clearTokens()
     sessionStorage.setItem(AUTH_ERROR_STORAGE_KEY, MESSAGES.ACCOUNT_DEACTIVATED)
-    if (window.location.pathname !== "/login") {
-        window.location.href = "/login"
+    const loginPath = absolutePath(routePaths.login)
+    if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath
     }
 }
 

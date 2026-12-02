@@ -7,6 +7,7 @@ Exit codes:
     0  promoted, or already an admin (idempotent no-op)
     2  no user has that email yet (not registered)
 """
+
 from __future__ import annotations
 
 import argparse

@@ -31,9 +31,7 @@ class PlaylistImportService:
                 status_code=502, detail=Messages.PLAYLIST_IMPORT_FAILED
             ) from None
         if not songs_data:
-            raise HTTPException(
-                status_code=400, detail=Messages.PLAYLIST_IMPORT_FAILED
-            )
+            raise HTTPException(status_code=400, detail=Messages.PLAYLIST_IMPORT_FAILED)
 
         db_playlist = PlaylistImportService._get_or_create_playlist_for_import(
             db, data, user
@@ -92,7 +90,9 @@ class PlaylistImportService:
         }
 
     @staticmethod
-    def sync_playlist(db: Session, *, playlist_id: str, user: UserModel) -> dict[str, Any]:
+    def sync_playlist(
+        db: Session, *, playlist_id: str, user: UserModel
+    ) -> dict[str, Any]:
         """Re-import from a playlist's stored source URL, adding new songs."""
         db_playlist = (
             db.query(PlaylistModel).filter(PlaylistModel.id == playlist_id).first()

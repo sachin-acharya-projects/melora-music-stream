@@ -112,8 +112,8 @@ class TestToggleFollow:
         ArtistService.toggle_follow(db, artist_id=followed.id, user=test_user)
 
         result = ArtistService.get_following_artists(db, test_user)
-        assert [a["slug"] for a in result] == ["radiohead"]
-        assert all(a["is_following"] for a in result)
+        assert [a["slug"] for a in result.items] == ["radiohead"]
+        assert all(a["is_following"] for a in result.items)
         assert not_followed.name
 
 
@@ -127,11 +127,11 @@ class TestArtistQueries:
         result = ArtistService.get_all_artists(
             db, test_user, sort_by="name", order="asc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Coldplay", "Radiohead"]
+        assert result.total == 2
+        assert [a["name"] for a in result.items] == ["Coldplay", "Radiohead"]
 
         search = ArtistService.get_all_artists(db, test_user, search="radio")
-        assert search["total"] == 1
+        assert search.total == 1
 
     def test_get_all_artists_sorted_by_created_at(
         self, db: Session, test_user: UserModel
@@ -148,8 +148,8 @@ class TestArtistQueries:
         result = ArtistService.get_all_artists(
             db, test_user, sort_by="created_at", order="desc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Coldplay", "Radiohead"]
+        assert result.total == 2
+        assert [a["name"] for a in result.items] == ["Coldplay", "Radiohead"]
 
     def test_get_all_artists_sorted_by_plays(
         self, db: Session, test_user: UserModel
@@ -179,12 +179,12 @@ class TestArtistQueries:
         result = ArtistService.get_all_artists(
             db, test_user, sort_by="plays", order="desc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Radiohead", "Coldplay"]
-        assert result["items"][0]["play_count"] == 4
+        assert result.total == 2
+        assert [a["name"] for a in result.items] == ["Radiohead", "Coldplay"]
+        assert result.items[0]["play_count"] == 4
 
         asc = ArtistService.get_all_artists(db, test_user, sort_by="plays", order="asc")
-        assert [a["name"] for a in asc["items"]] == ["Coldplay", "Radiohead"]
+        assert [a["name"] for a in asc.items] == ["Coldplay", "Radiohead"]
 
     def test_get_artist_by_slug_with_songs(
         self, db: Session, test_user: UserModel
@@ -256,7 +256,9 @@ def test_discover_related_artists_reports_subscribers_not_followers(
     monkeypatch.setattr(
         StatsService,
         "get_top_artists",
-        lambda db, *, user_id, limit: [{"name": "Played Artist", "plays": 5}],
+        lambda db, *, user_id, params=None: type(
+            "P", (), {"items": [{"name": "Played Artist", "plays": 5}]}
+        )(),
     )
     monkeypatch.setattr(
         ArtistService,

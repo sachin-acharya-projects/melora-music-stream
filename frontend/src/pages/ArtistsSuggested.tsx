@@ -35,35 +35,35 @@ export default function ArtistsSuggested() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <button
                 onClick={() => navigate("/artists")}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='text-muted-foreground hover:text-primary mb-6 flex cursor-pointer items-center gap-1 text-sm transition-colors'
             >
                 <ChevronLeft className='h-4 w-4' /> Artists
             </button>
 
             <div className='mb-6'>
-                <h1 className='text-2xl font-bold dark:text-white'>
-                    Suggested <span className='text-red-500'>artists</span>
+                <h1 className='text-foreground text-2xl font-bold'>
+                    Suggested <span className='text-primary'>artists</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                    {total} {total === 1 ? "artist" : "artists"} picked from your listening
-                    history. Click any artist to import their music.
+                <p className='text-muted-foreground mt-1 text-sm'>
+                    {total} {total === 1 ? "artist" : "artists"} picked from your listening history.
+                    Click any artist to import their music.
                 </p>
             </div>
 
             {isLoading ? (
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' aria-hidden />
                 </div>
             ) : artists.length === 0 ? (
                 <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Mic2 className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <Mic2 className='text-primary h-9 w-9' aria-hidden />
                     </span>
-                    <h2 className='text-lg font-semibold dark:text-white'>No suggestions yet</h2>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    <h2 className='text-foreground text-lg font-semibold'>No suggestions yet</h2>
+                    <p className='text-muted-foreground text-sm'>
                         Listen to more music and suggestions will show up here.
                     </p>
                 </div>
@@ -85,11 +85,9 @@ export default function ArtistsSuggested() {
                                 type='button'
                                 onClick={() => fetchNextPage()}
                                 disabled={isFetchingNextPage}
-                                className='flex h-11 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-6 text-sm font-semibold text-white transition-all hover:bg-red-700 disabled:cursor-wait disabled:opacity-60'
+                                className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 cursor-pointer items-center gap-2 rounded-md px-6 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-60'
                             >
-                                {isFetchingNextPage && (
-                                    <Loader2 className='h-4 w-4 animate-spin' />
-                                )}
+                                {isFetchingNextPage && <Loader2 className='h-4 w-4 animate-spin' />}
                                 Load more artists
                             </button>
                         </div>

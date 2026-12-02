@@ -31,9 +31,13 @@ api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 api_router.include_router(cache.router, prefix="/cache", tags=["Cache"])
 api_router.include_router(discover.router, prefix="/discover", tags=["Discover"])
 api_router.include_router(history.router, prefix="/history", tags=["History"])
-api_router.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
+api_router.include_router(
+    notifications.router, prefix="/notifications", tags=["Notifications"]
+)
 api_router.include_router(radio.router, prefix="/radio", tags=["Radio"])
-api_router.include_router(recommendations.router, prefix="/recommendations", tags=["Recommendations"])
+api_router.include_router(
+    recommendations.router, prefix="/recommendations", tags=["Recommendations"]
+)
 api_router.include_router(releases.router, prefix="/releases", tags=["Releases"])
 api_router.include_router(search.router, prefix="/search", tags=["Search"])
 api_router.include_router(stats.router, prefix="/stats", tags=["Stats"])
@@ -44,4 +48,6 @@ api_router.include_router(state.router, prefix="/state", tags=["State"])
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 if settings.ENABLE_BUGREPORTER:
     api_router.include_router(bug_reports.router, prefix="/bugs", tags=["Bug Reports"])
-    api_router.include_router(bug_reports.admin_router, prefix="/admin/bugs", tags=["Bug Reports"])
+    api_router.include_router(
+        bug_reports.admin_router, prefix="/admin/bugs", tags=["Bug Reports"]
+    )

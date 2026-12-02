@@ -92,10 +92,8 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     # block on a metadata fetch (and the mobile meta-refresh hop is instant).
     from app.api.endpoints.auth import oauth  # noqa: PLC0415
 
-    try:
+    with suppress(Exception):
         await oauth.google.load_server_metadata()
-    except Exception:  # noqa: BLE001 - non-fatal; lazily fetched on first use
-        pass
 
     refresh_task = asyncio.create_task(_refresh_releases_loop())
     try:
@@ -129,12 +127,25 @@ if settings.BACKEND_CORS_ORIGINS:
 # (and some browsers) drop SameSite=Lax cookies on that redirect, which made
 # every OAuth attempt fail with "OAuth login expired" (MismatchingStateError).
 # Secure is kept on (the site is HTTPS-only).
-app.add_middleware(
-    SessionMiddleware,
-    secret_key=settings.JWT_SECRET_KEY,
-    same_site="none",
-    https_only=True,
-)
+#
+# In development (DEBUG=True) the server runs over HTTP, so SameSite=None +
+# Secure would reject the cookie. SameSite=Lax still allows the cookie on the
+# cross-site top-level redirect from Google, and Secure is not required on
+# localhost HTTP.
+if settings.DEBUG:
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.JWT_SECRET_KEY,
+        same_site="lax",
+        https_only=False,
+    )
+else:
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=settings.JWT_SECRET_KEY,
+        same_site="none",
+        https_only=True,
+    )
 
 # Setup Admin Panel
 setup_admin(app, engine)

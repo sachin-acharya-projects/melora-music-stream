@@ -170,10 +170,7 @@ class TestSyncPlaylist:
             )
         assert exc.value.status_code == 502
         assert (
-            db.query(PlaylistModel)
-            .filter(PlaylistModel.name == "Mix")
-            .first()
-            is None
+            db.query(PlaylistModel).filter(PlaylistModel.name == "Mix").first() is None
         )
 
     def test_import_returns_400_when_no_songs_resolved(
@@ -193,8 +190,5 @@ class TestSyncPlaylist:
             )
         assert exc.value.status_code == 400
         assert (
-            db.query(PlaylistModel)
-            .filter(PlaylistModel.name == "Mix")
-            .first()
-            is None
+            db.query(PlaylistModel).filter(PlaylistModel.name == "Mix").first() is None
         )

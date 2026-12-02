@@ -1,8 +1,10 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
+from fastapi_pagination import Page
 
 from app.api.deps import CurrentUser, OptionalUser, SessionDep
+from app.core.pagination import PaginationParams
 from app.schemas.song import (
     CollaboratorCreate,
     PlaylistCreate,
@@ -22,12 +24,13 @@ router = APIRouter()
 def get_playlists(
     db: SessionDep,
     user: CurrentUser,
+    pagination: Annotated[PaginationParams, Depends()],
     sort_by: Annotated[str, Query(pattern="^(name|created_at)$")] = "created_at",
     order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
     q: Annotated[str | None, Query(max_length=100)] = None,
-) -> list[dict[str, Any]]:
+) -> Page[dict[str, Any]]:
     return PlaylistService.get_all_playlists(
-        db, user, sort_by=sort_by, order=order, search=q
+        db, user, sort_by=sort_by, order=order, search=q, params=pagination
     )
 
 
@@ -35,25 +38,26 @@ def get_playlists(
 def get_discover_playlists(
     db: SessionDep,
     user: CurrentUser,
-    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    pagination: Annotated[PaginationParams, Depends()],
     q: Annotated[str | None, Query(max_length=100)] = None,
-) -> list[dict[str, Any]]:
-    return PlaylistService.get_discover_playlists(db, user, limit=limit, search=q)
+) -> Page[dict[str, Any]]:
+    return PlaylistService.get_discover_playlists(db, user, search=q, params=pagination)
 
 
 @router.get("/following")
 def get_following_playlists(
     db: SessionDep,
     user: CurrentUser,
+    pagination: Annotated[PaginationParams, Depends()],
     q: Annotated[str | None, Query(max_length=100)] = None,
-) -> list[dict[str, Any]]:
-    return PlaylistService.get_following_playlists(db, user, search=q)
+) -> Page[dict[str, Any]]:
+    return PlaylistService.get_following_playlists(
+        db, user, search=q, params=pagination
+    )
 
 
 @router.get("/options")
-def get_playlist_options(
-    db: SessionDep, user: CurrentUser
-) -> list[dict[str, str]]:
+def get_playlist_options(db: SessionDep, user: CurrentUser) -> list[dict[str, str]]:
     """Lightweight id + name pairs for pickers (no song payload)."""
     return PlaylistService.get_playlist_options(db, user)
 
@@ -224,9 +228,7 @@ def import_playlist(
 def sync_playlist(
     playlist_id: str, db: SessionDep, user: CurrentUser
 ) -> dict[str, Any]:
-    return PlaylistImportService.sync_playlist(
-        db, playlist_id=playlist_id, user=user
-    )
+    return PlaylistImportService.sync_playlist(db, playlist_id=playlist_id, user=user)
 
 
 @router.post("/{playlist_id}/reorder")

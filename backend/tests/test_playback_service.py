@@ -94,9 +94,7 @@ class TestUpsertPlaybackState:
         assert result1["last_song_id"] == "song-1"
         assert result2["last_song_id"] == "song-2"
 
-    def test_duplicate_song_in_queue_and_recent_is_deduped(
-        self, db: Session
-    ) -> None:
+    def test_duplicate_song_in_queue_and_recent_is_deduped(self, db: Session) -> None:
         song = Song(
             id="song-dup",
             title="Dup",

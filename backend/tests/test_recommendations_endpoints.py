@@ -98,11 +98,41 @@ def test_radio_genres_endpoint(
     client: TestClient, auth_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     playlists = [
-        {"playlistId": "PL1", "title": "Rock", "thumbnail": "t1", "category": "Mood", "genre": "rock"},
-        {"playlistId": "PL2", "title": "Rock", "thumbnail": "t2", "category": "Mood", "genre": "rock"},
-        {"playlistId": "PL3", "title": "Chill", "thumbnail": "t3", "category": "Mood", "genre": "chill"},
-        {"playlistId": "PL4", "title": "Focus", "thumbnail": "", "category": "Mood", "genre": "focus"},
-        {"playlistId": None, "title": "Broken", "thumbnail": "t4", "category": "Mood", "genre": "broken"},
+        {
+            "playlistId": "PL1",
+            "title": "Rock",
+            "thumbnail": "t1",
+            "category": "Mood",
+            "genre": "rock",
+        },
+        {
+            "playlistId": "PL2",
+            "title": "Rock",
+            "thumbnail": "t2",
+            "category": "Mood",
+            "genre": "rock",
+        },
+        {
+            "playlistId": "PL3",
+            "title": "Chill",
+            "thumbnail": "t3",
+            "category": "Mood",
+            "genre": "chill",
+        },
+        {
+            "playlistId": "PL4",
+            "title": "Focus",
+            "thumbnail": "",
+            "category": "Mood",
+            "genre": "focus",
+        },
+        {
+            "playlistId": None,
+            "title": "Broken",
+            "thumbnail": "t4",
+            "category": "Mood",
+            "genre": "broken",
+        },
     ]
     monkeypatch.setattr(ytmusic_service, "mood_catalog", lambda: playlists)
 

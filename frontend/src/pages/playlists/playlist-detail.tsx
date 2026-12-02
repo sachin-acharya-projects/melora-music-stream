@@ -19,6 +19,7 @@ import { useQueueStore } from "@/hooks/useQueue"
 import { useSongSelection } from "@/hooks/useSongSelection"
 import { useThemeStore } from "@/hooks/useTheme"
 import { formatDuration } from "@/lib/utils"
+import { routePaths } from "@/routes"
 import { apiService } from "@/services/api.service"
 import { type PlaylistDetail, type Song } from "@/types"
 import { MESSAGES } from "@/utils/messages"
@@ -293,7 +294,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
     const handleDelete = () => {
         deletePlaylist(playlistId)
-        navigate("/playlists")
+        navigate(routePaths.playlists)
     }
 
     const handleToggleVisibility = () => {
@@ -321,7 +322,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                 <div className='fixed inset-0 z-20' onClick={() => setIsManageOpen(false)} />
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className='dark:bg-card fixed z-40 w-56 overflow-hidden rounded-xl border bg-white p-1 whitespace-nowrap shadow-xl dark:border-white/10'
+                    className='bg-card border-border fixed z-40 w-56 overflow-hidden rounded-xl border p-1 whitespace-nowrap shadow-xl'
                     style={{
                         top: rect.bottom + 4,
                         right: Math.max(8, window.innerWidth - rect.right),
@@ -334,12 +335,12 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 setIsManageOpen(false)
                             }}
                             disabled={isUpdating}
-                            className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:hover:bg-white/5'
+                            className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             {playlist.visibility === "public" ? (
-                                <EyeOff className='h-4 w-4 text-red-500' />
+                                <EyeOff className='text-primary h-4 w-4' />
                             ) : (
-                                <Eye className='h-4 w-4 text-red-500' />
+                                <Eye className='text-primary h-4 w-4' />
                             )}
                             {isUpdating
                                 ? "Saving..."
@@ -355,9 +356,9 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 setIsRenameOpen(true)
                                 setIsManageOpen(false)
                             }}
-                            className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                            className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                         >
-                            <Edit2 className='h-4 w-4 text-red-500' /> Rename
+                            <Edit2 className='text-primary h-4 w-4' /> Rename
                         </button>
                     )}
                     {isOwner && (
@@ -367,9 +368,9 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 setIsManageOpen(false)
                             }}
                             disabled={toggleCollaborative.isPending}
-                            className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:hover:bg-white/5'
+                            className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                         >
-                            <Users className='h-4 w-4 text-red-500' />
+                            <Users className='text-primary h-4 w-4' />
                             {toggleCollaborative.isPending
                                 ? "Saving..."
                                 : playlist.is_collaborative
@@ -382,9 +383,9 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                             setIsCollaboratorsOpen(true)
                             setIsManageOpen(false)
                         }}
-                        className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                        className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                     >
-                        <Users className='h-4 w-4 text-red-500' /> Manage Collaborators
+                        <Users className='text-primary h-4 w-4' /> Manage Collaborators
                     </button>
                     {isOwner && (
                         <button
@@ -392,9 +393,9 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 setIsDeleteDialogOpen(true)
                                 setIsManageOpen(false)
                             }}
-                            className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-red-50 dark:text-white dark:hover:bg-red-950'
+                            className='hover:bg-primary-soft flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                         >
-                            <Trash2 className='h-4 w-4 text-red-500' /> Delete Playlist
+                            <Trash2 className='text-primary h-4 w-4' /> Delete Playlist
                         </button>
                     )}
                 </div>
@@ -409,7 +410,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
     if (playlistQuery.isLoading && !playlist) {
         return (
             <div className='flex justify-center pt-20'>
-                <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                <Loader2 className='text-primary h-12 w-12 animate-spin' />
             </div>
         )
     }
@@ -417,10 +418,10 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
     const playlistName = playlist?.name ?? ""
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <button
-                onClick={() => navigate("/playlists")}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                onClick={() => navigate(routePaths.playlists)}
+                className='text-muted-foreground hover:text-primary mb-6 flex cursor-pointer items-center gap-1 transition-colors'
             >
                 <ChevronLeft className='h-4 w-4' /> Playlists
             </button>
@@ -438,43 +439,44 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
                 <div className='min-w-0 flex-1'>
                     <div className='flex flex-wrap items-center gap-2'>
-                        <h1 className='m-0 text-3xl leading-none font-bold capitalize dark:text-white'>
+                        <h1 className='m-0 leading-none font-bold text-inherit capitalize'>
                             {playlistName}
                         </h1>
                         {playlist?.visibility === "public" ? (
-                            <span className='flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'>
+                            <span className='flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-medium text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'>
                                 <Eye className='h-3.5 w-3.5' /> Public
                             </span>
                         ) : (
-                            <span className='flex items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400'>
+                            <span className='bg-surface-3 text-muted-foreground flex items-center gap-1 rounded-full px-2 py-0.5 font-medium'>
                                 <EyeOff className='h-3.5 w-3.5' /> Private
                             </span>
                         )}
                         {playlist?.is_collaborative && (
-                            <span className='flex items-center gap-1 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-950 dark:text-purple-400'>
+                            <span className='bg-primary-soft text-primary flex items-center gap-1 rounded-full px-2 py-0.5 font-medium'>
                                 <Users className='h-3.5 w-3.5' /> Collaborative
                             </span>
                         )}
                     </div>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
-                        {totalSongs} {totalSongs === 1 ? "song" : "songs"} ·{" "}
+                    <p className='text-muted-foreground mt-1'>
+                        {totalSongs} {totalSongs === 1 ? "song" : "songs"} ·{""}
                         {formatDuration(totalDuration)}
                         {(playlist?.follower_count ?? 0) > 0 && (
                             <span className='ml-2 inline-flex items-center gap-1'>
-                                <Heart className='h-3.5 w-3.5' /> {playlist?.follower_count}{" "}
+                                <Heart className='h-3.5 w-3.5' /> {playlist?.follower_count}
+                                {""}
                                 {playlist?.follower_count === 1 ? "follower" : "followers"}
                             </span>
                         )}
                     </p>
                     {playlist?.description && (
-                        <p className='mt-2 line-clamp-2 max-w-xl text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='text-muted-foreground mt-2 line-clamp-2 max-w-xl'>
                             {playlist.description}
                         </p>
                     )}
                     {playlist?.description && (
                         <button
                             onClick={() => setShowMoreInfo(true)}
-                            className='dark:bg-card mt-2 flex cursor-pointer items-center gap-2 rounded-lg border bg-white px-3 py-1.5 text-xs font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
+                            className='bg-card hover:border-primary/30 border-border mt-2 flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 font-medium text-inherit transition-all'
                         >
                             <Info className='h-3.5 w-3.5' /> More Info
                         </button>
@@ -484,21 +486,21 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                         <button
                             onClick={() => handlePlay(0)}
                             disabled={localSongs.length === 0}
-                            className='flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                            className='bg-primary hover:bg-primary-hover flex h-10 cursor-pointer items-center gap-2 rounded-xl px-4 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             <Play className='h-4 w-4 translate-x-0.5 fill-current' /> Play
                         </button>
                         <button
                             onClick={handleShuffle}
                             disabled={localSongs.length === 0}
-                            className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                            className='bg-card hover:border-primary/30 border-border flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all disabled:cursor-not-allowed disabled:opacity-50'
                         >
                             <Shuffle className='h-4 w-4' /> Shuffle
                         </button>
                         {canEdit && (
                             <button
                                 onClick={() => setIsSearchAddOpen(true)}
-                                className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
+                                className='bg-card hover:border-primary/30 border-border flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all'
                             >
                                 <Plus className='h-4 w-4' /> Add Songs
                             </button>
@@ -509,7 +511,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 onClick={handleSync}
                                 disabled={isSyncing}
                                 title='Fetch new songs from the source URL'
-                                className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                                className='bg-card hover:border-primary/30 border-border flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all disabled:cursor-not-allowed disabled:opacity-50'
                             >
                                 {isSyncing ? (
                                     <Loader2 className='h-4 w-4 animate-spin' />
@@ -526,8 +528,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 disabled={followPlaylist.isPending}
                                 className={`flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                                     playlist.is_following
-                                        ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100 dark:border-red-900 dark:bg-red-950 dark:text-red-400"
-                                        : "dark:bg-card border-gray-200 bg-white hover:border-red-200 dark:border-white/10 dark:text-white"
+                                        ? "border-primary/30 bg-primary-soft text-primary hover:bg-primary-soft"
+                                        : "bg-card border-border hover:border-primary/30 border-border text-inherit"
                                 }`}
                             >
                                 {followPlaylist.isPending ? (
@@ -535,7 +537,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 ) : (
                                     <Heart
                                         className={`h-4 w-4 ${
-                                            playlist.is_following ? "fill-red-500 text-red-500" : ""
+                                            playlist.is_following ? "fill-primary text-primary" : ""
                                         }`}
                                     />
                                 )}
@@ -547,8 +549,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                             <button
                                 onClick={() => setIsManageOpen(!isManageOpen)}
                                 data-manage-btn={playlistId}
-                                className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
-                                title='Manage playlist'
+                                className='bg-card hover:border-primary/30 border-border flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all'
+                                aria-label='Manage playlist'
                             >
                                 <Settings className='h-4 w-4' /> Manage
                             </button>
@@ -560,8 +562,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                     setMoreMenuFor(moreMenuFor === playlistId ? null : playlistId)
                                 }
                                 data-more-btn={playlistId}
-                                className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
-                                title='More options'
+                                className='bg-card hover:border-primary/30 border-border flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 font-medium text-inherit transition-all'
+                                aria-label='More options'
                             >
                                 <MoreHorizontal className='h-4 w-4' /> More
                             </button>
@@ -572,7 +574,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
             <div className='mb-6 flex flex-wrap items-center justify-between gap-4'>
                 <div className='relative'>
-                    <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                    <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                     <input
                         type='text'
                         value={playlistSearch}
@@ -581,7 +583,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                             setCurrentPage(1)
                         }}
                         placeholder='Search in this playlist...'
-                        className='dark:bg-card h-11 w-64 rounded-xl border bg-white pr-4 pl-10 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                        className='border-border bg-card text-foreground focus-visible:border-primary focus-visible:outline-ring h-11 w-64 rounded-md border pr-4 pl-10 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
                     />
                 </div>
 
@@ -596,10 +598,10 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                     />
                     <button
                         onClick={() => setIsPaginated(!isPaginated)}
-                        className={`flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium shadow-sm transition-all ${
+                        className={`border-border bg-card text-foreground flex h-11 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors ${
                             !isPaginated
-                                ? "border-red-500 bg-red-500 text-white dark:bg-red-600"
-                                : "dark:bg-card border-gray-200 bg-white text-gray-700 hover:border-red-200 dark:border-white/10 dark:text-white"
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "bg-card border-border text-foreground hover:border-primary/30"
                         }`}
                         title={
                             isPaginated
@@ -616,18 +618,18 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
             {localSongs.length === 0 ? (
                 <div className='flex flex-col items-center gap-4 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <ListMusic className='h-9 w-9 text-red-500' />
+                    <span className='bg-primary-soft flex h-20 w-20 items-center justify-center rounded-full'>
+                        <ListMusic className='text-primary h-9 w-9' />
                     </span>
                     <div className='flex flex-col gap-1'>
-                        <h2 className='text-lg font-semibold dark:text-white'>
+                        <h2 className='font-semibold text-inherit'>
                             {playlistSearch
                                 ? "No songs found"
                                 : totalSongs === 0
                                   ? "This playlist is empty"
                                   : "No songs here yet"}
                         </h2>
-                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='text-muted-foreground'>
                             {playlistSearch
                                 ? `Nothing matched "${playlistSearch}". Try a different search.`
                                 : "Add songs via 'Add Songs' or from the search page"}
@@ -676,8 +678,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 onClick={(e) => toggleSelect(song.id, e, localSongs)}
                                 className={`group relative cursor-pointer overflow-hidden rounded-xl border transition-all ${
                                     isSelected
-                                        ? "border-red-500 bg-red-50 ring-2 ring-red-500/50 dark:bg-red-950"
-                                        : "dark:bg-card border-gray-200 bg-white hover:border-red-300 dark:border-white/10"
+                                        ? "border-primary bg-primary-soft ring-primary/50 ring-2"
+                                        : "bg-card border-border hover:border-primary/40 border-border"
                                 }`}
                             >
                                 <div className='relative aspect-video w-full overflow-hidden'>
@@ -695,8 +697,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 e.stopPropagation()
                                                 handlePlay(globalIndex)
                                             }}
-                                            className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition-transform hover:scale-110'
-                                            title='Play Now'
+                                            className='bg-primary flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-110'
+                                            aria-label='Play Now'
                                         >
                                             <Play className='h-5 w-5 translate-x-0.5 fill-current' />
                                         </button>
@@ -707,7 +709,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 toast.success(MESSAGES.QUEUE_ADDED)
                                             }}
                                             className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                            title='Add to Queue'
+                                            aria-label='Add to Queue'
                                         >
                                             <ListMusic className='h-5 w-5' />
                                         </button>
@@ -720,25 +722,25 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 )
                                             }}
                                             className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
-                                            title='Download MP3'
+                                            aria-label='Download MP3'
                                         >
                                             <Download className='h-5 w-5' />
                                         </button>
                                     </div>
                                     {isSelected && (
-                                        <div className='absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded bg-red-600 text-xs text-white shadow-lg'>
+                                        <div className='bg-primary absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded text-white shadow-lg'>
                                             ✓
                                         </div>
                                     )}
-                                    <span className='absolute right-2 bottom-2 rounded bg-black/80 px-2 py-1 text-xs text-white'>
+                                    <span className='absolute right-2 bottom-2 rounded bg-black/80 px-2 py-1 text-white'>
                                         {formatDuration(song.duration)}
                                     </span>
                                 </div>
                                 <div className='p-3'>
-                                    <h3 className='line-clamp-2 text-sm font-semibold dark:text-white'>
+                                    <h3 className='line-clamp-2 font-semibold text-inherit'>
                                         {song.title || "Unknown Title"}
                                     </h3>
-                                    <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+                                    <p className='text-muted-foreground mt-1'>
                                         {song.uploader || "Unknown Artist"}
                                     </p>
                                 </div>
@@ -749,8 +751,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 onClick={(e) => toggleSelect(song.id, e, localSongs)}
                                 className={`group flex cursor-pointer items-center gap-4 rounded-xl border p-2 transition-all select-none ${
                                     isSelected
-                                        ? "border-red-500 bg-red-50 dark:bg-red-950"
-                                        : "dark:bg-card border-gray-100 bg-white hover:border-red-200 dark:border-white/10"
+                                        ? "border-primary bg-primary-soft"
+                                        : "bg-card border-border hover:border-primary/30 border-border"
                                 }`}
                             >
                                 <div className='relative h-14 w-24 shrink-0 overflow-hidden rounded-lg'>
@@ -768,22 +770,22 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 e.stopPropagation()
                                                 handlePlay(globalIndex)
                                             }}
-                                            className='cursor-pointer rounded-full bg-red-600 p-1.5 text-white shadow-lg'
+                                            className='bg-primary cursor-pointer rounded-full p-1.5 text-white shadow-lg'
                                         >
                                             <Play className='h-4 w-4 translate-x-0.5 fill-current' />
                                         </button>
                                     </div>
                                 </div>
                                 <div className='min-w-0 flex-1'>
-                                    <h3 className='truncate text-sm font-semibold dark:text-white'>
+                                    <h3 className='truncate font-semibold text-inherit'>
                                         {song.title || "Unknown Title"}
                                     </h3>
-                                    <p className='truncate text-xs text-gray-500 dark:text-gray-400'>
+                                    <p className='text-muted-foreground truncate'>
                                         {song.uploader || "Unknown Artist"}
                                     </p>
                                 </div>
                                 <div className='flex items-center gap-2 pr-2'>
-                                    <span className='mr-2 text-xs font-medium text-gray-400'>
+                                    <span className='text-muted-foreground mr-2 font-medium'>
                                         {formatDuration(song.duration)}
                                     </span>
                                     <button
@@ -792,8 +794,8 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                             addToNowPlaying(song)
                                             toast.success(MESSAGES.QUEUE_ADDED)
                                         }}
-                                        className='flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
-                                        title='Add to Queue'
+                                        className='text-muted-foreground hover:bg-surface-3 hover:text-primary flex h-8 w-8 items-center justify-center rounded-lg transition-colors'
+                                        aria-label='Add to Queue'
                                     >
                                         <ListMusic className='h-4 w-4' />
                                     </button>
@@ -805,13 +807,13 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 "_blank",
                                             )
                                         }}
-                                        className='flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
-                                        title='Download'
+                                        className='text-muted-foreground hover:bg-surface-3 hover:text-primary flex h-8 w-8 items-center justify-center rounded-lg transition-colors'
+                                        aria-label='Download'
                                     >
                                         <Download className='h-4 w-4' />
                                     </button>
                                     {isSelected && (
-                                        <div className='ml-2 flex h-5 w-5 items-center justify-center rounded bg-red-600 text-[10px] text-white'>
+                                        <div className='bg-primary ml-2 flex h-5 w-5 items-center justify-center rounded text-white'>
                                             ✓
                                         </div>
                                     )}
@@ -827,17 +829,17 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                     <button
                         onClick={() => handlePageChange(Math.max(1, safePage - 1))}
                         disabled={safePage === 1}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                        className='bg-card border-border flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border text-inherit shadow-sm disabled:cursor-not-allowed disabled:opacity-50'
                     >
                         <ChevronLeft className='h-5 w-5' />
                     </button>
-                    <span className='text-sm font-medium text-gray-500'>
+                    <span className='text-muted-foreground font-medium'>
                         Page {safePage} of {totalPages}
                     </span>
                     <button
                         onClick={() => handlePageChange(Math.min(totalPages, safePage + 1))}
                         disabled={safePage === totalPages}
-                        className='dark:bg-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border bg-white shadow-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                        className='bg-card border-border flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border text-inherit shadow-sm disabled:cursor-not-allowed disabled:opacity-50'
                     >
                         <ChevronRight className='h-5 w-5' />
                     </button>
@@ -892,22 +894,20 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
             {isImportModalOpen && (
                 <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+                    className='z-modal fixed inset-0 flex items-center justify-center bg-black/50 p-4'
                     onClick={() => setIsImportModalOpen(false)}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className='dark:bg-card w-full max-w-xl rounded-2xl border bg-white p-6 shadow-xl dark:border-white/10'
+                        className='bg-card border-border w-full max-w-xl rounded-2xl border p-6 shadow-xl'
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className='mb-4 flex items-center justify-between'>
-                            <h2 className='text-lg font-bold dark:text-white'>
-                                Import from YouTube
-                            </h2>
+                            <h2 className='font-bold text-inherit'>Import from YouTube</h2>
                             <button
                                 onClick={() => setIsImportModalOpen(false)}
-                                className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
+                                className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
                             >
                                 <X className='h-5 w-5' />
                             </button>
@@ -915,18 +915,18 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
                         {isImporting ? (
                             <div className='flex flex-col items-center gap-3 py-10'>
-                                <Loader2 className='h-10 w-10 animate-spin text-red-600' />
-                                <p className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                <Loader2 className='text-primary h-10 w-10 animate-spin' />
+                                <p className='text-foreground font-medium'>
                                     Importing playlist from YouTube...
                                 </p>
-                                <p className='text-xs text-gray-400'>
+                                <p className='text-muted-foreground'>
                                     Large playlists can take a while.
                                 </p>
                             </div>
                         ) : (
                             <form onSubmit={handleImportMore} className='flex flex-col gap-5'>
                                 <div className='flex flex-col gap-2'>
-                                    <label className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                                    <label className='text-foreground font-medium'>
                                         YouTube URL
                                     </label>
                                     <input
@@ -936,10 +936,10 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                         placeholder='Paste a video or playlist link'
                                         autoFocus
                                         required
-                                        className='h-11 w-full rounded-lg border bg-gray-50 px-3 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                                        className='bg-surface-2 text-foreground border-border h-11 w-full rounded-lg border px-3'
                                     />
                                     <div className='flex flex-col gap-1.5'>
-                                        <p className='text-xs text-gray-400'>
+                                        <p className='text-muted-foreground'>
                                             Adds its songs to "{playlistName}".
                                         </p>
                                         <button
@@ -948,7 +948,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                                 setIsImportModalOpen(false)
                                                 setIsSearchAddOpen(true)
                                             }}
-                                            className='cursor-pointer self-start text-xs font-medium text-gray-500 underline-offset-2 transition-colors hover:text-red-500 hover:underline dark:text-gray-400'
+                                            className='text-muted-foreground hover:text-primary cursor-pointer self-start font-medium underline-offset-2 transition-colors hover:underline'
                                         >
                                             Looking for a specific song? Browse the catalog instead.
                                         </button>
@@ -959,14 +959,14 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                     <button
                                         type='button'
                                         onClick={() => setIsImportModalOpen(false)}
-                                        className='cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/5'
+                                        className='text-muted-foreground hover:bg-surface-3 cursor-pointer rounded-lg px-4 py-2 font-medium transition-colors'
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         type='submit'
                                         disabled={isImporting}
-                                        className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                                        className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                     >
                                         {isImporting ? (
                                             <Loader2 className='h-4 w-4 animate-spin' />
@@ -988,20 +988,20 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
             {isRenameOpen && (
                 <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+                    className='z-modal fixed inset-0 flex items-center justify-center bg-black/50 p-4'
                     onClick={() => setIsRenameOpen(false)}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className='dark:bg-card w-full max-w-sm rounded-2xl border bg-white p-6 shadow-xl dark:border-white/10'
+                        className='bg-card border-border w-full max-w-sm rounded-2xl border p-6 shadow-xl'
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className='mb-4 flex items-center justify-between'>
-                            <h2 className='text-lg font-bold dark:text-white'>Rename Playlist</h2>
+                            <h2 className='font-bold text-inherit'>Rename Playlist</h2>
                             <button
                                 onClick={() => setIsRenameOpen(false)}
-                                className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
+                                className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
                             >
                                 <X className='h-5 w-5' />
                             </button>
@@ -1012,20 +1012,20 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 value={newName}
                                 onChange={(e) => setNewName(e.target.value)}
                                 autoFocus
-                                className='h-11 w-full rounded-lg border bg-gray-50 px-3 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                                className='bg-surface-2 text-foreground border-border h-11 w-full rounded-lg border px-3'
                             />
                             <div className='flex justify-end gap-2'>
                                 <button
                                     type='button'
                                     onClick={() => setIsRenameOpen(false)}
-                                    className='cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/5'
+                                    className='text-muted-foreground hover:bg-surface-3 cursor-pointer rounded-lg px-4 py-2 font-medium transition-colors'
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type='submit'
                                     disabled={!newName.trim()}
-                                    className='cursor-pointer rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                                    className='bg-primary hover:bg-primary-hover cursor-pointer rounded-lg px-4 py-2 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                 >
                                     Save
                                 </button>
@@ -1056,10 +1056,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
             )}
 
             {showMoreInfo && playlist && (
-                <PlaylistMoreInfoModal
-                    playlist={playlist}
-                    onClose={() => setShowMoreInfo(false)}
-                />
+                <PlaylistMoreInfoModal playlist={playlist} onClose={() => setShowMoreInfo(false)} />
             )}
         </div>
     )

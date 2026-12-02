@@ -1,12 +1,11 @@
+import { SongActionSheetProvider } from "@/components/ui/SongActionSheet"
+import { ToastHost } from "@/components/ui/Toast"
+import { RootNavigator } from "@/navigation/RootNavigator"
+import { useAuthStore } from "@/store/authStore"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
-import { StatusBar as RNStatusBar } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { RootNavigator } from "@/navigation/RootNavigator"
-import { useAuthStore } from "@/store/authStore"
-import { ToastHost } from "@/components/ui/Toast"
-import { SongActionSheetProvider } from "@/components/ui/SongActionSheet"
 
 const queryClient = new QueryClient()
 
@@ -19,8 +18,8 @@ export default function App() {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <SafeAreaProvider >
-                <StatusBar />
+            <SafeAreaProvider>
+                <StatusBar animated />
                 <SongActionSheetProvider>
                     <RootNavigator />
                 </SongActionSheetProvider>

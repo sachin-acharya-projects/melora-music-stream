@@ -467,7 +467,7 @@ def test_get_artist_songs_merges_channel_uploads_and_library(
         ],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = ArtistService.get_artist_songs(db, artist.slug).items
 
     ids = [s["id"] for s in songs]
     assert ids == ["upload-1", "lib-song"]
@@ -497,7 +497,7 @@ def test_get_artist_songs_falls_back_to_library_on_failure(
 
     monkeypatch.setattr(youtube_service, "get_channel_uploads", boom)
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = ArtistService.get_artist_songs(db, artist.slug).items
     assert [s["id"] for s in songs] == ["lib-song"]
 
 
@@ -559,7 +559,7 @@ def test_get_artist_songs_filters_stale_tab_nav_rows(db: Session, monkeypatch) -
         lambda channel_id, limit=50: [_upload("video-1", "Hello")],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = ArtistService.get_artist_songs(db, artist.slug).items
     assert [s["id"] for s in songs] == ["video-1"]
 
 
@@ -601,7 +601,7 @@ def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> No
     first = ArtistService.get_artist_songs(db, artist.slug)
     second = ArtistService.get_artist_songs(db, artist.slug)
 
-    assert [s["id"] for s in first] == ["upload-1"]
+    assert [s["id"] for s in first.items] == ["upload-1"]
     assert first == second
     assert calls == [CHANNEL_ONE]
 
@@ -640,7 +640,7 @@ def test_get_artist_songs_refetches_after_cache_expiry(
         lambda channel_id, limit=50: [make_upload("upload-2")],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = ArtistService.get_artist_songs(db, artist.slug).items
 
     assert [s["id"] for s in songs] == ["upload-2"]
 

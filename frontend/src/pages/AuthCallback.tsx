@@ -31,8 +31,8 @@ export default function AuthCallback() {
     return (
         <div className='flex min-h-screen items-center justify-center'>
             <div className='flex flex-col items-center gap-4'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
-                <p className='text-neutral-500 dark:text-neutral-400'>Completing sign in...</p>
+                <Loader2 className='text-primary h-8 w-8 animate-spin' aria-label='Loading' />
+                <p className='text-muted-foreground'>Completing sign in...</p>
             </div>
         </div>
     )

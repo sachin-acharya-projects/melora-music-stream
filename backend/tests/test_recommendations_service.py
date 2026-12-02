@@ -23,7 +23,9 @@ def make_song(id_: str, uploader: str) -> Song:
     return Song(id=id_, title=f"Title {id_}", uploader=uploader, thumbnail="")
 
 
-def record(db: Session, user_id: str, id_: str, uploader: str, duration: int = 60) -> None:
+def record(
+    db: Session, user_id: str, id_: str, uploader: str, duration: int = 60
+) -> None:
     HistoryService.record_listen(
         db,
         user_id=user_id,
@@ -124,7 +126,9 @@ class TestGetUserSeeds:
         assert [g.lower() for g in seeds["genres"]].count("rock") == 1
         assert seeds["top_artists"][0]["name"] == "Radiohead"
 
-    def test_dedupes_favorite_and_listened(self, db: Session, test_user: UserModel) -> None:
+    def test_dedupes_favorite_and_listened(
+        self, db: Session, test_user: UserModel
+    ) -> None:
         test_user.favorite_genres = ["pop", "jazz"]
         db.commit()
         seeds = RecommendationsService.get_user_seeds(db, test_user)
@@ -203,7 +207,11 @@ class TestGetRadioSongs:
         self, db: Session, test_user: UserModel
     ) -> None:
         result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="genre", seed_value="dance,jazz", count=25
+            db,
+            user_id=test_user.id,
+            seed_type="genre",
+            seed_value="dance,jazz",
+            count=25,
         )
         assert {s["id"] for s in result["songs"]} == {"dance-1", "jazz-1"}
 
@@ -230,7 +238,15 @@ class TestGetRadioSongs:
             ytmusic_service,
             "playlist_songs",
             lambda playlist_id, limit: (
-                [{"id": "curated-1", "title": "Curated", "uploader": "DJ", "thumbnail": "", "duration": 180}]
+                [
+                    {
+                        "id": "curated-1",
+                        "title": "Curated",
+                        "uploader": "DJ",
+                        "thumbnail": "",
+                        "duration": 180,
+                    }
+                ]
                 if playlist_id == "pl-pop"
                 else []
             ),
@@ -245,7 +261,11 @@ class TestGetRadioSongs:
         ArtistService.get_or_create_artist(db, "Radiohead")
 
         result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="artist", seed_value="Radiohead", count=25
+            db,
+            user_id=test_user.id,
+            seed_type="artist",
+            seed_value="Radiohead",
+            count=25,
         )
         assert result["seed_type"] == "artist"
         assert len(result["songs"]) == 3
@@ -255,7 +275,11 @@ class TestGetRadioSongs:
         record(db, test_user.id, "vid2", "Radiohead", 60)
 
         result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="artist", seed_value="Radiohead", count=25
+            db,
+            user_id=test_user.id,
+            seed_type="artist",
+            seed_value="Radiohead",
+            count=25,
         )
         ids = {s["id"] for s in result["songs"]}
         assert "vid2" not in ids
@@ -271,7 +295,9 @@ class TestGetRadioSongs:
             )
         assert exc.value.status_code == 400
 
-    def test_invalid_seed_type_rejected(self, db: Session, test_user: UserModel) -> None:
+    def test_invalid_seed_type_rejected(
+        self, db: Session, test_user: UserModel
+    ) -> None:
         with pytest.raises(HTTPException) as exc:
             RecommendationsService.get_radio_songs(
                 db, user_id=test_user.id, seed_type="foo", seed_value="x", count=25

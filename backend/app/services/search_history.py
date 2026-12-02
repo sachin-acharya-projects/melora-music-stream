@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
 from app.db.models.search_history import SearchHistoryModel
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 
 class SearchHistoryService:
@@ -47,7 +50,9 @@ class SearchHistoryService:
         SearchHistoryService._prune(db, user_id=user_id)
 
     @staticmethod
-    def list_recent(db: Session, *, user_id: str, limit: int = 10) -> list[SearchHistoryModel]:
+    def list_recent(
+        db: Session, *, user_id: str, limit: int = 10
+    ) -> list[SearchHistoryModel]:
         return (
             db.query(SearchHistoryModel)
             .filter(SearchHistoryModel.user_id == user_id)

@@ -1,9 +1,5 @@
 import { API_BASE_URL } from "@/config"
-import {
-    type LyricsResponse,
-    type SearchResults,
-    type Song,
-} from "@/types"
+import { type LyricsResponse, type SearchResults, type Song } from "@/types"
 import { ENDPOINTS } from "@/utils/api/endpoints"
 import { http } from "@/utils/api/http"
 import { API_LIMITS } from "@/utils/constants"

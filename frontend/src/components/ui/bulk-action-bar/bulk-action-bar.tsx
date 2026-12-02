@@ -46,17 +46,17 @@ export default function BulkActionBar({
                     animate={{ y: 0, opacity: 1 }}
                     exit={{ y: 80, opacity: 0 }}
                     transition={{ duration: 0.25 }}
-                    className='fixed bottom-20 left-1/2 z-50 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-red-500/20 bg-white/90 px-4 py-3 shadow-2xl backdrop-blur-md md:bottom-6 md:max-w-none md:gap-6 md:px-6 dark:border-white/10 dark:bg-black/90'
+                    className='z-modal border-primary/20 bg-popover/90 fixed bottom-20 left-1/2 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md md:bottom-6 md:max-w-none md:gap-6 md:px-6'
                 >
-                    <p className='text-sm font-bold whitespace-nowrap dark:text-white'>
+                    <p className='font-bold whitespace-nowrap text-inherit'>
                         {selectedCount} selected
                     </p>
 
                     <div className='flex items-center gap-3'>
                         <button
                             onClick={onSelectAll}
-                            className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-100 px-4 py-2 text-sm font-bold text-red-600 transition-all hover:bg-red-600 hover:text-white dark:bg-red-950'
-                            title='Toggle All'
+                            className='bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold transition-all'
+                            aria-label='Toggle All'
                         >
                             <CheckSquare className='h-4 w-4' />
                             <span>{isAllSelected ? "Deselect All" : "Select All"}</span>
@@ -64,12 +64,12 @@ export default function BulkActionBar({
 
                         <button
                             onClick={onPlay}
-                            className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95'
+                            className='bg-primary flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold text-white transition-transform active:scale-95'
                         >
                             <Play className='h-4 w-4 fill-current' /> Play
                         </button>
 
-                        <div className='flex items-center gap-2 border-x px-3 dark:border-white/10'>
+                        <div className='border-border flex items-center gap-2 px-3'>
                             <PlaylistSelector
                                 playlists={playlists}
                                 value={playlistValue}
@@ -79,7 +79,7 @@ export default function BulkActionBar({
                             <button
                                 onClick={onAddToPlaylist}
                                 disabled={!playlistValue || isPlaylistLoading}
-                                className='flex min-w-20 cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50'
+                                className='flex min-w-20 cursor-pointer items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 font-bold text-white hover:bg-emerald-700 disabled:opacity-50'
                             >
                                 {isPlaylistLoading ? (
                                     <Loader2 className='h-4 w-4 animate-spin' />
@@ -92,8 +92,8 @@ export default function BulkActionBar({
 
                         <button
                             onClick={onAddToQueue}
-                            className='cursor-pointer rounded-lg bg-gray-200 px-4 py-2 text-sm font-bold whitespace-nowrap text-gray-700 hover:bg-gray-300 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
-                            title='Add to Collection'
+                            className='bg-surface-3 hover:bg-muted cursor-pointer rounded-lg px-4 py-2 font-bold whitespace-nowrap text-inherit'
+                            aria-label='Add to Collection'
                         >
                             <ListEnd className='h-4 w-4' />
                             {/* Collection */}
@@ -101,7 +101,7 @@ export default function BulkActionBar({
 
                         <button
                             onClick={onDownload}
-                            className='flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95'
+                            className='border-border bg-surface-2 text-foreground hover:bg-surface-3 flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 font-bold transition-colors'
                         >
                             <Download className='h-4 w-4' /> Download
                         </button>
@@ -109,7 +109,7 @@ export default function BulkActionBar({
                         {onDelete && (
                             <button
                                 onClick={onDelete}
-                                className='flex cursor-pointer items-center gap-2 rounded-lg bg-gray-100 px-4 py-2 text-sm font-bold text-gray-700 hover:bg-red-50 hover:text-red-600 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-red-500/10'
+                                className='bg-surface-2 text-foreground hover:bg-primary-soft hover:text-primary flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-bold'
                             >
                                 <Trash2 className='h-4 w-4' /> Delete
                             </button>
@@ -118,7 +118,7 @@ export default function BulkActionBar({
 
                     <button
                         onClick={onClear}
-                        className='cursor-pointer text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white'
+                        className='text-muted-foreground hover:text-foreground cursor-pointer'
                     >
                         Clear
                     </button>

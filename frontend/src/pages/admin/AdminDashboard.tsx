@@ -21,7 +21,7 @@ export default function AdminDashboard() {
         return (
             <AdminLayout>
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' />
                 </div>
             </AdminLayout>
         )
@@ -37,10 +37,10 @@ export default function AdminDashboard() {
     return (
         <AdminLayout>
             <div className='mb-8'>
-                <h1 className='text-3xl font-bold dark:text-white'>
-                    Dashboard <span className='text-red-500'>Overview</span>
+                <h1 className='text-foreground text-3xl font-bold'>
+                    Dashboard <span className='text-primary'>Overview</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     Catalog and activity metrics across Melora
                 </p>
             </div>
@@ -73,113 +73,119 @@ export default function AdminDashboard() {
             </div>
 
             <div className='mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 dark:bg-green-950'>
-                            <CheckCircle2 className='h-5 w-5 text-green-500' />
+                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950'>
+                            <CheckCircle2 className='h-5 w-5 text-emerald-500' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Artists published
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>
+                            <p className='text-foreground text-lg font-bold'>
                                 {data.artists_published}
                             </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
                         <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950'>
                             <EyeOff className='h-5 w-5 text-amber-500' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Artists hidden
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>{data.artists_hidden}</p>
+                            <p className='text-foreground text-lg font-bold'>
+                                {data.artists_hidden}
+                            </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 dark:bg-green-950'>
-                            <CheckCircle2 className='h-5 w-5 text-green-500' />
+                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950'>
+                            <CheckCircle2 className='h-5 w-5 text-emerald-500' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Songs published
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>{data.songs_published}</p>
+                            <p className='text-foreground text-lg font-bold'>
+                                {data.songs_published}
+                            </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
                         <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950'>
                             <EyeOff className='h-5 w-5 text-amber-500' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Songs hidden
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>{data.songs_hidden}</p>
+                            <p className='text-foreground text-lg font-bold'>{data.songs_hidden}</p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950'>
-                            <Star className='h-5 w-5 text-purple-500' />
+                        <span className='bg-primary-soft flex h-10 w-10 items-center justify-center rounded-xl'>
+                            <Star className='text-primary h-5 w-5' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Featured artists
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>
+                            <p className='text-foreground text-lg font-bold'>
                                 {data.artists_featured}
                             </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950'>
-                            <Star className='h-5 w-5 text-purple-500' />
+                        <span className='bg-primary-soft flex h-10 w-10 items-center justify-center rounded-xl'>
+                            <Star className='text-primary h-5 w-5' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Featured songs
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>{data.songs_featured}</p>
+                            <p className='text-foreground text-lg font-bold'>
+                                {data.songs_featured}
+                            </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-950'>
-                            <TrendingUp className='h-5 w-5 text-blue-500' />
+                        <span className='bg-primary-soft flex h-10 w-10 items-center justify-center rounded-xl'>
+                            <TrendingUp className='text-primary h-5 w-5' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Plays in 30 days
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>
+                            <p className='text-foreground text-lg font-bold'>
                                 {data.plays_last_30_days}
                             </p>
                         </div>
                     </div>
                 </div>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+                <div className='bg-card border-border rounded-2xl border p-5 shadow-xs'>
                     <div className='flex items-center gap-3'>
-                        <span className='flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950'>
-                            <Shield className='h-5 w-5 text-red-500' />
+                        <span className='bg-primary-soft flex h-10 w-10 items-center justify-center rounded-xl'>
+                            <Shield className='text-primary h-5 w-5' />
                         </span>
                         <div>
-                            <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-xs font-medium'>
                                 Active users
                             </p>
-                            <p className='text-lg font-bold dark:text-white'>{data.active_users}</p>
+                            <p className='text-foreground text-lg font-bold'>{data.active_users}</p>
                         </div>
                     </div>
                 </div>

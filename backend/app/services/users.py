@@ -12,9 +12,7 @@ class UserService:
     """User lookups and serialization."""
 
     @staticmethod
-    def update_profile(
-        db: Session, *, user: UserModel, data: UserUpdate
-    ) -> UserModel:
+    def update_profile(db: Session, *, user: UserModel, data: UserUpdate) -> UserModel:
         """Apply a partial profile update and persist it."""
         for key, value in data.model_dump(exclude_unset=True).items():
             setattr(user, key, value)

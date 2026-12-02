@@ -21,6 +21,4 @@ def get_recommendations(
     ),
 ) -> list[dict[str, Any]]:
     """Suggest songs based on listening history and followed artists."""
-    return RecommendationsService.get_for_user(
-        db, user_id=current_user.id, limit=limit
-    )
+    return RecommendationsService.get_for_user(db, user_id=current_user.id, limit=limit)

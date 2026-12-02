@@ -1,4 +1,6 @@
 import {
+    type CursorPage,
+    type Notification,
     type NotificationEventSettings,
     type NotificationListResponse,
 } from "@/types"
@@ -6,11 +8,17 @@ import { ENDPOINTS } from "@/utils/api/endpoints"
 import { http } from "@/utils/api/http"
 
 export const notificationsService = {
-    list: async (limit: number = 20, offset: number = 0): Promise<NotificationListResponse> => {
-        const { data } = await http.get<NotificationListResponse>(ENDPOINTS.NOTIFICATIONS.BASE, {
-            params: { limit, offset },
+    list: async (size: number = 20, cursor?: string | null): Promise<NotificationListResponse> => {
+        const { data } = await http.get<CursorPage<Notification>>(ENDPOINTS.NOTIFICATIONS.BASE, {
+            params: { size, cursor: cursor ?? undefined },
         })
-        return data
+        return {
+            items: data.items ?? [],
+            total: data.total ?? 0,
+            unread_count: data.unread_count ?? 0,
+            next_page: data.next_page ?? null,
+            previous_page: data.previous_page ?? null,
+        }
     },
 
     unreadCount: async (): Promise<number> => {
@@ -25,16 +33,12 @@ export const notificationsService = {
     },
 
     markAllRead: async (): Promise<number> => {
-        const { data } = await http.post<{ updated: number }>(
-            ENDPOINTS.NOTIFICATIONS.READ_ALL,
-        )
+        const { data } = await http.post<{ updated: number }>(ENDPOINTS.NOTIFICATIONS.READ_ALL)
         return data.updated
     },
 
     getSettings: async (): Promise<NotificationEventSettings> => {
-        const { data } = await http.get<NotificationEventSettings>(
-            ENDPOINTS.NOTIFICATIONS.SETTINGS,
-        )
+        const { data } = await http.get<NotificationEventSettings>(ENDPOINTS.NOTIFICATIONS.SETTINGS)
         return data
     },
 

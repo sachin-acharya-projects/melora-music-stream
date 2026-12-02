@@ -58,7 +58,7 @@ export default function SortSelect({ value, onChange, options, className }: Sort
                 aria-expanded={isOpen}
                 layout
                 transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
-                className='dark:bg-card flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-white px-3 text-sm font-medium shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
+                className='border-border bg-card text-foreground hover:border-primary/30 flex h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium shadow-sm transition-colors duration-[150ms]'
             >
                 <span className='truncate'>
                     <AnimatePresence mode='popLayout' initial={false}>
@@ -75,9 +75,10 @@ export default function SortSelect({ value, onChange, options, className }: Sort
                     </AnimatePresence>
                 </span>
                 <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${
+                    className={`text-muted-foreground h-4 w-4 shrink-0 transition-transform ${
                         isOpen ? "rotate-180" : ""
                     }`}
+                    aria-hidden
                 />
             </motion.button>
 
@@ -86,6 +87,7 @@ export default function SortSelect({ value, onChange, options, className }: Sort
                 createPortal(
                     <motion.div
                         role='listbox'
+                        aria-label='Sort options'
                         ref={dropdownRef}
                         initial={{ opacity: 0, y: openUpward ? -10 : 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -97,7 +99,7 @@ export default function SortSelect({ value, onChange, options, className }: Sort
                             left: rect.left,
                             minWidth: rect.width,
                         }}
-                        className='z-50 max-h-80 overflow-y-auto rounded-xl border bg-white p-1 shadow-xl dark:border-white/10 dark:bg-black'
+                        className='border-border bg-popover z-modal max-h-80 overflow-y-auto rounded-lg border p-1 shadow-xl'
                     >
                         {options.map((option) => {
                             const isSelected = option.value === value
@@ -111,14 +113,16 @@ export default function SortSelect({ value, onChange, options, className }: Sort
                                         onChange(option.value)
                                         setIsOpen(false)
                                     }}
-                                    className={`flex w-full cursor-pointer items-center justify-between gap-6 rounded-lg px-3 py-2 text-left text-sm whitespace-nowrap transition-colors ${
+                                    className={`flex w-full cursor-pointer items-center justify-between gap-6 rounded-md px-3 py-2 text-left text-sm whitespace-nowrap transition-colors duration-[150ms] ${
                                         isSelected
-                                            ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
-                                            : "text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5"
+                                            ? "bg-primary-soft text-primary"
+                                            : "text-foreground hover:bg-surface-2"
                                     }`}
                                 >
                                     {option.label}
-                                    {isSelected && <Check className='h-4 w-4 shrink-0' />}
+                                    {isSelected && (
+                                        <Check className='h-4 w-4 shrink-0' aria-hidden />
+                                    )}
                                 </button>
                             )
                         })}

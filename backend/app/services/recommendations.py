@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 from app.core.config import settings
 from app.core.messages import Messages
 from app.core.moods import MOODS
+from app.core.pagination import PaginationParams
 from app.db.models.artist import ArtistModel
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.user import UserModel
@@ -37,6 +38,7 @@ from app.services.youtube import youtube_service
 from app.services.ytmusic import ytmusic_service
 
 RADIO_DEFAULT_COUNT = 25
+_MAX_MATCHED_MOOD_PLAYLISTS = 2
 RADIO_MAX_COUNT = 50
 RECOMMENDATIONS_DEFAULT_LIMIT = 20
 RECOMMENDATIONS_MAX_LIMIT = 50
@@ -88,7 +90,10 @@ class RecommendationsService:
         """
         explicit = [g for g in (user.favorite_genres or []) if isinstance(g, str)]
         listened = [
-            entry["name"] for entry in StatsService.get_genres(db, user_id=user.id, limit=8)
+            entry["name"]
+            for entry in StatsService.get_genres(
+                db, user_id=user.id, params=PaginationParams(size=8)
+            ).items
         ]
         merged: list[str] = []
         seen: set[str] = set()
@@ -99,13 +104,13 @@ class RecommendationsService:
                 merged.append(raw.strip())
         return {
             "genres": merged,
-            "top_artists": StatsService.get_top_artists(db, user_id=user.id, limit=6),
+            "top_artists": StatsService.get_top_artists(
+                db, user_id=user.id, params=PaginationParams(size=6)
+            ).items,
         }
 
     @staticmethod
-    def get_for_user(
-        db: Session, *, user_id: str, limit: int
-    ) -> list[dict[str, Any]]:
+    def get_for_user(db: Session, *, user_id: str, limit: int) -> list[dict[str, Any]]:
         """Suggest songs based on listening history and followed artists."""
         cache_key = f"rec:user:{user_id}"
         cached = _get_cached(cache_key)
@@ -203,7 +208,8 @@ def _user_suggestion_seeds(
 
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
     if user is not None:
-        for artist in ArtistService.get_following_artists(db, user)[:2]:
+        following = ArtistService.get_following_artists(db, user).items
+        for artist in following[:2]:
             name = artist.get("name")
             if name and name not in seeds:
                 seeds.append(name)
@@ -240,9 +246,7 @@ def _search_track_songs(query: str) -> list[dict[str, Any]]:
     return songs if songs else _search_songs(query)
 
 
-def _recent_played_ids(
-    db: Session, user_id: str, *, limit: int
-) -> set[str]:
+def _recent_played_ids(db: Session, user_id: str, *, limit: int) -> set[str]:
     rows = (
         db.query(ListeningHistoryModel.song_id)
         .filter(ListeningHistoryModel.user_id == user_id)
@@ -356,7 +360,7 @@ def _enrich_genre_playlists(
                 seen.add(song["id"])
                 candidates.append(song)
         matched += 1
-        if matched >= 2:
+        if matched >= _MAX_MATCHED_MOOD_PLAYLISTS:
             break
 
 

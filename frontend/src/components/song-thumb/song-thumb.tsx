@@ -8,8 +8,8 @@ export function SongThumb({ song }: { song: Pick<Song, "thumbnail" | "title"> })
 
     if (showPlaceholder) {
         return (
-            <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20'>
-                <Music2 className='h-1/3 w-1/3 text-gray-400' />
+            <div className='bg-primary-soft flex h-full w-full items-center justify-center'>
+                <Music2 className='text-primary h-1/3 w-1/3' aria-hidden />
             </div>
         )
     }

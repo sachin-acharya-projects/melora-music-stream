@@ -3,20 +3,23 @@
 from __future__ import annotations
 
 import logging
+from base64 import b64decode, b64encode
+from contextlib import suppress
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from app.db.models.notification import NotificationModel
+from app.schemas.responses import NotificationCursorPage
 from app.services.notifications.providers import (
     NotificationPayload,
     get_active_providers,
 )
 
 if TYPE_CHECKING:
-    from app.db.models.user import UserModel
-
-if TYPE_CHECKING:
     from sqlalchemy.orm import Session
+
+    from app.core.pagination import CursorPaginationParams
+    from app.db.models.user import UserModel
 
 logger = logging.getLogger(__name__)
 
@@ -38,9 +41,7 @@ CHANNEL_KEYS = ("in_app", "email", "push")
 
 def default_notification_settings() -> dict[str, dict[str, bool]]:
     """Deep-copy the default per-event channel settings."""
-    return {
-        event: dict(channels) for event, channels in DEFAULT_EVENT_SETTINGS.items()
-    }
+    return {event: dict(channels) for event, channels in DEFAULT_EVENT_SETTINGS.items()}
 
 
 class NotificationService:
@@ -135,6 +136,76 @@ class NotificationService:
             .offset(offset)
             .limit(limit)
             .all()
+        )
+
+    @staticmethod
+    def list_for_user_cursor(
+        db: Session,
+        *,
+        user_id: str,
+        cursor: str | None = None,
+        params: CursorPaginationParams | None = None,
+    ) -> NotificationCursorPage:
+        """Return the user's in-app notifications using cursor-based pagination."""
+        limit = params.size if params else 20
+        cursor = cursor or (getattr(params, "cursor", None) if params else None)
+
+        query = (
+            db.query(NotificationModel)
+            .filter(NotificationModel.user_id == user_id)
+            .order_by(NotificationModel.created_at.desc())
+        )
+        total = query.count()
+
+        if cursor:
+            with suppress(Exception):
+                cursor_ts = datetime.fromisoformat(b64decode(cursor).decode())
+                query = query.where(NotificationModel.created_at < cursor_ts)
+
+        query = query.limit(limit + 1)
+        entries = list(query.all())
+
+        has_next = len(entries) > limit
+        entries = entries[:limit]
+
+        items = [
+            {
+                "id": n.id,
+                "channel": n.channel,
+                "type": n.type,
+                "title": n.title,
+                "message": n.message,
+                "data": n.data,
+                "is_read": n.is_read,
+                "created_at": n.created_at.isoformat() if n.created_at else None,
+            }
+            for n in entries
+        ]
+
+        next_cursor = None
+        prev_cursor = None
+        if has_next and entries:
+            last_created = entries[-1].created_at
+            if last_created:
+                next_cursor = b64encode(last_created.isoformat().encode()).decode()
+        if cursor:
+            prev_cursor = cursor
+
+        unread = (
+            db.query(NotificationModel)
+            .filter(
+                NotificationModel.user_id == user_id,
+                NotificationModel.is_read.is_(False),
+            )
+            .count()
+        )
+
+        return NotificationCursorPage(
+            items=items,
+            total=total,
+            next_page=next_cursor,
+            previous_page=prev_cursor,
+            unread_count=unread,
         )
 
     @staticmethod

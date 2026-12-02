@@ -25,7 +25,9 @@ class TestListNotifications:
         response = client.get(f"{BASE}/")
         assert response.status_code == 401
 
-    def test_returns_notifications(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_returns_notifications(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         seed_notifications(db, test_user.id, count=2)
         response = client.get(f"{BASE}/", headers=auth_headers)
         assert response.status_code == 200
@@ -36,14 +38,18 @@ class TestListNotifications:
         assert data["items"][0]["title"] == "Notification 1"
         assert data["items"][0]["is_read"] is False
 
-    def test_respects_limit(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_respects_limit(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         seed_notifications(db, test_user.id, count=3)
-        response = client.get(f"{BASE}/?limit=1", headers=auth_headers)
+        response = client.get(f"{BASE}/?size=1", headers=auth_headers)
         data = response.json()
         assert data["total"] == 3
         assert len(data["items"]) == 1
 
-    def test_scoped_to_current_user(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_scoped_to_current_user(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         other = UserModel(
             id="other-user",
             email="other@example.com",
@@ -61,7 +67,9 @@ class TestListNotifications:
 
 
 class TestUnreadCount:
-    def test_returns_count(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_returns_count(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         seed_notifications(db, test_user.id, count=2)
         response = client.get(f"{BASE}/unread-count", headers=auth_headers)
         assert response.status_code == 200
@@ -69,7 +77,9 @@ class TestUnreadCount:
 
 
 class TestMarkRead:
-    def test_marks_single_read(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_marks_single_read(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         seed_notifications(db, test_user.id, count=1)
         row = db.query(NotificationModel).first()
         response = client.post(f"{BASE}/{row.id}/read", headers=auth_headers)
@@ -85,7 +95,9 @@ class TestMarkRead:
 
 
 class TestMarkAllRead:
-    def test_marks_all_read(self, client, test_user: UserModel, auth_headers, db: Session) -> None:
+    def test_marks_all_read(
+        self, client, test_user: UserModel, auth_headers, db: Session
+    ) -> None:
         seed_notifications(db, test_user.id, count=3)
         response = client.post(f"{BASE}/read-all", headers=auth_headers)
         assert response.status_code == 200

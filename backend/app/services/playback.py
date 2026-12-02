@@ -45,11 +45,11 @@ class PlaybackService:
         # in a queue). De-duplicate by id up front: upserting a duplicate in the
         # same session would insert two rows for one primary key.
         seen: set[str] = set()
-        all_songs = [
-            song
-            for song in data.current_queue + data.recent_songs
-            if not (song.id in seen or seen.add(song.id))
-        ]
+        all_songs = []
+        for song in data.current_queue + data.recent_songs:
+            if song.id not in seen:
+                seen.add(song.id)
+                all_songs.append(song)
         for song in all_songs:
             PlaybackService._upsert_song_if_needed(db, song)
         db.commit()

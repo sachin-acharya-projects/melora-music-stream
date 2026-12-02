@@ -7,6 +7,22 @@ export interface Song {
     created_at: string
 }
 
+export interface Page<T> {
+    items: T[]
+    total: number
+    page: number
+    size: number
+    pages?: number
+}
+
+export interface CursorPage<T> {
+    items: T[]
+    total: number
+    next_page?: string | null
+    previous_page?: string | null
+    unread_count?: number
+}
+
 export type SearchResultType = "song" | "video" | "artist" | "album" | "playlist"
 
 export interface SearchArtistItem {
@@ -269,12 +285,11 @@ export interface NotificationListResponse {
     total: number
     unread_count: number
     items: Notification[]
+    next_page?: string | null
+    previous_page?: string | null
 }
 
-export type NotificationEventSettings = Record<
-    string,
-    Record<NotificationChannel, boolean>
->
+export type NotificationEventSettings = Record<string, Record<NotificationChannel, boolean>>
 
 export interface AdminArtist extends Artist {
     is_featured: boolean

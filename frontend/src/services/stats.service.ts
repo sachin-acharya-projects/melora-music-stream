@@ -1,4 +1,10 @@
-import { type StatsData, type TopSongStat } from "@/types"
+import {
+    type Page,
+    type StatsData,
+    type TopArtistStat,
+    type TopSongStat,
+    type GenreStat,
+} from "@/types"
 import { ENDPOINTS } from "@/utils/api/endpoints"
 import { http } from "@/utils/api/http"
 
@@ -8,11 +14,25 @@ export const statsService = {
         return data
     },
 
-    getTopSongs: async (limit: number = 10): Promise<TopSongStat[]> => {
-        const { data } = await http.get<TopSongStat[]>(ENDPOINTS.STATS.TOP_SONGS, {
-            params: { limit },
+    getTopArtists: async (size: number = 50): Promise<TopArtistStat[]> => {
+        const { data } = await http.get<Page<TopArtistStat>>(ENDPOINTS.STATS.TOP_ARTISTS, {
+            params: { page: 1, size },
         })
-        return data
+        return data.items ?? []
+    },
+
+    getTopSongs: async (size: number = 50): Promise<TopSongStat[]> => {
+        const { data } = await http.get<Page<TopSongStat>>(ENDPOINTS.STATS.TOP_SONGS, {
+            params: { page: 1, size },
+        })
+        return data.items ?? []
+    },
+
+    getGenres: async (size: number = 50): Promise<GenreStat[]> => {
+        const { data } = await http.get<Page<GenreStat>>(ENDPOINTS.STATS.GENRES, {
+            params: { page: 1, size },
+        })
+        return data.items ?? []
     },
 
     recalculate: async (): Promise<StatsData> => {

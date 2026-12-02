@@ -53,11 +53,7 @@ class ReleaseService:
         Returns the number of release rows upserted. Each artist's YTMusic
         payload is cached, so repeated runs stay cheap.
         """
-        artists = (
-            db.query(ArtistModel)
-            .filter(ArtistModel.followers.any())
-            .all()
-        )
+        artists = db.query(ArtistModel).filter(ArtistModel.followers.any()).all()
         upserted = 0
         for artist in artists:
             upserted += ReleaseService.refresh_artist(db, artist)
@@ -75,9 +71,7 @@ class ReleaseService:
                 channel_id, limit=settings.ARTIST_CHANNEL_PLAYLIST_LIMIT
             )
         except Exception:
-            logger.warning(
-                "Release refresh failed for %s", artist.name, exc_info=True
-            )
+            logger.warning("Release refresh failed for %s", artist.name, exc_info=True)
             return 0
 
         existing = {
@@ -109,7 +103,9 @@ class ReleaseService:
                 )
             else:
                 stored.title = raw.get("title") or stored.title
-                stored.cover_image_url = raw.get("cover_image_url") or stored.cover_image_url
+                stored.cover_image_url = (
+                    raw.get("cover_image_url") or stored.cover_image_url
+                )
                 stored.release_date = release_date or stored.release_date
                 stored.year = raw.get("year") or stored.year
                 stored.release_type = raw.get("release_type") or stored.release_type

@@ -1,11 +1,12 @@
 import {
-    type CollaboratorRole,
+    type Page,
     type Playlist,
     type PlaylistCollaborator,
     type PlaylistDetail,
     type PlaylistVisibility,
     type Song,
     type UserSearchResult,
+    type CollaboratorRole,
 } from "@/types"
 import { ENDPOINTS } from "@/utils/api/endpoints"
 import { http } from "@/utils/api/http"
@@ -16,6 +17,7 @@ export interface PlaylistSortOptions {
     order?: "asc" | "desc"
     q?: string
     page?: number
+    size?: number
     page_size?: number
 }
 
@@ -32,8 +34,10 @@ export interface PlaylistOption {
 
 export const playlistService = {
     getAll: async (options: PlaylistSortOptions = {}): Promise<Playlist[]> => {
-        const { data } = await http.get<Playlist[]>(ENDPOINTS.PLAYLISTS.BASE, { params: options })
-        return data
+        const { data } = await http.get<Page<Playlist>>(ENDPOINTS.PLAYLISTS.BASE, {
+            params: options,
+        })
+        return data.items ?? []
     },
 
     getOptions: async (): Promise<PlaylistOption[]> => {
@@ -45,17 +49,17 @@ export const playlistService = {
         limit: number = API_LIMITS.DISCOVER_PLAYLISTS,
         q?: string,
     ): Promise<Playlist[]> => {
-        const { data } = await http.get<Playlist[]>(ENDPOINTS.PLAYLISTS.DISCOVER, {
-            params: { limit, q },
+        const { data } = await http.get<Page<Playlist>>(ENDPOINTS.PLAYLISTS.DISCOVER, {
+            params: { page: 1, size: limit, q },
         })
-        return data
+        return data.items ?? []
     },
 
     getFollowing: async (q?: string): Promise<Playlist[]> => {
-        const { data } = await http.get<Playlist[]>(ENDPOINTS.PLAYLISTS.FOLLOWING, {
-            params: { q },
+        const { data } = await http.get<Page<Playlist>>(ENDPOINTS.PLAYLISTS.FOLLOWING, {
+            params: { page: 1, size: 100, q },
         })
-        return data
+        return data.items ?? []
     },
 
     getById: async (id: string, options: PlaylistSortOptions = {}): Promise<PlaylistDetail> => {

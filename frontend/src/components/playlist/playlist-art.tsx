@@ -18,9 +18,9 @@ export function PlaylistArt({
     if (count === 0 || (count === 1 && !thumbs[0])) {
         return (
             <div
-                className={`flex items-center justify-center bg-gradient-to-br from-red-500/20 to-red-600/40 ${className}`}
+                className={`bg-primary-soft text-primary flex items-center justify-center ${className}`}
             >
-                <ListMusic className={iconClassName ?? "h-10 w-10 text-red-500"} />
+                <ListMusic className={iconClassName ?? "h-10 w-10"} aria-hidden />
             </div>
         )
     }
@@ -58,25 +58,27 @@ export function PlaylistArt({
 
     return (
         <div className={`grid grid-cols-2 grid-rows-2 ${className}`}>
-            {thumbs.slice(0, 4).map((thumb, i) =>
-                thumb ? (
-                    <img
-                        key={i}
-                        src={thumb}
-                        alt=''
-                        className='h-full w-full object-cover'
-                        draggable={false}
-                        loading='lazy'
-                        decoding='async'
-                        referrerPolicy='no-referrer'
-                    />
-                ) : (
-                    <div key={i} className='h-full w-full bg-gray-200 dark:bg-white/10' />
-                ),
-            )}
+            {thumbs
+                .slice(0, 4)
+                .map((thumb, i) =>
+                    thumb ? (
+                        <img
+                            key={i}
+                            src={thumb}
+                            alt=''
+                            className='h-full w-full object-cover'
+                            draggable={false}
+                            loading='lazy'
+                            decoding='async'
+                            referrerPolicy='no-referrer'
+                        />
+                    ) : (
+                        <div key={i} className='bg-surface-3 h-full w-full' />
+                    ),
+                )}
             {count === 3 && (
-                <div className='flex items-center justify-center bg-gradient-to-br from-red-500/20 to-red-600/40'>
-                    <ListMusic className='h-6 w-6 text-red-500' />
+                <div className='bg-primary-soft text-primary flex items-center justify-center'>
+                    <ListMusic className='h-6 w-6' aria-hidden />
                 </div>
             )}
         </div>

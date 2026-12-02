@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Response
@@ -16,8 +17,8 @@ _GROUP_KEYS = ("artists", "songs", "albums", "playlists", "videos")
 def search(
     q: Annotated[str, Query(min_length=1, max_length=200)],
     response: Response,
-    current_user: OptionalUser = None,
-    db: SessionDep = None,
+    current_user: OptionalUser,
+    db: SessionDep,
 ) -> dict[str, Any]:
     """Grouped search results from YTMusic, falling back to plain YouTube."""
     results = ytmusic_service.search_all(q)
@@ -25,12 +26,10 @@ def search(
         results = _fallback_search(q)
     if results.get("cached"):
         response.headers["X-Cache-Status"] = "HIT"
-    if current_user is not None and db is not None:
-        try:
+    if current_user is not None:
+        # History is best-effort and must never break search.
+        with suppress(Exception):
             search_history_service.record(db, user_id=current_user.id, query=q)
-        except Exception:
-            # History is best-effort and must never break search.
-            pass
     return results
 
 
@@ -62,7 +61,9 @@ def search_tracks(
 
 
 def _has_any_results(results: dict[str, Any]) -> bool:
-    return results.get("top_result") is not None or any(results.get(key) for key in _GROUP_KEYS)
+    return results.get("top_result") is not None or any(
+        results.get(key) for key in _GROUP_KEYS
+    )
 
 
 def _fallback_search(q: str) -> dict[str, Any]:
@@ -84,7 +85,9 @@ def _fallback_search(q: str) -> dict[str, Any]:
 
 @router.get("/history")
 def search_history(
-    db: SessionDep, current_user: CurrentUser, limit: Annotated[int, Query(ge=1, le=50)] = 10
+    db: SessionDep,
+    current_user: CurrentUser,
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
 ) -> list[dict[str, Any]]:
     """Recent, de-duplicated searches for the current user."""
     rows = search_history_service.list_recent(db, user_id=current_user.id, limit=limit)

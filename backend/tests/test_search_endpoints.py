@@ -7,16 +7,63 @@ from app.services.youtube import youtube_service
 from app.services.ytmusic import ytmusic_service
 
 SEARCH_RESULTS: dict[str, Any] = {
-    "top_result": {"type": "song", "id": "vid-1", "title": "Creep", "uploader": "Radiohead", "thumbnail": "", "duration": 240},
+    "top_result": {
+        "type": "song",
+        "id": "vid-1",
+        "title": "Creep",
+        "uploader": "Radiohead",
+        "thumbnail": "",
+        "duration": 240,
+    },
     "artists": [{"id": "UC-a", "name": "Radiohead", "thumbnail": ""}],
-    "songs": [{"id": "vid-2", "title": "Karma Police", "uploader": "Radiohead", "thumbnail": "", "duration": 260}],
-    "albums": [{"id": "MPREb-a", "title": "OK Computer", "artists": ["Radiohead"], "year": 1997, "thumbnail": "", "audio_playlist_id": "OLAK-a"}],
-    "playlists": [{"id": "PL-a", "title": "Radiohead Essentials", "thumbnail": "", "song_count": 25}],
-    "videos": [{"id": "vid-3", "title": "Creep (Video)", "uploader": "Radiohead", "thumbnail": "", "duration": 240}],
+    "songs": [
+        {
+            "id": "vid-2",
+            "title": "Karma Police",
+            "uploader": "Radiohead",
+            "thumbnail": "",
+            "duration": 260,
+        }
+    ],
+    "albums": [
+        {
+            "id": "MPREb-a",
+            "title": "OK Computer",
+            "artists": ["Radiohead"],
+            "year": 1997,
+            "thumbnail": "",
+            "audio_playlist_id": "OLAK-a",
+        }
+    ],
+    "playlists": [
+        {
+            "id": "PL-a",
+            "title": "Radiohead Essentials",
+            "thumbnail": "",
+            "song_count": 25,
+        }
+    ],
+    "videos": [
+        {
+            "id": "vid-3",
+            "title": "Creep (Video)",
+            "uploader": "Radiohead",
+            "thumbnail": "",
+            "duration": 240,
+        }
+    ],
     "cached": True,
 }
 
-FALLBACK_SONGS = [{"id": "yt-1", "title": "Something", "uploader": "Someone", "thumbnail": "", "duration": 100}]
+FALLBACK_SONGS = [
+    {
+        "id": "yt-1",
+        "title": "Something",
+        "uploader": "Someone",
+        "thumbnail": "",
+        "duration": 100,
+    }
+]
 
 
 @pytest.fixture(autouse=True)
@@ -33,7 +80,15 @@ def mock_search_services(monkeypatch: pytest.MonkeyPatch) -> None:
         ytmusic_service,
         "playlist_songs",
         lambda playlist_id, limit: (
-            [{"id": "pl-song", "title": "From Playlist", "uploader": "A", "thumbnail": "", "duration": 100}]
+            [
+                {
+                    "id": "pl-song",
+                    "title": "From Playlist",
+                    "uploader": "A",
+                    "thumbnail": "",
+                    "duration": 100,
+                }
+            ]
             if playlist_id == "PL-a"
             else []
         ),
@@ -42,7 +97,15 @@ def mock_search_services(monkeypatch: pytest.MonkeyPatch) -> None:
         ytmusic_service,
         "browse_album_songs",
         lambda browse_id, limit: (
-            [{"id": "al-song", "title": "From Album", "uploader": "Radiohead", "thumbnail": "", "duration": 200}]
+            [
+                {
+                    "id": "al-song",
+                    "title": "From Album",
+                    "uploader": "Radiohead",
+                    "thumbnail": "",
+                    "duration": 200,
+                }
+            ]
             if browse_id == "MPREb-a"
             else []
         ),
@@ -72,7 +135,19 @@ def test_search_sets_cache_header(client: TestClient) -> None:
 def test_search_falls_back_to_youtube_when_ytmusic_empty(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(ytmusic_service, "search_all", lambda query: {"top_result": None, "artists": [], "songs": [], "albums": [], "playlists": [], "videos": [], "cached": False})
+    monkeypatch.setattr(
+        ytmusic_service,
+        "search_all",
+        lambda query: {
+            "top_result": None,
+            "artists": [],
+            "songs": [],
+            "albums": [],
+            "playlists": [],
+            "videos": [],
+            "cached": False,
+        },
+    )
     response = client.get("/api/v1/search/", params={"q": "anything"})
     assert response.status_code == 200
     data = response.json()

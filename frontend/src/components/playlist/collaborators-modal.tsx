@@ -54,22 +54,22 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
 
     return (
         <div
-            className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+            className='z-modal fixed inset-0 flex items-center justify-center bg-black/50 p-4'
             onClick={onClose}
         >
             <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className='dark:bg-card w-full max-w-lg rounded-2xl border bg-white p-6 shadow-xl dark:border-white/10'
+                className='bg-card border-border w-full max-w-lg rounded-2xl border p-6 shadow-xl'
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className='mb-4 flex items-center justify-between'>
-                    <h2 className='flex items-center gap-2 text-lg font-bold dark:text-white'>
-                        <Users className='h-5 w-5 text-red-600' /> Collaborators
+                    <h2 className='flex items-center gap-2 font-bold text-inherit'>
+                        <Users className='text-primary h-5 w-5' /> Collaborators
                     </h2>
                     <button
                         onClick={onClose}
-                        className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
+                        className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
                     >
                         <X className='h-5 w-5' />
                     </button>
@@ -80,7 +80,7 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                         <div className='flex flex-col gap-2'>
                             <div className='flex gap-2'>
                                 <div className='relative flex-1'>
-                                    <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                                    <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                                     <input
                                         type='text'
                                         value={query}
@@ -92,30 +92,29 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                                         }}
                                         placeholder='Search users by name...'
                                         autoFocus
-                                        className='dark:bg-card h-11 w-full rounded-xl border bg-white pr-4 pl-10 text-sm dark:border-white/10 dark:text-white'
+                                        className='bg-card border-border h-11 w-full rounded-xl border pr-4 pl-10 text-inherit'
                                     />
                                 </div>
                                 <select
                                     value={role}
                                     onChange={(e) => setRole(e.target.value as CollaboratorRole)}
-                                    className='dark:bg-card h-11 cursor-pointer rounded-xl border bg-white px-3 text-sm dark:border-white/10 dark:text-white'
+                                    className='bg-card border-border h-11 cursor-pointer rounded-xl border px-3 text-inherit'
                                 >
                                     <option value='editor'>Editor</option>
                                     <option value='viewer'>Viewer</option>
                                 </select>
                             </div>
-                            {error && <p className='text-xs text-red-500'>{error}</p>}
+                            {error && <p className='text-primary'>{error}</p>}
                             {query.trim().length >= 2 && (
-                                <div className='overflow-hidden rounded-xl border dark:border-white/10'>
+                                <div className='border-border overflow-hidden rounded-xl border'>
                                     {searching ? (
-                                        <div className='flex items-center justify-center gap-2 py-4 text-sm text-gray-500'>
-                                            <Loader2 className='h-4 w-4 animate-spin' />{" "}
+                                        <div className='text-muted-foreground flex items-center justify-center gap-2 py-4'>
+                                            <Loader2 className='h-4 w-4 animate-spin' />
+                                            {""}
                                             Searching...
                                         </div>
                                     ) : results.length === 0 ? (
-                                        <p className='py-4 text-center text-sm text-gray-500'>
-                                            No users found
-                                        </p>
+                                        <p className='text-muted-foreground py-4'>No users found</p>
                                     ) : (
                                         results.map((user) => {
                                             const alreadyAdded = collaborators.some(
@@ -124,7 +123,7 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                                             return (
                                                 <div
                                                     key={user.id}
-                                                    className='flex items-center gap-3 border-b p-3 last:border-b-0 dark:border-white/10'
+                                                    className='border-border flex items-center gap-3 p-3 last:border-b-0'
                                                 >
                                                     <Avatar
                                                         src={user.avatar_url}
@@ -132,17 +131,17 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                                                         size={32}
                                                     />
                                                     <div className='min-w-0 flex-1'>
-                                                        <p className='truncate text-sm font-medium dark:text-white'>
+                                                        <p className='truncate font-medium text-inherit'>
                                                             {user.display_name || user.username}
                                                         </p>
-                                                        <p className='truncate text-xs text-gray-500'>
+                                                        <p className='text-muted-foreground truncate'>
                                                             @{user.username}
                                                         </p>
                                                     </div>
                                                     <button
                                                         onClick={() => handleInvite(user)}
                                                         disabled={alreadyAdded || isAdding}
-                                                        className='flex cursor-pointer items-center gap-1 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                                                        className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                                     >
                                                         <UserPlus className='h-3.5 w-3.5' />
                                                         {alreadyAdded ? "Added" : "Invite"}
@@ -160,17 +159,17 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                 <div className='flex flex-col gap-2'>
                     {isLoading ? (
                         <div className='flex justify-center py-8'>
-                            <Loader2 className='h-6 w-6 animate-spin text-red-600' />
+                            <Loader2 className='text-primary h-6 w-6 animate-spin' />
                         </div>
                     ) : collaborators.length === 0 ? (
-                        <p className='py-6 text-center text-sm text-gray-500'>
+                        <p className='text-muted-foreground py-6'>
                             No collaborators yet. Invite someone to edit this playlist together.
                         </p>
                     ) : (
                         collaborators.map((collab) => (
                             <div
                                 key={collab.user_id}
-                                className='flex items-center gap-3 rounded-xl border p-3 dark:border-white/10'
+                                className='border-border flex items-center gap-3 rounded-xl border p-3'
                             >
                                 <Avatar
                                     src={collab.avatar_url}
@@ -178,21 +177,21 @@ export function CollaboratorsModal({ playlistId, canManage, onClose }: Collabora
                                     size={36}
                                 />
                                 <div className='min-w-0 flex-1'>
-                                    <p className='truncate text-sm font-medium dark:text-white'>
+                                    <p className='truncate font-medium text-inherit'>
                                         {collab.display_name || collab.username}
                                     </p>
-                                    <p className='truncate text-xs text-gray-500'>
+                                    <p className='text-muted-foreground truncate'>
                                         @{collab.username}
                                     </p>
                                 </div>
-                                <span className='rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500 capitalize dark:bg-white/10 dark:text-gray-400'>
+                                <span className='bg-surface-3 text-muted-foreground rounded-full px-2 py-0.5 font-medium capitalize'>
                                     {collab.role}
                                 </span>
                                 {canManage && (
                                     <button
                                         onClick={() => removeCollaborator(collab.user_id)}
-                                        className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
-                                        title='Remove collaborator'
+                                        className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
+                                        aria-label='Remove collaborator'
                                     >
                                         <X className='h-4 w-4' />
                                     </button>

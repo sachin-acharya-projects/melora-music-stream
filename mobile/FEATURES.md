@@ -96,11 +96,11 @@ issued by Google OAuth. Audio is obtained per-track via
 ## 5. Library
 
 - The user's personal space aggregating:
-  - **Playlists** they own (`GET /api/v1/playlists/`).
-  - **Followed artists** (`GET /api/v1/artists/following`).
-  - **Favorited albums** (`GET /api/v1/albums/favorites`).
-  - **Recently played** (`GET /api/v1/history/recently-played`).
-  - **Listening stats** (`GET /api/v1/history/stats`).
+    - **Playlists** they own (`GET /api/v1/playlists/`).
+    - **Followed artists** (`GET /api/v1/artists/following`).
+    - **Favorited albums** (`GET /api/v1/albums/favorites`).
+    - **Recently played** (`GET /api/v1/history/recently-played`).
+    - **Listening stats** (`GET /api/v1/history/stats`).
 
 ## 6. Artists
 

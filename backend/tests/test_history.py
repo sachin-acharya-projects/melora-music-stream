@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.core.pagination import PaginationParams
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.song import SongModel
 from app.db.models.user import UserModel
@@ -54,15 +55,15 @@ class TestGetHistory:
             record(db, test_user.id, make_song(f"vid{i}", "Radiohead"))
 
         result = HistoryService.get_history(
-            db, user_id=test_user.id, page=1, page_size=2
+            db, user_id=test_user.id, params=PaginationParams(page=1, size=2)
         )
-        assert result["total"] == 3
-        assert len(result["items"]) == 2
+        assert result.total == 3
+        assert len(result.items) == 2
 
         page2 = HistoryService.get_history(
-            db, user_id=test_user.id, page=2, page_size=2
+            db, user_id=test_user.id, params=PaginationParams(page=2, size=2)
         )
-        assert len(page2["items"]) == 1
+        assert len(page2.items) == 1
 
     def test_recent(self, db: Session, test_user: UserModel) -> None:
         for i in range(3):

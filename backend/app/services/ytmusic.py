@@ -41,9 +41,7 @@ def _parse_release_date(value: Any) -> str | None:  # noqa: ANN401
         month = value.get("month")
         day = value.get("day")
         if year:
-            return (
-                f"{int(year):04d}-{int(month or 1):02d}-{int(day or 1):02d}"
-            )
+            return f"{int(year):04d}-{int(month or 1):02d}-{int(day or 1):02d}"
     return None
 
 
@@ -215,9 +213,7 @@ class YTMusicService:
 
     def _search_songs(self, query: str, limit: int = 20) -> list[dict[str, Any]]:
         try:
-            results = self._client().search(
-                query, filter="songs", limit=limit
-            )
+            results = self._client().search(query, filter="songs", limit=limit)
         except Exception:
             logger.warning("YTMusic search failed for %r", query, exc_info=True)
             return []
@@ -385,9 +381,7 @@ class YTMusicService:
         try:
             data = self._client().get_playlist(playlist_id, limit=limit)
         except Exception:
-            logger.warning(
-                "YTMusic playlist failed for %s", playlist_id, exc_info=True
-            )
+            logger.warning("YTMusic playlist failed for %s", playlist_id, exc_info=True)
             return []
         return _normalize_tracks(data.get("tracks") or [])
 
@@ -431,7 +425,11 @@ class YTMusicService:
                     self._client().get_mood_playlists(params) or [],
                 )
             except Exception:
-                logger.warning("YTMusic mood category %r failed", category.get("title"), exc_info=True)
+                logger.warning(
+                    "YTMusic mood category %r failed",
+                    category.get("title"),
+                    exc_info=True,
+                )
                 continue
             for pl in results:
                 playlist_id = pl.get("playlistId")
@@ -463,9 +461,7 @@ class YTMusicService:
                 return playlist
         return None
 
-    def artist_albums(
-        self, channel_id: str, limit: int = 12
-    ) -> list[dict[str, Any]]:
+    def artist_albums(self, channel_id: str, limit: int = 12) -> list[dict[str, Any]]:
         """Albums and singles from an artist channel, most recent first.
 
         Uses the artist overview's ``albums``/``singles`` sections, then fills
@@ -480,9 +476,7 @@ class YTMusicService:
         )
         return value
 
-    def _artist_albums(
-        self, channel_id: str, limit: int = 12
-    ) -> list[dict[str, Any]]:
+    def _artist_albums(self, channel_id: str, limit: int = 12) -> list[dict[str, Any]]:
         try:
             info = self._client().get_artist(channel_id)
         except Exception:

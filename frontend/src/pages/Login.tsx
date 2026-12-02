@@ -1,8 +1,8 @@
-import { useEffect } from "react"
 import { BackgroundWave } from "@/components/login/background-wave"
 import { useAuth } from "@/hooks/useAuth"
 import { AUTH_ERROR_STORAGE_KEY } from "@/services/auth.service"
 import { Loader2, Music } from "lucide-react"
+import { useEffect } from "react"
 import { toast } from "react-toastify"
 
 export default function Login() {
@@ -17,34 +17,33 @@ export default function Login() {
     }, [])
 
     return (
-        <div className='relative flex min-h-screen items-center justify-center overflow-hidden bg-neutral-50 px-6 dark:bg-neutral-950'>
+        <div className='bg-background relative flex min-h-screen items-center justify-center overflow-hidden px-6'>
             <BackgroundWave />
-
-            <div className='relative w-full max-w-lg space-y-10 rounded-2xl border border-neutral-200/60 bg-white/80 px-10 py-12 shadow-xl backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-900/80'>
-                <div className='flex flex-col items-center gap-5'>
-                    <div className='flex h-18 w-18 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-red-600 text-white shadow-lg shadow-red-500/20'>
-                        <Music className='h-9 w-9' />
+            <div className='border-border bg-card/90 relative w-full max-w-md space-y-8 rounded-xl border px-8 py-12 shadow-lg backdrop-blur-xl'>
+                <div className='flex flex-col items-center gap-4'>
+                    <div className='bg-primary text-primary-foreground flex h-16 w-16 items-center justify-center rounded-full'>
+                        <Music className='h-8 w-8' aria-hidden />
                     </div>
-                    <div className='space-y-2 text-center'>
-                        <h1 className='text-4xl font-bold text-neutral-900 dark:text-white'>
+                    <div className='space-y-1.5 text-center'>
+                        <h1 className='text-foreground text-3xl font-bold tracking-tight sm:text-4xl'>
                             Melora
                         </h1>
-                        <p className='text-neutral-500 dark:text-neutral-400'>
+                        <p className='text-muted-foreground text-sm'>
                             Your personal music streaming experience
                         </p>
                     </div>
                 </div>
 
-                <div className='space-y-6'>
+                <div className='space-y-4'>
                     <button
                         onClick={login}
                         disabled={isLoading}
-                        className='flex w-full cursor-pointer items-center justify-center gap-4 rounded-xl border border-neutral-300 bg-white px-6 py-4 text-base font-medium text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
+                        className='bg-surface-1 text-foreground hover:bg-surface-2 border-border focus-visible:outline-ring flex w-full cursor-pointer items-center justify-center gap-3 rounded-md border px-6 py-3.5 text-sm font-medium transition-colors duration-[150ms] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50'
                     >
                         {isLoading ? (
-                            <Loader2 className='h-5 w-5 animate-spin' />
+                            <Loader2 className='h-5 w-5 animate-spin' aria-hidden />
                         ) : (
-                            <svg className='h-5 w-5 shrink-0' viewBox='0 0 24 24'>
+                            <svg className='h-5 w-5 shrink-0' viewBox='0 0 24 24' aria-hidden>
                                 <path
                                     fill='currentColor'
                                     d='M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z'
@@ -67,7 +66,7 @@ export default function Login() {
                     </button>
                 </div>
 
-                <p className='text-center text-sm text-neutral-400 dark:text-neutral-500'>
+                <p className='text-muted-foreground text-center text-xs'>
                     By continuing, you agree to our Terms of Service and Privacy Policy
                 </p>
             </div>

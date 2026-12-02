@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils"
 import { LayoutGrid, List } from "lucide-react"
 
 interface ViewToggleProps {
@@ -7,27 +8,37 @@ interface ViewToggleProps {
 
 export default function ViewToggle({ view, onChange }: ViewToggleProps) {
     return (
-        <div className='bg-secondary flex items-center gap-1 rounded-xl p-1 dark:bg-white/5'>
+        <div
+            role='group'
+            aria-label='View mode'
+            className='border-border bg-surface-1 inline-flex items-center gap-1 rounded-lg border p-1'
+        >
             <button
+                type='button'
                 onClick={() => onChange("grid")}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold transition-all ${
+                aria-pressed={view === "grid"}
+                className={cn(
+                    "focus-visible:outline-ring flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-2",
                     view === "grid"
-                        ? "bg-white text-red-600 shadow-sm dark:bg-white/10 dark:text-red-500"
-                        : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                }`}
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+                )}
             >
-                <LayoutGrid className='h-4 w-4' />
+                <LayoutGrid className='h-4 w-4' aria-hidden />
                 Grid
             </button>
             <button
+                type='button'
                 onClick={() => onChange("list")}
-                className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold transition-all ${
+                aria-pressed={view === "list"}
+                className={cn(
+                    "focus-visible:outline-ring flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] ease-out focus-visible:outline-2 focus-visible:outline-offset-2",
                     view === "list"
-                        ? "bg-white text-red-600 shadow-sm dark:bg-white/10 dark:text-red-500"
-                        : "text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                }`}
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+                )}
             >
-                <List className='h-4 w-4' />
+                <List className='h-4 w-4' aria-hidden />
                 List
             </button>
         </div>

@@ -22,9 +22,7 @@ def test_ensure_admin_role_promotes_user(db: Session, test_user: UserModel) -> N
     assert test_user.role == UserRole.ADMIN.value
 
 
-def test_ensure_admin_role_is_idempotent(
-    db: Session, admin_user: UserModel
-) -> None:
+def test_ensure_admin_role_is_idempotent(db: Session, admin_user: UserModel) -> None:
     outcome = ensure_admin_role(db, admin_user.email)
 
     assert outcome == "already_admin"

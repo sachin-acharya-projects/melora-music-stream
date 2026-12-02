@@ -52,10 +52,7 @@ export function normalizeLocalMediaUrl(src: string): string {
 // Recursively rewrite artwork URLs in a data structure (API responses,
 // persisted player state) to go through the backend proxy or onto the local
 // /media mount.
-export function rewriteThumbnails(
-    value: unknown,
-    seen: WeakSet<object> = new WeakSet(),
-): unknown {
+export function rewriteThumbnails(value: unknown, seen: WeakSet<object> = new WeakSet()): unknown {
     if (typeof value === "string") {
         if (isGoogleThumbnail(value)) return getThumbUrl(value)
         return normalizeLocalMediaUrl(value)

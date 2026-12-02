@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware"
 export const useThemeStore = create<ThemeConfig>()(
     persist(
         (set, get) => ({
-            mode: "light",
+            mode: "dark",
             viewMode: "grid",
             sortOrder: "asc",
             toggleMode: () => set({ mode: get().mode === "light" ? "dark" : "light" }),

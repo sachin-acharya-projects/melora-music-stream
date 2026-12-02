@@ -180,7 +180,9 @@ def test_admin_lists_and_filters(client, auth_headers, admin_headers):
     assert items[0]["title"] == "Critical bug"
 
 
-def test_admin_update_status_sets_and_clears_resolved_at(client, auth_headers, admin_headers):
+def test_admin_update_status_sets_and_clears_resolved_at(
+    client, auth_headers, admin_headers
+):
     created = _create_report(client, auth_headers).json()
 
     in_progress = client.patch(
@@ -214,7 +216,9 @@ def test_admin_update_status_requires_admin(client, auth_headers):
 def test_admin_delete_bug_report(client, auth_headers, admin_headers):
     created = _create_report(client, auth_headers).json()
 
-    response = client.delete(f"/api/v1/admin/bugs/{created['id']}", headers=admin_headers)
+    response = client.delete(
+        f"/api/v1/admin/bugs/{created['id']}", headers=admin_headers
+    )
     assert response.status_code == 200
     assert response.json()["deleted"] is True
 
@@ -223,7 +227,5 @@ def test_admin_delete_bug_report(client, auth_headers, admin_headers):
 
 
 def test_admin_delete_missing_report_is_404(client, admin_headers):
-    response = client.delete(
-        "/api/v1/admin/bugs/does-not-exist", headers=admin_headers
-    )
+    response = client.delete("/api/v1/admin/bugs/does-not-exist", headers=admin_headers)
     assert response.status_code == 404

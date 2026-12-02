@@ -12,7 +12,7 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
     return (
         <div
             onClick={() => onOpen(artist)}
-            className='dark:bg-card group relative cursor-pointer rounded-2xl border border-gray-200 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10'
+            className='bg-card border-border hover:border-primary/40 group relative cursor-pointer rounded-lg border p-4 text-center transition-[transform,box-shadow,border-color] duration-[150ms] ease-out hover:-translate-y-1 hover:shadow-lg'
         >
             <div className='relative mx-auto aspect-square w-full overflow-hidden rounded-full'>
                 {artist.thumbnail ? (
@@ -25,25 +25,25 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                         className='h-full w-full object-cover'
                     />
                 ) : (
-                    <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-400 to-red-600'>
-                        <span className='text-4xl font-bold text-white'>
+                    <div className='bg-primary-soft text-primary flex h-full w-full items-center justify-center'>
+                        <span className='text-4xl font-bold'>
                             {artist.name.charAt(0).toUpperCase()}
                         </span>
                     </div>
                 )}
                 <div className='absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20' />
                 <span
-                    className='absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 shadow-md'
-                    title='YouTube artist'
+                    className='bg-primary text-primary-foreground absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full shadow-md'
+                    aria-label='YouTube artist'
                 >
-                    <Youtube className='h-3.5 w-3.5 text-white' />
+                    <Youtube className='h-3.5 w-3.5' aria-hidden />
                 </span>
             </div>
 
-            <h3 className='mt-3 truncate text-sm font-semibold capitalize dark:text-white'>
+            <h3 className='text-foreground mt-3 truncate text-sm font-semibold capitalize'>
                 {artist.name}
             </h3>
-            <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
+            <p className='text-muted-foreground mt-0.5 text-xs'>
                 {artist.subscribers != null
                     ? `${formatCount(artist.subscribers)} subscribers`
                     : "YouTube artist"}
@@ -52,16 +52,16 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
             <span
                 className={`mt-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
                     artist.is_in_library
-                        ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400"
-                        : "bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400"
+                        ? "bg-surface-3 text-muted-foreground"
+                        : "bg-primary-soft text-primary"
                 }`}
             >
                 {isImporting ? (
-                    <Loader2 className='h-3 w-3 animate-spin' />
+                    <Loader2 className='h-3 w-3 animate-spin' aria-hidden />
                 ) : artist.is_in_library ? (
-                    <Check className='h-3 w-3' />
+                    <Check className='h-3 w-3' aria-hidden />
                 ) : (
-                    <Play className='h-3 w-3 fill-current' />
+                    <Play className='h-3 w-3 fill-current' aria-hidden />
                 )}
                 {isImporting ? "Importing..." : artist.is_in_library ? "In library" : "View artist"}
             </span>

@@ -74,11 +74,7 @@ class BugReportService:
 
     @staticmethod
     def get_by_id(db: Session, *, report_id: str) -> BugReportModel | None:
-        return (
-            db.query(BugReportModel)
-            .filter(BugReportModel.id == report_id)
-            .first()
-        )
+        return db.query(BugReportModel).filter(BugReportModel.id == report_id).first()
 
     @staticmethod
     def list_all(
@@ -88,7 +84,7 @@ class BugReportService:
         severity: str | None,
         page: int,
         page_size: int,
-    ) -> dict:
+    ) -> dict[str, Any]:
         query = db.query(BugReportModel)
         if status:
             query = query.filter(BugReportModel.status == status)

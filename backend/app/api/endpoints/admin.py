@@ -58,9 +58,7 @@ def list_artists(
     search: Annotated[str | None, Query(max_length=100)] = None,
     sort_by: Annotated[
         str,
-        Query(
-            pattern="^(name|follower_count|monthly_listeners|created_at|plays)$"
-        ),
+        Query(pattern="^(name|follower_count|monthly_listeners|created_at|plays)$"),
     ] = "created_at",
     order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
@@ -272,9 +270,7 @@ def list_users(
     page_size: Annotated[int, Query(ge=1, le=500)] = 50,
 ) -> dict[str, Any]:
     """All registered users."""
-    return AdminService.list_users(
-        db, search=search, page=page, page_size=page_size
-    )
+    return AdminService.list_users(db, search=search, page=page, page_size=page_size)
 
 
 @router.patch("/users/{user_id}")
@@ -286,6 +282,4 @@ def update_user(
     _: Annotated[None, Depends(require_admin)],
 ) -> dict[str, Any]:
     """Update a user's role or active state."""
-    return AdminService.update_user(
-        db, user_id, update, acting_user=acting_user
-    )
+    return AdminService.update_user(db, user_id, update, acting_user=acting_user)

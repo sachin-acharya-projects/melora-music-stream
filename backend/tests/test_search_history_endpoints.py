@@ -3,7 +3,14 @@ from fastapi.testclient import TestClient
 from app.services.ytmusic import ytmusic_service
 
 SEARCH_RESULTS = {
-    "top_result": {"type": "song", "id": "vid-1", "title": "Creep", "uploader": "Radiohead", "thumbnail": "", "duration": 240},
+    "top_result": {
+        "type": "song",
+        "id": "vid-1",
+        "title": "Creep",
+        "uploader": "Radiohead",
+        "thumbnail": "",
+        "duration": 240,
+    },
     "artists": [],
     "songs": [],
     "albums": [],
@@ -16,7 +23,9 @@ SEARCH_RESULTS = {
 def test_search_records_history(
     client: TestClient, auth_headers: dict[str, str], monkeypatch: object
 ) -> None:
-    monkeypatch.setattr(ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS))
+    monkeypatch.setattr(
+        ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
+    )
     client.get("/api/v1/search/", params={"q": "radiohead"}, headers=auth_headers)
 
     history = client.get("/api/v1/search/history", headers=auth_headers)
@@ -28,7 +37,9 @@ def test_search_records_history(
 def test_history_dedupes_by_user(
     client: TestClient, auth_headers: dict[str, str], monkeypatch: object
 ) -> None:
-    monkeypatch.setattr(ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS))
+    monkeypatch.setattr(
+        ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
+    )
     client.get("/api/v1/search/?q=radiohead", headers=auth_headers)
     client.get("/api/v1/search/?q=RADIOHEAD", headers=auth_headers)
 
@@ -40,7 +51,9 @@ def test_history_dedupes_by_user(
 def test_delete_and_clear_history(
     client: TestClient, auth_headers: dict[str, str], monkeypatch: object
 ) -> None:
-    monkeypatch.setattr(ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS))
+    monkeypatch.setattr(
+        ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
+    )
     client.get("/api/v1/search/?q=radiohead", headers=auth_headers)
     history = client.get("/api/v1/search/history", headers=auth_headers).json()
     assert history
@@ -55,6 +68,8 @@ def test_delete_and_clear_history(
 
 
 def test_history_requires_auth(client: TestClient, monkeypatch: object) -> None:
-    monkeypatch.setattr(ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS))
+    monkeypatch.setattr(
+        ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
+    )
     resp = client.get("/api/v1/search/history")
     assert resp.status_code in (401, 403)

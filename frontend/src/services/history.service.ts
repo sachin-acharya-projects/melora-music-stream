@@ -1,11 +1,17 @@
-import { type HistoryItem, type HistoryListResponse, type SearchHistoryEntry, type Song } from "@/types"
+import {
+    type CursorPage,
+    type HistoryItem,
+    type Page,
+    type SearchHistoryEntry,
+    type Song,
+} from "@/types"
 import { ENDPOINTS } from "@/utils/api/endpoints"
 import { http } from "@/utils/api/http"
 import { API_LIMITS } from "@/utils/constants"
 
 export interface HistorySortOptions {
     page?: number
-    page_size?: number
+    size?: number
 }
 
 export const historyService = {
@@ -29,8 +35,8 @@ export const historyService = {
         })
     },
 
-    getAll: async (options: HistorySortOptions = {}): Promise<HistoryListResponse> => {
-        const { data } = await http.get<HistoryListResponse>(ENDPOINTS.HISTORY.BASE, {
+    getAll: async (options: HistorySortOptions = {}): Promise<Page<HistoryItem>> => {
+        const { data } = await http.get<Page<HistoryItem>>(ENDPOINTS.HISTORY.BASE, {
             params: options,
         })
         return data
@@ -44,9 +50,9 @@ export const historyService = {
     },
 
     getRecentlyPlayed: async (
-        options: HistorySortOptions = {},
-    ): Promise<HistoryListResponse> => {
-        const { data } = await http.get<HistoryListResponse>(
+        options: { size?: number; cursor?: string | null } = {},
+    ): Promise<CursorPage<HistoryItem>> => {
+        const { data } = await http.get<CursorPage<HistoryItem>>(
             ENDPOINTS.HISTORY.RECENTLY_PLAYED,
             { params: options },
         )
@@ -56,10 +62,9 @@ export const historyService = {
 
 export const searchHistoryService = {
     getRecent: async (limit: number = 10): Promise<SearchHistoryEntry[]> => {
-        const { data } = await http.get<SearchHistoryEntry[]>(
-            ENDPOINTS.SEARCH_HISTORY.BASE,
-            { params: { limit } },
-        )
+        const { data } = await http.get<SearchHistoryEntry[]>(ENDPOINTS.SEARCH_HISTORY.BASE, {
+            params: { limit },
+        })
         return data
     },
 

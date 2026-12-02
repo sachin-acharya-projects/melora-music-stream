@@ -30,7 +30,7 @@ export default function Stats() {
     if (isLoading && !data) {
         return (
             <div className='flex justify-center pt-20'>
-                <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                <Loader2 className='text-primary h-12 w-12 animate-spin' aria-hidden />
             </div>
         )
     }
@@ -62,23 +62,25 @@ export default function Stats() {
     const pagedTopSongs = topSongs.slice((safePage - 1) * SONGS_PER_PAGE, safePage * SONGS_PER_PAGE)
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
                 <div>
-                    <h1 className='text-3xl font-bold dark:text-white'>
-                        Your <span className='text-red-500'>Stats</span>
+                    <h1 className='text-foreground text-3xl font-bold'>
+                        Your <span className='text-primary'>Stats</span>
                     </h1>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='text-muted-foreground mt-1 text-sm'>
                         How you listen, at a glance
                     </p>
                 </div>
                 <button
+                    type='button'
                     onClick={() => recalculate.mutate()}
                     disabled={recalculate.isPending}
-                    className='dark:bg-card flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                    className='border-border bg-card text-foreground hover:border-primary/40 flex h-10 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-50'
                 >
                     <RefreshCw
-                        className={`h-4 w-4 text-red-500 ${recalculate.isPending ? "animate-spin" : ""}`}
+                        className={`text-primary h-4 w-4 ${recalculate.isPending ? "animate-spin" : ""}`}
+                        aria-hidden
                     />
                     Refresh
                 </button>
@@ -107,22 +109,25 @@ export default function Stats() {
             </div>
 
             <div className='mb-8'>
-                <h2 className='mb-4 text-lg font-bold dark:text-white'>Listening Activity</h2>
-                <div className='dark:bg-card rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-white/10'>
+                <h2 className='text-foreground mb-4 text-lg font-bold'>Listening Activity</h2>
+                <div className='border-border bg-card rounded-xl border p-6 shadow-sm'>
                     <ListeningChart data={stats.plays_last_30_days ?? []} />
                 </div>
             </div>
 
             <div className='grid grid-cols-1 gap-8 lg:grid-cols-2'>
                 <section>
-                    <h2 className='mb-4 text-lg font-bold dark:text-white'>Top Artists</h2>
+                    <h2 className='text-foreground mb-4 text-lg font-bold'>Top Artists</h2>
                     {topArtists.length === 0 ? (
-                        <p className='py-10 text-center text-sm text-gray-400'>No data yet.</p>
+                        <p className='text-muted-foreground py-10 text-center text-sm'>
+                            No data yet.
+                        </p>
                     ) : (
-                        <div className='dark:bg-card flex max-h-[560px] flex-col gap-2 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-white/10'>
+                        <div className='border-border bg-card flex max-h-[560px] flex-col gap-2 overflow-y-auto rounded-xl border p-4 shadow-sm'>
                             {topArtists.map((artist, index) => (
                                 <button
                                     key={artist.name}
+                                    type='button'
                                     onClick={() =>
                                         navigate(
                                             `/artists/${artist.name
@@ -131,27 +136,27 @@ export default function Stats() {
                                                 .replace(/^-|-$/g, "")}`,
                                         )
                                     }
-                                    className='flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5'
+                                    className='text-foreground hover:bg-surface-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors duration-[150ms]'
                                 >
-                                    <span className='w-5 text-sm font-bold text-gray-400'>
+                                    <span className='text-muted-foreground w-5 text-sm font-bold'>
                                         {index + 1}
                                     </span>
-                                    <div className='flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-400 to-red-600 text-sm font-bold text-white'>
+                                    <div className='bg-primary-soft text-primary flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold'>
                                         {artist.name.charAt(0).toUpperCase()}
                                     </div>
                                     <div className='min-w-0 flex-1'>
                                         <div className='flex items-center justify-between gap-2'>
-                                            <p className='truncate text-sm font-semibold dark:text-white'>
+                                            <p className='text-foreground truncate text-sm font-semibold'>
                                                 {artist.name}
                                             </p>
-                                            <p className='shrink-0 text-xs text-gray-400'>
+                                            <p className='text-muted-foreground shrink-0 text-xs'>
                                                 {artist.plays}{" "}
                                                 {artist.plays === 1 ? "play" : "plays"}
                                             </p>
                                         </div>
-                                        <div className='mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10'>
+                                        <div className='bg-surface-3 mt-1.5 h-1.5 overflow-hidden rounded-full'>
                                             <div
-                                                className='h-full rounded-full bg-red-500'
+                                                className='bg-primary h-full rounded-full'
                                                 style={{
                                                     width: `${(artist.plays / maxArtistPlays) * 100}%`,
                                                 }}
@@ -165,11 +170,13 @@ export default function Stats() {
                 </section>
 
                 <section>
-                    <h2 className='mb-4 text-lg font-bold dark:text-white'>Top Songs</h2>
+                    <h2 className='text-foreground mb-4 text-lg font-bold'>Top Songs</h2>
                     {topSongs.length === 0 ? (
-                        <p className='py-10 text-center text-sm text-gray-400'>No data yet.</p>
+                        <p className='text-muted-foreground py-10 text-center text-sm'>
+                            No data yet.
+                        </p>
                     ) : (
-                        <div className='dark:bg-card flex max-h-[560px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10'>
+                        <div className='border-border bg-card flex max-h-[560px] flex-col overflow-hidden rounded-xl border shadow-sm'>
                             <div className='flex flex-col gap-2 overflow-y-auto p-2'>
                                 {pagedTopSongs.map((entry) => (
                                     <div
@@ -181,7 +188,7 @@ export default function Stats() {
                                                 "stats",
                                             )
                                         }
-                                        className='group flex cursor-pointer items-center gap-3 rounded-xl border border-gray-100 bg-white p-2 transition-all hover:border-red-200 dark:border-white/10'
+                                        className='border-border bg-card group hover:border-primary/40 flex cursor-pointer items-center gap-3 rounded-lg border p-2 transition-colors duration-[150ms]'
                                     >
                                         {entry.song.thumbnail ? (
                                             <img
@@ -193,42 +200,44 @@ export default function Stats() {
                                                 className='h-10 w-10 shrink-0 rounded-lg object-cover'
                                             />
                                         ) : (
-                                            <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-red-400 to-red-600'>
-                                                <Music2 className='h-5 w-5 text-white' />
+                                            <span className='bg-primary-soft text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-lg'>
+                                                <Music2 className='h-5 w-5' aria-hidden />
                                             </span>
                                         )}
                                         <div className='min-w-0 flex-1'>
-                                            <p className='truncate text-sm font-semibold dark:text-white'>
+                                            <p className='text-foreground truncate text-sm font-semibold'>
                                                 {entry.song.title || "Unknown Title"}
                                             </p>
-                                            <p className='truncate text-xs text-gray-500 dark:text-gray-400'>
+                                            <p className='text-muted-foreground truncate text-xs'>
                                                 {entry.song.uploader || "Unknown Artist"}
                                             </p>
                                         </div>
-                                        <span className='shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                                        <span className='bg-primary-soft text-primary shrink-0 rounded-full px-2 py-0.5 text-xs font-medium'>
                                             {entry.count}
                                         </span>
                                     </div>
                                 ))}
                             </div>
                             {totalSongPages > 1 && (
-                                <div className='flex items-center justify-between border-t border-gray-100 px-3 py-2.5 dark:border-white/10'>
+                                <div className='border-border flex items-center justify-between border-t px-3 py-2.5'>
                                     <button
+                                        type='button'
                                         onClick={() => setSongPage((p) => Math.max(1, p - 1))}
                                         disabled={safePage <= 1}
-                                        className='cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-white/10'
+                                        className='text-muted-foreground hover:bg-surface-2 hover:text-foreground cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-40'
                                     >
                                         Previous
                                     </button>
-                                    <span className='text-xs text-gray-500 dark:text-gray-400'>
+                                    <span className='text-muted-foreground text-xs'>
                                         Page {safePage} of {totalSongPages}
                                     </span>
                                     <button
+                                        type='button'
                                         onClick={() =>
                                             setSongPage((p) => Math.min(totalSongPages, p + 1))
                                         }
                                         disabled={safePage >= totalSongPages}
-                                        className='cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-white/10'
+                                        className='text-muted-foreground hover:bg-surface-2 hover:text-foreground cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-40'
                                     >
                                         Next
                                     </button>
@@ -240,9 +249,9 @@ export default function Stats() {
             </div>
 
             <section className='mt-8'>
-                <h2 className='mb-4 text-lg font-bold dark:text-white'>Top Genres</h2>
+                <h2 className='text-foreground mb-4 text-lg font-bold'>Top Genres</h2>
                 {genres.length === 0 ? (
-                    <p className='py-10 text-center text-sm text-gray-400'>
+                    <p className='text-muted-foreground py-10 text-center text-sm'>
                         No genre data yet. Listen to more music to see your genre breakdown.
                     </p>
                 ) : (
@@ -250,21 +259,21 @@ export default function Stats() {
                         {genres.map((genre) => (
                             <div
                                 key={genre.name}
-                                className='dark:bg-card flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm dark:border-white/10'
+                                className='border-border bg-card flex items-center gap-2 rounded-md border px-3 py-2 shadow-sm'
                             >
-                                <Mic2 className='h-4 w-4 text-red-500' />
-                                <span className='text-sm font-medium capitalize dark:text-white'>
+                                <Mic2 className='text-primary h-4 w-4' aria-hidden />
+                                <span className='text-foreground text-sm font-medium capitalize'>
                                     {genre.name}
                                 </span>
-                                <div className='h-1.5 w-16 overflow-hidden rounded-full bg-gray-100 dark:bg-white/10'>
+                                <div className='bg-surface-3 h-1.5 w-16 overflow-hidden rounded-full'>
                                     <div
-                                        className='h-full rounded-full bg-red-500'
+                                        className='bg-primary h-full rounded-full'
                                         style={{
                                             width: `${(genre.plays / maxGenrePlays) * 100}%`,
                                         }}
                                     />
                                 </div>
-                                <span className='text-xs text-gray-400'>{genre.plays}</span>
+                                <span className='text-muted-foreground text-xs'>{genre.plays}</span>
                             </div>
                         ))}
                     </div>

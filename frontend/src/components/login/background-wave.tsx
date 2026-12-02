@@ -52,6 +52,8 @@ export function BackgroundWave() {
         const ctx = canvas.getContext("2d")
         if (!ctx) return
 
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
         let animId: number
         const resize = () => {
             canvas.width = window.innerWidth
@@ -59,6 +61,34 @@ export function BackgroundWave() {
         }
         resize()
         window.addEventListener("resize", resize)
+
+        if (reducedMotion) {
+            // Static frame only — no animation loop
+            const drawStatic = () => {
+                const w = canvas.width
+                const h = canvas.height
+                ctx.clearRect(0, 0, w, h)
+                for (const layer of LAYERS) {
+                    ctx.beginPath()
+                    for (let x = 0; x <= w; x += 2) {
+                        const primary = Math.sin(x * layer.freq + layer.offset)
+                        const harmonic = Math.sin(x * layer.harmonic + layer.offset * 1.5)
+                        const wave = (primary * 0.7 + harmonic * 0.3) * layer.amp
+                        const influence = 0.5 + (1 - Math.abs(x - w / 2) / (w / 2)) * 0.5
+                        const y = h * 0.55 + wave * influence
+                        if (x === 0) ctx.moveTo(x, y)
+                        else ctx.lineTo(x, y)
+                    }
+                    ctx.strokeStyle = layer.color
+                    ctx.lineWidth = 1.5
+                    ctx.stroke()
+                }
+            }
+            drawStatic()
+            return () => {
+                window.removeEventListener("resize", resize)
+            }
+        }
 
         const notes: Note[] = []
         let nextSpawn = 0

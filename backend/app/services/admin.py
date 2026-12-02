@@ -16,14 +16,6 @@ from app.db.models.artist import ArtistModel
 from app.db.models.listening_history import ListeningHistoryModel
 from app.db.models.song import SongModel
 from app.db.models.user import UserModel, UserRole
-from app.schemas.admin import (
-    ArtistUpdate,
-    BatchArtistImportRequest,
-    PlaylistImportRequest,
-    SongImportRequest,
-    SongUpdate,
-    UserAdminUpdate,
-)
 from app.schemas.artist import YouTubeArtistImport
 from app.schemas.song import Song
 from app.services.artist import ArtistService
@@ -35,6 +27,14 @@ from app.services.youtube_channel import YouTubeChannelService
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Query, Session
+
+    from app.schemas.admin import (
+        ArtistUpdate,
+        PlaylistImportRequest,
+        SongImportRequest,
+        SongUpdate,
+        UserAdminUpdate,
+    )
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ class AdminService:
         now = datetime.now(UTC).replace(tzinfo=None)
         since = now - timedelta(days=30)
 
-        def count(model: type[Any], *criteria: Any) -> int:
+        def count(model: type[Any], *criteria: Any) -> int:  # noqa: ANN401
             query = db.query(func.count(model.id))
             if criteria:
                 query = query.filter(*criteria)
@@ -62,12 +62,8 @@ class AdminService:
         songs_total = count(SongModel)
         return {
             "artists_total": artists_total,
-            "artists_published": count(
-                ArtistModel, ArtistModel.is_published.is_(True)
-            ),
-            "artists_hidden": count(
-                ArtistModel, ArtistModel.is_published.is_(False)
-            ),
+            "artists_published": count(ArtistModel, ArtistModel.is_published.is_(True)),
+            "artists_hidden": count(ArtistModel, ArtistModel.is_published.is_(False)),
             "artists_featured": count(ArtistModel, ArtistModel.is_featured.is_(True)),
             "songs_total": songs_total,
             "songs_published": count(SongModel, SongModel.is_published.is_(True)),
@@ -130,7 +126,9 @@ class AdminService:
         }
 
     @staticmethod
-    def update_artist(db: Session, artist_id: str, update: ArtistUpdate) -> dict[str, Any]:
+    def update_artist(
+        db: Session, artist_id: str, update: ArtistUpdate
+    ) -> dict[str, Any]:
         artist = db.query(ArtistModel).filter(ArtistModel.id == artist_id).first()
         if artist is None:
             raise HTTPException(status_code=404, detail=Messages.ARTIST_NOT_FOUND)
@@ -184,7 +182,7 @@ class AdminService:
         """
         workers = min(settings.ARTIST_IMPORT_MAX_WORKERS, len(items))
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            results = list(
+            return list(
                 pool.map(
                     lambda item: AdminService._import_one_artist(
                         item, thumbnail=thumbnail
@@ -192,12 +190,9 @@ class AdminService:
                     items,
                 )
             )
-        return results
 
     @staticmethod
-    def _import_one_artist(
-        item: str, *, thumbnail: str | None
-    ) -> dict[str, Any]:
+    def _import_one_artist(item: str, *, thumbnail: str | None) -> dict[str, Any]:
         db = SessionLocal()
         try:
             channel_id, name = AdminService._resolve_channel(item)
@@ -217,17 +212,20 @@ class AdminService:
                 }
             YouTubeArtistService.import_artist(
                 db,
-                YouTubeArtistImport(channel_id=channel_id, name=name, thumbnail=thumbnail),
+                YouTubeArtistImport(
+                    channel_id=channel_id, name=name, thumbnail=thumbnail
+                ),
             )
+        except Exception:
+            logger.warning("Batch artist import failed for %r", item, exc_info=True)
+            return {"input": item, "status": "failed", "message": "Import failed"}
+        else:
             return {
                 "input": item,
                 "status": "imported",
                 "name": name,
                 "channel_id": channel_id,
             }
-        except Exception:
-            logger.warning("Batch artist import failed for %r", item, exc_info=True)
-            return {"input": item, "status": "failed", "message": "Import failed"}
         finally:
             db.close()
 
@@ -268,7 +266,9 @@ class AdminService:
             return None, ""
         if not channels:
             return None, ""
-        return channels[0].get("channel_id"), channels[0].get("name") or "Unknown Artist"
+        return channels[0].get("channel_id"), channels[0].get(
+            "name"
+        ) or "Unknown Artist"
 
     @staticmethod
     def _get_artist(db: Session, artist_id: str) -> ArtistModel:
@@ -323,7 +323,9 @@ class AdminService:
                 f"https://www.youtube.com/watch?v={video_id}"
             )
         except Exception:
-            logger.warning("Song import extraction failed for %s", video_id, exc_info=True)
+            logger.warning(
+                "Song import extraction failed for %s", video_id, exc_info=True
+            )
             raise HTTPException(
                 status_code=502, detail=Messages.COULD_NOT_RESOLVE_SONG
             ) from None
@@ -358,7 +360,9 @@ class AdminService:
         return SongService.serialize(song)
 
     @staticmethod
-    def set_song_featured(db: Session, song_id: str, *, featured: bool) -> dict[str, Any]:
+    def set_song_featured(
+        db: Session, song_id: str, *, featured: bool
+    ) -> dict[str, Any]:
         song = AdminService._get_song(db, song_id)
         song.is_featured = featured
         db.commit()
@@ -366,7 +370,9 @@ class AdminService:
         return SongService.serialize(song)
 
     @staticmethod
-    def set_song_published(db: Session, song_id: str, *, published: bool) -> dict[str, Any]:
+    def set_song_published(
+        db: Session, song_id: str, *, published: bool
+    ) -> dict[str, Any]:
         song = AdminService._get_song(db, song_id)
         song.is_published = published
         db.commit()
@@ -412,7 +418,9 @@ class AdminService:
             songs_data = youtube_service.extract_playlist_info(data.url)
         except Exception:
             logger.warning("Playlist import extraction failed", exc_info=True)
-            raise HTTPException(status_code=502, detail=Messages.PLAYLIST_IMPORT_FAILED) from None
+            raise HTTPException(
+                status_code=502, detail=Messages.PLAYLIST_IMPORT_FAILED
+            ) from None
         if not songs_data:
             raise HTTPException(status_code=400, detail=Messages.PLAYLIST_IMPORT_FAILED)
 
@@ -446,7 +454,9 @@ class AdminService:
                 imported += 1
             except Exception:
                 db.rollback()
-                logger.warning("Playlist import song failed for %s", song_id, exc_info=True)
+                logger.warning(
+                    "Playlist import song failed for %s", song_id, exc_info=True
+                )
                 failed += 1
         return {
             "total": total,
@@ -500,11 +510,12 @@ class AdminService:
                 raise HTTPException(status_code=400, detail=Messages.INVALID_ROLE)
             if user.id == acting_user.id and update.role != UserRole.ADMIN.value:
                 raise HTTPException(status_code=400, detail=Messages.CANNOT_DEMOTE_SELF)
-        if update.is_active is not None:
-            if user.id == acting_user.id and not update.is_active:
-                raise HTTPException(
-                    status_code=400, detail=Messages.CANNOT_DEACTIVATE_SELF
-                )
+        if (
+            update.is_active is not None
+            and user.id == acting_user.id
+            and not update.is_active
+        ):
+            raise HTTPException(status_code=400, detail=Messages.CANNOT_DEACTIVATE_SELF)
 
         # Only the super admin (ROOT_ADMIN_EMAIL) may change another admin's
         # account. Regular admins can still promote users to admin and manage

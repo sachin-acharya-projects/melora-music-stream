@@ -78,16 +78,17 @@ class TestStatsService:
         record(db, test_user.id, "vid2", "Coldplay", 30)
 
         assert [
-            a["name"] for a in StatsService.get_top_artists(db, user_id=test_user.id)
+            a["name"]
+            for a in StatsService.get_top_artists(db, user_id=test_user.id).items
         ] == [
             "Radiohead",
             "Coldplay",
         ]
         assert (
-            StatsService.get_top_songs(db, user_id=test_user.id)[0]["song"]["id"]
+            StatsService.get_top_songs(db, user_id=test_user.id).items[0]["song"]["id"]
             == "vid1"
         )
-        assert StatsService.get_genres(db, user_id=test_user.id) == []
+        assert StatsService.get_genres(db, user_id=test_user.id).items == []
 
     def test_genres_resolved_from_uploader(
         self,

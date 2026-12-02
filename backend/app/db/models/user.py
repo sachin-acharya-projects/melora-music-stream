@@ -37,7 +37,11 @@ class UserModel(BaseModel):
     favorite_genres: Mapped[list[str]] = mapped_column(JSON, default=list)
     privacy_settings: Mapped[dict[str, bool]] = mapped_column(
         JSON,
-        default=lambda: {"profile_public": True, "listening_history_visible": False},
+        default=lambda: {
+            "profile_public": True,
+            "listening_history_visible": False,
+            "legacy_ui": False,
+        },
     )
     notification_settings: Mapped[dict[str, Any]] = mapped_column(
         JSON,

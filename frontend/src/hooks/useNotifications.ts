@@ -4,10 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const LIST_PAGE_SIZE = 20
 
-export function useNotifications(offset = 0) {
+export function useNotifications(cursor?: string | null) {
     return useQuery({
-        queryKey: ["notifications", offset],
-        queryFn: () => notificationsService.list(LIST_PAGE_SIZE, offset),
+        queryKey: ["notifications", cursor ?? "first"],
+        queryFn: () => notificationsService.list(LIST_PAGE_SIZE, cursor ?? null),
         staleTime: 15 * 1000,
         placeholderData: (previous) => previous,
     })

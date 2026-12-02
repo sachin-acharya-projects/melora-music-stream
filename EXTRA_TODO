@@ -1,0 +1,269 @@
+Ordering of item is not being saved on the backend
+
+
+---------------------------------
+
+# Music App Feature Roadmap (Merged)
+
+## Phase 1 – Core Playback & Playlist System (Current Development)
+
+### 1. Playback State Synchronization
+
+Fix UI playback state so controls always reflect the **actual audio state**.
+
+Tasks:
+
+* UI **Play/Pause button must listen to audio play state**
+* Handle play state updates from:
+
+  * App UI
+  * Notification bar
+  * Background media controls
+* Sync playback state across:
+
+  * Player component
+  * Notification bar
+  * Global audio service
+
+Goal:
+Prevent cases where:
+
+> music paused in notification → UI still shows pause button
+
+---
+
+### 2. Notification Bar Media Controls
+
+Add proper support for **system media notification controls**.
+
+Features:
+
+* Play / Pause
+* Next / Previous
+* Song change from notification
+* Sync notification state with UI player
+
+Requirements:
+
+* Notification actions must update **app player state**
+* Player must listen for **external media events**
+
+---
+
+### 3. Playlist Improvements
+
+#### Playlist URL Support
+
+Search input should accept:
+
+* Song IDs
+* **Playlist URLs**
+
+Reason:
+
+> Sometimes users want to import only selective songs from a playlist.
+
+---
+
+#### Duplicate Song Protection
+
+If a user adds a song that already exists in the playlist:
+
+* **Ignore duplicate IDs**
+* Do **not insert duplicate records**
+* Backend should skip duplicates silently
+
+---
+
+#### Playlist Syncing
+
+Allow users to **sync playlists**.
+
+Features:
+
+* Add playlist
+* Enable **manual sync**
+* Fetch new items added to the source playlist
+
+Example:
+
+```
+User adds YouTube playlist
+→ Later clicks Sync
+→ Only new songs are imported
+```
+
+---
+
+### 4. Database Flexibility
+
+Add support for:
+
+* **Database switching**
+* **Migration capability**
+
+Purpose:
+
+* Allow changing DB providers
+* Easier schema updates
+
+Examples:
+
+* SQLite → PostgreSQL
+* IndexedDB → server DB
+
+---
+
+### 5. Mobile Experience
+
+Improve **responsive design** with focus on:
+
+* Mobile layout
+* PWA usability
+* Optimized player controls
+* Better song list scrolling
+
+---
+
+# Phase 2 – User System & Sharing
+
+### 6. Authentication System
+
+Implement **JWT-based authentication**.
+
+Features:
+
+* Login / Logout
+* User identity
+* User-specific storage
+
+User data includes:
+
+* Playlists
+* Listening history
+* Followed artists
+* Saved playlists
+
+---
+
+### 7. Playlist Visibility & Sharing
+
+After authentication is implemented, add **playlist privacy settings**.
+
+Playlist Types:
+
+#### Public Playlist
+
+* Can be shared
+* Other users can:
+
+  * View
+  * Save to their own library
+
+#### Private Playlist
+
+* Not accessible by other users
+* Shared links become invalid
+
+Important rule:
+
+If another user **already saved the playlist** before it became private:
+
+> Their copy remains in their library.
+
+---
+
+# Phase 3 – Music Discovery
+
+### 8. Explore / Recommended Page
+
+Create a **music discovery page** where users can:
+
+* Discover recommended songs
+* Explore trending music
+* Browse new releases
+
+Possible sections:
+
+* Trending
+* Recently added
+* Based on listening history
+* Random discovery
+
+---
+
+### 9. Artist System
+
+Create a dedicated **Artist Page**.
+
+Features:
+
+* View all **followed artists**
+* Browse **songs by artist**
+* Search for:
+
+  * existing artists
+  * new artists
+
+Artist page includes:
+
+* Artist name
+* Songs list
+* Follow / unfollow
+
+---
+
+# Phase 4 – Advanced UX
+
+### 10. Assistive Navigation Menu
+
+Add a **floating assistive navigation button**.
+
+Behavior:
+
+* Appears as **floating circular button**
+* Located on **left side of screen**
+* On click:
+
+  * Expands into **animated vertical menu**
+
+Menu shortcuts:
+
+* Home
+* Playlists
+* Artists
+* Explore
+* Search
+
+---
+
+# Final Summary
+
+| Phase   | Focus       | Key Features                                                                         |
+| ------- | ----------- | ------------------------------------------------------------------------------------ |
+| Phase 1 | Core Player | Playback sync, notification controls, playlist improvements, DB migration, mobile UX |
+| Phase 2 | User System | JWT authentication, playlist privacy, sharing                                        |
+| Phase 3 | Discovery   | Explore page, artist system                                                          |
+| Phase 4 | UX          | Assistive floating navigation                                                        |
+
+---
+
+💡 **Optional improvement I recommend adding soon**
+
+You might want a **Global Audio Service / Player Manager** that:
+
+* Controls playback
+* Broadcasts play state
+* Handles notification events
+* Prevents multiple audio instances
+
+This will solve **90% of the play/pause sync issues**.
+
+---
+
+If you want, I can also convert this roadmap into a **proper developer system** like:
+
+* **GitHub Issues structure (best for development)**
+* **Epic → Feature → Task breakdown**
+* **Database schema for playlists / artists / sharing**
+* **Architecture for the audio player service** (very useful for your notification problem).

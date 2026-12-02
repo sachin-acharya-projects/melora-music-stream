@@ -1,6 +1,7 @@
 import ConfirmationDialog from "@/components/ui/confirmation-dialog/confirmation-dialog"
 import { usePlaylist, usePlaylists } from "@/hooks/usePlaylists"
 import { useQueueStore } from "@/hooks/useQueue"
+import { absolutePath, routePaths } from "@/routes"
 import { playlistService } from "@/services/playlist.service"
 import { type Playlist, type Song } from "@/types"
 import { motion } from "framer-motion"
@@ -27,7 +28,7 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
     const songsFor = (playlist: Playlist): Song[] =>
         menuDetail?.id === playlist.id && menuDetail.songs.length > 0
             ? menuDetail.songs
-            : playlist.songs ?? []
+            : (playlist.songs ?? [])
 
     const handleDownloadAll = (playlist: Playlist) => {
         const songs = songsFor(playlist)
@@ -45,7 +46,9 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
         setIsSharing(true)
         try {
             const token = await playlistService.createShareLink(playlist.id)
-            await navigator.clipboard.writeText(`${window.location.origin}/s/${token}`)
+            await navigator.clipboard.writeText(
+                `${window.location.origin}${absolutePath(routePaths.sharedPlaylist(token))}`,
+            )
             toast.success("Share link copied")
         } catch {
             toast.error("Failed to create share link")
@@ -136,7 +139,7 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
                 <div className='fixed inset-0 z-20' onClick={() => setMoreMenuFor(null)} />
                 <div
                     onClick={(e) => e.stopPropagation()}
-                    className='dark:bg-card fixed z-40 w-48 overflow-hidden rounded-xl border bg-white p-1 shadow-xl dark:border-white/10'
+                    className='bg-card border-border fixed z-40 w-48 overflow-hidden rounded-xl border p-1 shadow-xl'
                     style={{
                         top: rect.bottom + 4,
                         right: Math.max(8, window.innerWidth - rect.right),
@@ -144,28 +147,28 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
                 >
                     <button
                         onClick={() => handleDownloadAll(playlist)}
-                        className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                        className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                     >
-                        <Download className='h-4 w-4 text-red-500' /> Download All
+                        <Download className='text-primary h-4 w-4' /> Download All
                     </button>
                     <button
                         onClick={() => openDedup(playlist)}
-                        className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                        className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                     >
-                        <Sparkles className='h-4 w-4 text-red-500' /> Deduplicate
+                        <Sparkles className='text-primary h-4 w-4' /> Deduplicate
                     </button>
                     <button
                         onClick={() => handleOpenMerge(playlist)}
-                        className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
+                        className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors'
                     >
-                        <GitMerge className='h-4 w-4 text-red-500' /> Merge into…
+                        <GitMerge className='text-primary h-4 w-4' /> Merge into…
                     </button>
                     <button
                         onClick={() => handleShare(playlist)}
                         disabled={isSharing}
-                        className='flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-50 dark:text-white dark:hover:bg-white/5'
+                        className='hover:bg-surface-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-inherit transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                     >
-                        <Share2 className='h-4 w-4 text-red-500' /> Copy Share Link
+                        <Share2 className='text-primary h-4 w-4' /> Copy Share Link
                     </button>
                 </div>
             </>,
@@ -191,49 +194,45 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
 
             {mergePlaylist && (
                 <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
+                    className='z-modal fixed inset-0 flex items-center justify-center bg-black/50 p-4'
                     onClick={() => setMergePlaylist(null)}
                 >
                     <motion.div
                         initial={{ opacity: 0, scale: 0.95 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        className='dark:bg-card w-full max-w-xl rounded-2xl border bg-white p-6 shadow-xl dark:border-white/10'
+                        className='bg-card border-border w-full max-w-xl rounded-2xl border p-6 shadow-xl'
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className='mb-4 flex items-center justify-between'>
-                            <h2 className='text-lg font-bold dark:text-white'>
-                                Merge into another playlist
-                            </h2>
+                            <h2 className='font-bold text-inherit'>Merge into another playlist</h2>
                             <button
                                 onClick={() => setMergePlaylist(null)}
-                                className='cursor-pointer text-gray-400 transition-colors hover:text-red-500'
+                                className='text-muted-foreground hover:text-primary cursor-pointer transition-colors'
                             >
                                 <X className='h-5 w-5' />
                             </button>
                         </div>
 
                         <div className='flex flex-col gap-4'>
-                            <div className='rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm dark:border-white/10 dark:bg-black/30'>
-                                <p className='text-xs tracking-wider text-gray-500 uppercase'>
+                            <div className='border-border bg-surface-2 bg-surface-2/30 rounded-xl border p-3 text-sm'>
+                                <p className='text-muted-foreground tracking-wider uppercase'>
                                     Source
                                 </p>
-                                <p className='mt-1 font-medium capitalize dark:text-white'>
+                                <p className='mt-1 font-medium text-inherit capitalize'>
                                     {mergePlaylist.name}
                                 </p>
-                                <p className='text-xs text-gray-500'>
+                                <p className='text-muted-foreground'>
                                     {mergeSourceSongs.length} songs
                                 </p>
                             </div>
 
                             <div className='flex flex-col gap-1.5'>
-                                <label className='text-sm font-medium text-gray-700 dark:text-gray-300'>
-                                    Merge into
-                                </label>
+                                <label className='text-foreground font-medium'>Merge into</label>
                                 <div className='relative'>
                                     <select
                                         value={mergeTargetId}
                                         onChange={(e) => setMergeTargetId(e.target.value)}
-                                        className='h-11 w-full cursor-pointer appearance-none rounded-lg border bg-gray-50 px-3 pr-10 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                                        className='bg-surface-2 text-foreground border-border h-11 w-full cursor-pointer appearance-none rounded-lg border px-3 pr-10'
                                     >
                                         {playlists
                                             .filter((p) => p.id !== mergePlaylist.id)
@@ -247,9 +246,9 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
                                                 </option>
                                             ))}
                                     </select>
-                                    <ChevronDown className='pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                                    <ChevronDown className='text-muted-foreground pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2' />
                                 </div>
-                                <p className='text-xs text-gray-400'>
+                                <p className='text-muted-foreground'>
                                     Songs already in the target are skipped.
                                 </p>
                             </div>
@@ -258,14 +257,14 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
                                 <button
                                     type='button'
                                     onClick={() => setMergePlaylist(null)}
-                                    className='cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-black/5 dark:text-gray-300 dark:hover:bg-white/5'
+                                    className='text-muted-foreground hover:bg-surface-3 cursor-pointer rounded-lg px-4 py-2 font-medium transition-colors'
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={confirmMerge}
                                     disabled={isMergeLoading || !mergeTargetId}
-                                    className='flex cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                                    className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                 >
                                     {isMergeLoading ? (
                                         <Loader2 className='h-4 w-4 animate-spin' />

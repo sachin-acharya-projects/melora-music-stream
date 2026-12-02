@@ -1,9 +1,10 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends
 
 from app.api.deps import CurrentUser, SessionDep
-from app.db.models.notification import NotificationModel
+from app.core.pagination import CursorPaginationParams
+from app.schemas.responses import NotificationCursorPage
 from app.services.notifications import notification_service
 
 router = APIRouter()
@@ -13,44 +14,19 @@ router = APIRouter()
 def list_notifications(
     db: SessionDep,
     current_user: CurrentUser,
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    offset: Annotated[int, Query(ge=0)] = 0,
-) -> dict[str, Any]:
-    """Return the user's in-app notifications, newest first."""
-    notifications = notification_service.list_for_user(
-        db, user_id=current_user.id, limit=limit, offset=offset
+    pagination: Annotated[CursorPaginationParams, Depends()],
+) -> NotificationCursorPage:
+    """Return the user's in-app notifications, newest first (cursor-based)."""
+    return notification_service.list_for_user_cursor(
+        db, user_id=current_user.id, cursor=pagination.cursor, params=pagination
     )
-    total = (
-        db.query(NotificationModel)
-        .filter(NotificationModel.user_id == current_user.id)
-        .count()
-    )
-    return {
-        "total": total,
-        "unread_count": notification_service.unread_count(db, user_id=current_user.id),
-        "items": [
-            {
-                "id": n.id,
-                "channel": n.channel,
-                "type": n.type,
-                "title": n.title,
-                "message": n.message,
-                "data": n.data,
-                "is_read": n.is_read,
-                "created_at": n.created_at.isoformat() if n.created_at else None,
-            }
-            for n in notifications
-        ],
-    }
 
 
 @router.get("/unread-count")
 def get_unread_count(db: SessionDep, current_user: CurrentUser) -> dict[str, int]:
     """Return how many in-app notifications are unread."""
     return {
-        "unread_count": notification_service.unread_count(
-            db, user_id=current_user.id
-        )
+        "unread_count": notification_service.unread_count(db, user_id=current_user.id)
     }
 
 
@@ -92,6 +68,4 @@ def update_notification_settings(
     current_user: CurrentUser,
 ) -> dict[str, Any]:
     """Partially update the user's per-event notification channel toggles."""
-    return notification_service.update_settings(
-        db, user=current_user, settings=payload
-    )
+    return notification_service.update_settings(db, user=current_user, settings=payload)

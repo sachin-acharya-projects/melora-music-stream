@@ -195,7 +195,7 @@ def test_artist_songs(client, db: Session, auth_headers: dict[str, str]) -> None
 
     response = client.get("/api/v1/artists/radiohead/songs", headers=auth_headers)
     assert response.status_code == 200
-    assert [s["id"] for s in response.json()] == ["vid1"]
+    assert [s["id"] for s in response.json()["items"]] == ["vid1"]
 
 
 def test_toggle_follow(client, db: Session, auth_headers: dict[str, str]) -> None:
@@ -215,7 +215,7 @@ def test_following_artists(client, db: Session, auth_headers: dict[str, str]) ->
 
     response = client.get("/api/v1/artists/following", headers=auth_headers)
     assert response.status_code == 200
-    assert [a["name"] for a in response.json()] == ["Radiohead"]
+    assert [a["name"] for a in response.json()["items"]] == ["Radiohead"]
 
 
 def test_following_artists_search_and_source_filter(
@@ -231,15 +231,15 @@ def test_following_artists_search_and_source_filter(
     response = client.get(
         "/api/v1/artists/following?source=youtube", headers=auth_headers
     )
-    assert [a["name"] for a in response.json()] == ["Daft Punk"]
+    assert [a["name"] for a in response.json()["items"]] == ["Daft Punk"]
 
     response = client.get(
         "/api/v1/artists/following?source=platform", headers=auth_headers
     )
-    assert [a["name"] for a in response.json()] == ["Radiohead"]
+    assert [a["name"] for a in response.json()["items"]] == ["Radiohead"]
 
     response = client.get("/api/v1/artists/following?search=daft", headers=auth_headers)
-    assert [a["name"] for a in response.json()] == ["Daft Punk"]
+    assert [a["name"] for a in response.json()["items"]] == ["Daft Punk"]
 
 
 def test_list_artists_source_youtube(
@@ -414,16 +414,12 @@ def test_get_suggested_artists_paginates(
         make_artist(db, name).genres = ["Rock"]
     db.commit()
 
-    first = client.get(
-        "/api/v1/artists/suggested?page=1&page_size=2", headers=auth_headers
-    )
+    first = client.get("/api/v1/artists/suggested?page=1&size=2", headers=auth_headers)
     assert first.status_code == 200
     assert first.json()["total"] == 3
     assert len(first.json()["items"]) == 2
 
-    second = client.get(
-        "/api/v1/artists/suggested?page=2&page_size=2", headers=auth_headers
-    )
+    second = client.get("/api/v1/artists/suggested?page=2&size=2", headers=auth_headers)
     assert second.status_code == 200
     assert len(second.json()["items"]) == 1
 
@@ -481,7 +477,7 @@ def test_ytmusic_artist_content_served_from_store(
         f"/api/v1/artists/{db_artist.slug}/songs", headers=auth_headers
     )
     assert songs_response.status_code == 200
-    assert {s["id"] for s in songs_response.json()} == {"vid1", "vid2", "vid3"}
+    assert {s["id"] for s in songs_response.json()["items"]} == {"vid1", "vid2", "vid3"}
 
 
 def test_featured_suggested_excludes_followed(
@@ -537,7 +533,7 @@ def test_artist_recently_played(
         "/api/v1/artists/radiohead/recently-played", headers=auth_headers
     )
     assert response.status_code == 200
-    data = response.json()
+    data = response.json()["items"]
     assert [s["id"] for s in data] == ["vid1"]
     assert data[0]["title"] == "Creep"
     assert data[0]["played_at"] is not None

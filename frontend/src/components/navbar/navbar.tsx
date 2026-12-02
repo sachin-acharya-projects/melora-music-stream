@@ -5,6 +5,8 @@ import { useUnreadCount } from "@/hooks/useNotifications"
 import { useQueueStore } from "@/hooks/useQueue"
 import { useThemeStore } from "@/hooks/useTheme"
 import { usePwaInstall } from "@/hooks/usePwaInstall"
+import { cn } from "@/lib/utils"
+import { routePaths } from "@/routes"
 import {
     BarChart3,
     Bell,
@@ -25,8 +27,15 @@ import {
     User,
     LogOut,
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
+
+function navLinkClass(active: boolean) {
+    return cn(
+        "hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-[150ms] md:flex",
+        active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-surface-2",
+    )
+}
 
 export default function Navbar() {
     const mode = useThemeStore((state) => state.mode)
@@ -38,162 +47,133 @@ export default function Navbar() {
     const { canInstall, promptInstall } = usePwaInstall()
     const { data: unreadCount = 0 } = useUnreadCount()
 
-    useEffect(() => {
-        if (mode === "dark") {
-            document.documentElement.classList.add("dark")
-        } else {
-            document.documentElement.classList.remove("dark")
-        }
-    }, [mode])
-
     return (
-        <div className='fixed z-1000 hidden min-h-20 w-full flex-wrap items-center justify-between gap-2 p-3 px-3 shadow-xs backdrop-blur-sm md:flex md:gap-4 md:px-6 dark:border-b dark:border-white/5'>
+        <div className='z-nav border-border bg-background/80 fixed top-0 hidden min-h-20 w-full flex-wrap items-center justify-between gap-2 border-b p-3 shadow-xs backdrop-blur-md md:flex md:gap-4 md:px-6'>
             <div className='flex flex-1 items-center gap-2'>
                 <Link
-                    to='/playlists'
-                    className={`hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors md:flex ${
-                        location.pathname === "/playlists"
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.playlists}
+                    className={navLinkClass(location.pathname === routePaths.playlists)}
                 >
-                    <ListMusic className='h-4 w-4' />
-                    <span className='font-medium'>Playlists</span>
+                    <ListMusic className='h-4 w-4' aria-hidden />
+                    <span>Playlists</span>
                 </Link>
                 <Link
-                    to='/artists'
-                    className={`hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors md:flex ${
-                        location.pathname.startsWith("/artists")
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.artists}
+                    className={navLinkClass(location.pathname.startsWith(routePaths.artists))}
                 >
-                    <Mic2 className='h-4 w-4' />
-                    <span className='font-medium'>Artists</span>
+                    <Mic2 className='h-4 w-4' aria-hidden />
+                    <span>Artists</span>
                 </Link>
                 <Link
-                    to='/history'
-                    className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors ${
-                        location.pathname === "/history"
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.history}
+                    className={navLinkClass(location.pathname === routePaths.history)}
                 >
-                    <History className='h-4 w-4' />
-                    <span className='font-medium'>History</span>
+                    <History className='h-4 w-4' aria-hidden />
+                    <span>History</span>
                 </Link>
                 <Link
-                    to='/stats'
-                    className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors ${
-                        location.pathname === "/stats"
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.stats}
+                    className={navLinkClass(location.pathname === routePaths.stats)}
                 >
-                    <BarChart3 className='h-4 w-4' />
-                    <span className='font-medium'>Stats</span>
+                    <BarChart3 className='h-4 w-4' aria-hidden />
+                    <span>Stats</span>
                 </Link>
                 <Link
-                    to='/radio'
-                    className={`hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors md:flex ${
-                        location.pathname === "/radio"
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.radio}
+                    className={navLinkClass(location.pathname === routePaths.radio)}
                 >
-                    <RadioIcon className='h-4 w-4' />
-                    <span className='font-medium'>Radio</span>
+                    <RadioIcon className='h-4 w-4' aria-hidden />
+                    <span>Radio</span>
                 </Link>
                 <Link
-                    to='/albums'
-                    className={`hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors md:flex ${
-                        location.pathname.startsWith("/albums")
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.albums}
+                    className={navLinkClass(location.pathname.startsWith(routePaths.albums))}
                 >
-                    <Disc3 className='h-4 w-4' />
-                    <span className='font-medium'>My Albums</span>
+                    <Disc3 className='h-4 w-4' aria-hidden />
+                    <span>My Albums</span>
                 </Link>
                 <Link
-                    to='/now-playing'
-                    className={`hidden cursor-pointer items-center gap-2 rounded-full px-4 py-2 transition-colors md:flex ${
-                        location.pathname === "/now-playing"
-                            ? "bg-red-500 text-white"
-                            : "hover:bg-black/5 dark:text-white dark:hover:bg-white/10"
-                    }`}
+                    to={routePaths.nowPlaying}
+                    className={navLinkClass(location.pathname === routePaths.nowPlaying)}
                 >
-                    <Music2 className='h-4 w-4' />
-                    <span className='font-medium'>Now Playing</span>
+                    <Music2 className='h-4 w-4' aria-hidden />
+                    <span>Now Playing</span>
                 </Link>
             </div>
 
             <div className='flex flex-1 justify-center'>
                 <Link
-                    to='/'
-                    className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-all hover:scale-110 ${
-                        location.pathname === "/"
-                            ? "bg-red-500 text-white shadow-lg"
-                            : "bg-black/5 dark:bg-white/10 dark:text-white"
-                    }`}
-                    title='Search & Add'
+                    to={routePaths.home}
+                    aria-label='Home'
+                    className={cn(
+                        "flex h-12 w-12 cursor-pointer items-center justify-center rounded-full transition-colors duration-[150ms]",
+                        location.pathname === routePaths.home
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-surface-2 text-foreground hover:bg-surface-3",
+                    )}
                 >
-                    <Home className='h-6 w-6' />
+                    <Home className='h-6 w-6' aria-hidden />
                 </Link>
             </div>
 
-            <div className='flex flex-1 items-center justify-end gap-4'>
+            <div className='flex flex-1 items-center justify-end gap-3'>
                 <Link
-                    to='/queue'
-                    className={`flex h-13 w-18 cursor-pointer items-center justify-center gap-1 rounded-full bg-black/5 transition-colors hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20 ${
-                        location.pathname === "/queue" ? "ring-2 ring-red-400" : ""
-                    }`}
-                    title='Queue videos'
+                    to={routePaths.queue}
+                    aria-label='Download queue'
+                    title='Download queue'
+                    className={cn(
+                        "border-border bg-surface-2 hover:bg-surface-3 flex h-11 w-16 cursor-pointer items-center justify-center gap-1 rounded-full border text-sm transition-colors duration-[150ms]",
+                        location.pathname === routePaths.queue && "ring-primary ring-2",
+                    )}
                 >
-                    <ListEnd className='dark:text-white' />
-                    <span className='-mt-3 flex h-full items-end font-bold text-red-500'>
-                        {queue.length}
-                    </span>
+                    <ListEnd className='h-4 w-4' aria-hidden />
+                    <span className='text-primary font-bold'>{queue.length}</span>
                 </Link>
                 <Link
-                    to='/notifications'
-                    className={`relative flex h-13 w-13 cursor-pointer items-center justify-center rounded-full border bg-black/5 transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 ${
-                        location.pathname.startsWith("/notifications")
-                            ? "ring-2 ring-red-400"
-                            : ""
-                    }`}
+                    to={routePaths.notifications}
+                    aria-label='Notifications'
                     title='Notifications'
+                    className={cn(
+                        "border-border bg-surface-2 hover:bg-surface-3 relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[150ms]",
+                        location.pathname.startsWith(routePaths.notifications) &&
+                            "ring-primary ring-2",
+                    )}
                 >
-                    <Bell />
+                    <Bell className='h-5 w-5' aria-hidden />
                     {unreadCount > 0 && (
-                        <span className='absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white'>
+                        <span className='bg-primary text-primary-foreground absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold'>
                             {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                     )}
                 </Link>
                 <button
                     onClick={() => toggleTheme()}
-                    className='flex h-13 w-13 cursor-pointer items-center justify-center rounded-full border bg-black/5 transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
-                    title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                    aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                    className='border-border bg-surface-2 hover:bg-surface-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[150ms]'
                 >
-                    {mode === "dark" ? <Sun /> : <Moon />}
+                    {mode === "dark" ? (
+                        <Sun className='h-5 w-5' aria-hidden />
+                    ) : (
+                        <Moon className='h-5 w-5' aria-hidden />
+                    )}
                 </button>
                 {canInstall && (
                     <button
                         onClick={() => promptInstall()}
-                        className='flex h-13 w-13 cursor-pointer items-center justify-center rounded-full border bg-black/5 transition-colors hover:bg-black/10 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
+                        aria-label='Install Melora'
                         title='Install Melora'
+                        className='border-border bg-surface-2 hover:bg-surface-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[150ms]'
                     >
-                        <Download className='h-5 w-5' />
+                        <Download className='h-5 w-5' aria-hidden />
                     </button>
                 )}
 
-                {/* User Menu */}
                 <div className='relative'>
                     <button
                         onClick={() => setShowUserMenu(!showUserMenu)}
-                        className='flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700'
-                        title='User menu'
+                        aria-label='User menu'
+                        aria-expanded={showUserMenu}
+                        className='bg-surface-3 flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full'
                     >
                         <Avatar
                             src={user?.avatar_url}
@@ -204,53 +184,53 @@ export default function Navbar() {
 
                     {showUserMenu && (
                         <>
-                            <div
-                                className='fixed inset-0 z-40'
+                            <button
+                                type='button'
+                                aria-label='Close user menu'
+                                className='fixed inset-0 z-40 cursor-default'
                                 onClick={() => setShowUserMenu(false)}
                             />
-                            <div className='absolute top-12 right-0 z-50 w-48 rounded-lg border border-neutral-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-900'>
-                                <div className='border-b border-neutral-200 px-4 py-3 dark:border-neutral-700'>
-                                    <p className='text-sm font-medium text-neutral-900 dark:text-white'>
+                            <div className='border-border bg-popover absolute top-12 right-0 z-50 w-52 overflow-hidden rounded-lg border shadow-lg'>
+                                <div className='border-border border-b px-4 py-3'>
+                                    <p className='text-popover-foreground text-sm font-medium'>
                                         {user?.display_name || user?.username}
                                     </p>
-                                    <p className='text-xs text-neutral-500 dark:text-neutral-400'>
-                                        {user?.email}
-                                    </p>
+                                    <p className='text-muted-foreground text-xs'>{user?.email}</p>
                                 </div>
                                 <div className='py-1'>
                                     {user?.role === "admin" && (
                                         <Link
-                                            to='/admin'
+                                            to={routePaths.admin}
                                             onClick={() => setShowUserMenu(false)}
-                                            className='flex w-full items-center gap-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                                            className='text-popover-foreground hover:bg-accent flex w-full items-center gap-2 px-4 py-2 text-sm transition-colors'
                                         >
-                                            <Shield className='h-4 w-4' />
+                                            <Shield className='h-4 w-4' aria-hidden />
                                             Admin dashboard
                                         </Link>
                                     )}
                                     <Link
-                                        to='/profile'
+                                        to={routePaths.profile}
                                         onClick={() => setShowUserMenu(false)}
-                                        className='flex w-full items-center gap-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                                        className='text-popover-foreground hover:bg-accent flex w-full items-center gap-2 px-4 py-2 text-sm transition-colors'
                                     >
-                                        <User className='h-4 w-4' />
+                                        <User className='h-4 w-4' aria-hidden />
                                         Profile
                                     </Link>
                                     <Link
-                                        to='/notifications/settings'
+                                        to={routePaths.notificationSettings}
                                         onClick={() => setShowUserMenu(false)}
-                                        className='flex w-full items-center gap-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                                        className='text-popover-foreground hover:bg-accent flex w-full items-center gap-2 px-4 py-2 text-sm transition-colors'
                                     >
-                                        <Settings className='h-4 w-4' />
+                                        <Settings className='h-4 w-4' aria-hidden />
                                         Notification settings
                                     </Link>
                                     {BUG_REPORTER_ENABLED && (
                                         <Link
-                                            to='/report-bugs'
+                                            to={routePaths.reportBugs}
                                             onClick={() => setShowUserMenu(false)}
-                                            className='flex w-full items-center gap-2 px-4 py-2 text-sm text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                                            className='text-popover-foreground hover:bg-accent flex w-full items-center gap-2 px-4 py-2 text-sm transition-colors'
                                         >
-                                            <Bug className='h-4 w-4' />
+                                            <Bug className='h-4 w-4' aria-hidden />
                                             Reported bugs
                                         </Link>
                                     )}
@@ -259,9 +239,9 @@ export default function Navbar() {
                                             setShowUserMenu(false)
                                             logout()
                                         }}
-                                        className='flex w-full items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20'
+                                        className='text-destructive hover:bg-destructive/10 flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-sm transition-colors'
                                     >
-                                        <LogOut className='h-4 w-4' />
+                                        <LogOut className='h-4 w-4' aria-hidden />
                                         Sign out
                                     </button>
                                 </div>

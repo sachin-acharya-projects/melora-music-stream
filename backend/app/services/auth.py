@@ -93,7 +93,8 @@ class AuthService:
         user_id = payload.get("sub")
         if not user_id:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail=Messages.INVALID_TOKEN_PAYLOAD
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=Messages.INVALID_TOKEN_PAYLOAD,
             )
 
         return payload
@@ -224,11 +225,13 @@ class AuthService:
         user = db.query(UserModel).filter(UserModel.email == email).first()
         if not user or not user.password_hash:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail=Messages.INVALID_CREDENTIALS
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=Messages.INVALID_CREDENTIALS,
             )
         if not AuthService.verify_password(password, user.password_hash):
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, detail=Messages.INVALID_CREDENTIALS
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail=Messages.INVALID_CREDENTIALS,
             )
         return user
 
@@ -321,7 +324,11 @@ class AuthService:
         account that owns this email.
         """
         root = settings.ROOT_ADMIN_EMAIL.strip().lower()
-        return bool(root) and user.role == UserRole.ADMIN.value and user.email.strip().lower() == root
+        return (
+            bool(root)
+            and user.role == UserRole.ADMIN.value
+            and user.email.strip().lower() == root
+        )
 
     @staticmethod
     def validate_google_oauth_info(user_info: dict[str, Any]) -> dict[str, str]:

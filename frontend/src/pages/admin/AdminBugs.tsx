@@ -1,7 +1,11 @@
 import AdminLayout from "@/components/admin/admin-layout"
 import { BugSeverityBadge, BugStatusBadge } from "@/components/bug-reporter/badges"
 import { bugReportsService } from "@/services/bug-reports.service"
-import type { BugReport, BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+import type {
+    BugReport,
+    BugReportSeverity,
+    BugReportStatus,
+} from "@sachin-acharya-projects/bug-reporter"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Bug, ChevronLeft, ChevronRight, Loader2, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -80,10 +84,10 @@ export default function AdminBugs() {
     return (
         <AdminLayout>
             <div className='mb-6'>
-                <h1 className='text-3xl font-bold dark:text-white'>
-                    Bug <span className='text-red-500'>Reports</span>
+                <h1 className='text-foreground text-3xl font-bold'>
+                    Bug <span className='text-primary'>Reports</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     Review user reports, update their status and clean up resolved ones
                 </p>
             </div>
@@ -95,7 +99,7 @@ export default function AdminBugs() {
                         setStatusFilter(e.target.value as BugReportStatus | "")
                         setPage(1)
                     }}
-                    className='dark:bg-card h-11 cursor-pointer rounded-xl border bg-white px-3 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                    className='border-border bg-card text-foreground focus-visible:border-primary focus-visible:outline-ring h-11 cursor-pointer rounded-md border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
                 >
                     <option value=''>All statuses</option>
                     {STATUS_OPTIONS.map((option) => (
@@ -110,7 +114,7 @@ export default function AdminBugs() {
                         setSeverityFilter(e.target.value as BugReportSeverity | "")
                         setPage(1)
                     }}
-                    className='dark:bg-card h-11 cursor-pointer rounded-xl border bg-white px-3 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                    className='border-border bg-card text-foreground focus-visible:border-primary focus-visible:outline-ring h-11 cursor-pointer rounded-md border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
                 >
                     <option value=''>All severities</option>
                     {SEVERITY_FILTERS.filter((value) => value !== "").map((value) => (
@@ -119,42 +123,44 @@ export default function AdminBugs() {
                         </option>
                     ))}
                 </select>
-                <span className='text-sm text-gray-500 dark:text-gray-400'>
+                <span className='text-muted-foreground text-sm'>
                     {bugs.data?.total ?? 0} report{(bugs.data?.total ?? 0) === 1 ? "" : "s"}
                 </span>
             </div>
 
             {bugs.isLoading ? (
                 <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-12 w-12 animate-spin' />
                 </div>
             ) : items.length === 0 ? (
-                <div className='dark:bg-card flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white py-16 text-center dark:border-white/10'>
-                    <span className='flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Bug className='h-7 w-7 text-red-500' />
+                <div className='bg-card border-border flex flex-col items-center gap-4 rounded-2xl border py-16 text-center'>
+                    <span className='bg-primary-soft flex h-16 w-16 items-center justify-center rounded-full'>
+                        <Bug className='text-primary h-7 w-7' />
                     </span>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
-                        {statusFilter || severityFilter ? "No reports match the filters" : "No bug reports yet"}
+                    <p className='text-muted-foreground text-sm'>
+                        {statusFilter || severityFilter
+                            ? "No reports match the filters"
+                            : "No bug reports yet"}
                     </p>
                 </div>
             ) : (
                 <>
-                    <div className='dark:bg-card overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10'>
-                        <div className='divide-y divide-gray-100 dark:divide-white/5'>
+                    <div className='bg-card border-border overflow-hidden rounded-2xl border'>
+                        <div className='divide-border divide-y'>
                             {items.map((report) => (
                                 <div
                                     key={report.id}
                                     onClick={() => setDetail(report)}
-                                    className='flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3 transition-colors hover:bg-black/5 dark:hover:bg-white/5'
+                                    className='hover:bg-surface-2 flex cursor-pointer flex-wrap items-center gap-3 px-4 py-3 transition-colors'
                                 >
                                     <div className='min-w-0 flex-1'>
-                                        <p className='truncate font-semibold dark:text-white'>
+                                        <p className='text-foreground truncate font-semibold'>
                                             {report.title}
                                         </p>
-                                        <p className='truncate text-sm text-gray-500 dark:text-gray-400'>
+                                        <p className='text-muted-foreground truncate text-sm'>
                                             {report.description || "No description provided."}
                                         </p>
-                                        <p className='mt-0.5 text-xs text-gray-400 dark:text-gray-500'>
+                                        <p className='text-muted-foreground mt-0.5 text-xs'>
                                             {new Date(report.created_at).toLocaleString()}
                                         </p>
                                     </div>
@@ -171,18 +177,18 @@ export default function AdminBugs() {
                         <button
                             onClick={() => setPage((p) => Math.max(1, p - 1))}
                             disabled={page <= 1}
-                            className='flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium transition-colors hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-black dark:text-white'
+                            className='border-border bg-card text-foreground hover:border-primary/40 focus-visible:outline-ring flex h-10 cursor-pointer items-center gap-1 rounded-md border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40'
                         >
                             <ChevronLeft className='h-4 w-4' />
                             Previous
                         </button>
-                        <span className='text-sm text-gray-500 dark:text-gray-400'>
+                        <span className='text-muted-foreground text-sm'>
                             Page {page} of {totalPages}
                         </span>
                         <button
                             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                             disabled={page >= totalPages}
-                            className='flex h-10 cursor-pointer items-center gap-1 rounded-xl border border-gray-200 bg-white px-4 text-sm font-medium transition-colors hover:border-red-300 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-black dark:text-white'
+                            className='border-border bg-card text-foreground hover:border-primary/40 focus-visible:outline-ring flex h-10 cursor-pointer items-center gap-1 rounded-md border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40'
                         >
                             Next
                             <ChevronRight className='h-4 w-4' />
@@ -193,16 +199,20 @@ export default function AdminBugs() {
 
             {detail && (
                 <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4'
+                    className='z-modal fixed inset-0 flex items-center justify-center bg-black/60 p-4'
                     onClick={() => setDetail(null)}
                 >
                     <div
-                        className='dark:bg-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10'
+                        className='bg-card border-border max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6'
+                        role='dialog'
+                        aria-modal='true'
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className='mb-4 flex items-start justify-between gap-4'>
                             <div>
-                                <h2 className='text-lg font-bold dark:text-white'>{detail.title}</h2>
+                                <h2 className='text-foreground text-lg font-bold'>
+                                    {detail.title}
+                                </h2>
                                 <div className='mt-2 flex flex-wrap items-center gap-2'>
                                     <BugSeverityBadge severity={detail.severity} />
                                     <BugStatusBadge status={detail.status} />
@@ -210,7 +220,7 @@ export default function AdminBugs() {
                             </div>
                             <button
                                 onClick={() => setDetail(null)}
-                                className='flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-gray-500 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-gray-300'
+                                className='hover:bg-surface-3 text-muted-foreground bg-surface-2 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors'
                                 aria-label='Close'
                             >
                                 ×
@@ -218,7 +228,7 @@ export default function AdminBugs() {
                         </div>
 
                         {detail.screenshot_url && (
-                            <div className='mb-4 overflow-hidden rounded-xl border border-gray-200 dark:border-white/10'>
+                            <div className='border-border mb-4 overflow-hidden rounded-xl border'>
                                 <button
                                     type='button'
                                     onClick={() => setLightbox(detail.screenshot_url)}
@@ -237,7 +247,7 @@ export default function AdminBugs() {
                             </div>
                         )}
 
-                        <p className='whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300'>
+                        <p className='text-foreground text-sm whitespace-pre-wrap'>
                             {detail.description || "No description provided."}
                         </p>
 
@@ -249,51 +259,56 @@ export default function AdminBugs() {
                             if (requests.length === 0) return null
                             return (
                                 <div className='mt-4'>
-                                    <h3 className='mb-2 text-sm font-bold text-gray-700 dark:text-gray-300'>
+                                    <h3 className='text-foreground mb-2 text-sm font-bold'>
                                         Network context
-                                        <span className='ml-2 font-normal text-gray-400'>
-                                            {requests.length} failed request{requests.length === 1 ? "" : "s"}
+                                        <span className='text-muted-foreground ml-2 font-normal'>
+                                            {requests.length} failed request
+                                            {requests.length === 1 ? "" : "s"}
                                         </span>
                                     </h3>
                                     <div className='space-y-3'>
                                         {requests.map((request, index) => (
                                             <div
                                                 key={index}
-                                                className='overflow-hidden rounded-xl border border-gray-200 dark:border-white/10'
+                                                className='border-border overflow-hidden rounded-xl border'
                                             >
-                                                <div className='flex flex-wrap items-center gap-2 border-b border-gray-100 bg-black/[0.03] px-3 py-2 dark:border-white/5 dark:bg-white/5'>
-                                                    <span className='rounded bg-gray-800 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white'>
+                                                <div className='border-border bg-surface-2 flex flex-wrap items-center gap-2 border-b px-3 py-2'>
+                                                    <span className='bg-foreground text-background rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold'>
                                                         {request.method}
                                                     </span>
-                                                    <span className='min-w-0 flex-1 truncate font-mono text-xs text-gray-700 dark:text-gray-300'>
+                                                    <span className='text-foreground min-w-0 flex-1 truncate font-mono text-xs'>
                                                         {request.url}
                                                     </span>
                                                     <span
                                                         className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
                                                             request.status
-                                                                ? "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
-                                                                : "bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300"
+                                                                ? "bg-destructive/10 text-destructive"
+                                                                : "bg-surface-3 text-muted-foreground"
                                                         }`}
                                                     >
                                                         {request.status ?? "network"}
                                                     </span>
                                                 </div>
                                                 <div className='space-y-1 px-3 py-2'>
-                                                    <p className='text-[11px] text-gray-400 dark:text-gray-500'>
+                                                    <p className='text-muted-foreground text-[11px]'>
                                                         {request.message}
                                                         {request.duration_ms != null &&
                                                             ` · ${request.duration_ms}ms`}
                                                         {` · ${new Date(request.timestamp).toLocaleString()}`}
                                                     </p>
                                                     {request.request_payload && (
-                                                        <pre className='max-h-24 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/[0.04] px-2 py-1.5 font-mono text-[11px] text-gray-600 dark:bg-white/5 dark:text-gray-300'>
-                                                            <span className='font-semibold'>Request:</span>{" "}
+                                                        <pre className='bg-surface-2 text-muted-foreground max-h-24 overflow-auto rounded-lg px-2 py-1.5 font-mono text-[11px] break-all whitespace-pre-wrap'>
+                                                            <span className='font-semibold'>
+                                                                Request:
+                                                            </span>{" "}
                                                             {request.request_payload}
                                                         </pre>
                                                     )}
                                                     {request.response && (
-                                                        <pre className='max-h-24 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-black/[0.04] px-2 py-1.5 font-mono text-[11px] text-gray-600 dark:bg-white/5 dark:text-gray-300'>
-                                                            <span className='font-semibold'>Response:</span>{" "}
+                                                        <pre className='bg-surface-2 text-muted-foreground max-h-24 overflow-auto rounded-lg px-2 py-1.5 font-mono text-[11px] break-all whitespace-pre-wrap'>
+                                                            <span className='font-semibold'>
+                                                                Response:
+                                                            </span>{" "}
                                                             {request.response}
                                                         </pre>
                                                     )}
@@ -305,7 +320,7 @@ export default function AdminBugs() {
                             )
                         })()}
 
-                        <div className='mt-4 border-t border-gray-100 pt-3 text-xs text-gray-400 dark:border-white/5 dark:text-gray-500'>
+                        <div className='border-border text-muted-foreground mt-4 border-t pt-3 text-xs'>
                             Submitted {new Date(detail.created_at).toLocaleString()}
                             {detail.resolved_at &&
                                 ` · Resolved ${new Date(detail.resolved_at).toLocaleString()}`}
@@ -323,7 +338,7 @@ export default function AdminBugs() {
                                     })
                                 }}
                                 disabled={updateStatus.isPending}
-                                className='dark:bg-card h-11 cursor-pointer rounded-xl border bg-white px-3 text-sm shadow-sm transition-all focus:border-red-500 focus:outline-none dark:border-white/10 dark:text-white'
+                                className='border-border bg-card text-foreground focus-visible:border-primary focus-visible:outline-ring h-11 cursor-pointer rounded-md border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
                             >
                                 {STATUS_OPTIONS.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -334,7 +349,7 @@ export default function AdminBugs() {
                             <button
                                 onClick={() => void remove.mutateAsync(detail.id)}
                                 disabled={remove.isPending}
-                                className='flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-red-200 bg-white px-4 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:bg-black dark:hover:bg-red-950'
+                                className='border-destructive/30 text-destructive hover:bg-destructive/10 bg-card flex h-11 cursor-pointer items-center gap-1.5 rounded-md border px-4 text-sm font-medium transition-colors disabled:opacity-50'
                             >
                                 <Trash2 className='h-4 w-4' />
                                 Delete
@@ -346,7 +361,7 @@ export default function AdminBugs() {
 
             {lightbox && (
                 <div
-                    className='fixed inset-0 z-[70] flex items-center justify-center bg-black/90 p-4'
+                    className='z-toast fixed inset-0 flex items-center justify-center bg-black/90 p-4'
                     onClick={() => setLightbox(null)}
                 >
                     <img
@@ -361,13 +376,13 @@ export default function AdminBugs() {
                             href={lightbox}
                             target='_blank'
                             rel='noopener noreferrer'
-                            className='cursor-pointer rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-white/20'
+                            className='bg-card/10 hover:bg-card/20 cursor-pointer rounded-full px-3 py-1.5 text-sm font-semibold text-white transition-colors'
                         >
                             Open in new tab
                         </a>
                         <button
                             onClick={() => setLightbox(null)}
-                            className='flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-lg text-white transition-colors hover:bg-white/20'
+                            className='bg-card/10 hover:bg-card/20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-lg text-white transition-colors'
                             aria-label='Close full-size view'
                         >
                             ×

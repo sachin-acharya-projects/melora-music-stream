@@ -19,9 +19,7 @@ from app.core.config import settings
 # For SQLite, allow the connection to be shared across threads and wait up to
 # 30s for a busy DB instead of failing fast with SQLITE_BUSY.
 _is_sqlite = settings.DATABASE_URL.startswith("sqlite")
-connect_args = (
-    {"check_same_thread": False, "timeout": 30} if _is_sqlite else {}
-)
+connect_args = {"check_same_thread": False, "timeout": 30} if _is_sqlite else {}
 
 engine = create_engine(
     settings.DATABASE_URL,
@@ -30,14 +28,14 @@ engine = create_engine(
 )
 
 
-def _set_sqlite_pragmas(dbapi_connection, _connection_record) -> None:  # noqa: ANN001
+def _set_sqlite_pragmas(dbapi_connection: object, _connection_record: object) -> None:
     """Tune SQLite for concurrent reads/writes.
 
     WAL lets readers proceed while a writer holds the lock and keeps our
     threadpool workers from tripping over each other; busy_timeout is a second
     line of defense on top of the sqlite3 ``timeout`` above.
     """
-    cursor = dbapi_connection.cursor()
+    cursor = dbapi_connection.cursor()  # type: ignore[attr-defined]
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA synchronous=NORMAL")
     cursor.execute("PRAGMA busy_timeout=30000")

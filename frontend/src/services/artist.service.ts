@@ -20,6 +20,7 @@ export interface ArtistSortOptions {
     sort_by?: ArtistSortField
     order?: "asc" | "desc"
     page?: number
+    size?: number
     page_size?: number
     source?: "youtube"
 }
@@ -38,10 +39,12 @@ export const artistService = {
     },
 
     getFollowing: async (options: FollowingFilterOptions = {}): Promise<Artist[]> => {
-        const { data } = await http.get<Artist[]>(ENDPOINTS.ARTISTS.FOLLOWING, {
-            params: options,
-        })
-        return data
+        const { data } = await http.get<{ items?: Artist[] } | Artist[]>(
+            ENDPOINTS.ARTISTS.FOLLOWING,
+            { params: { page: 1, size: 100, ...options } },
+        )
+        if (Array.isArray(data)) return data
+        return data.items ?? []
     },
 
     getFeatured: async (): Promise<ArtistFeaturedResponse> => {
@@ -51,12 +54,13 @@ export const artistService = {
 
     getSuggested: async (options: {
         page: number
-        page_size: number
+        size?: number
+        page_size?: number
     }): Promise<ArtistSuggestedResponse> => {
-        const { data } = await http.get<ArtistSuggestedResponse>(
-            ENDPOINTS.ARTISTS.SUGGESTED,
-            { params: options },
-        )
+        const { page_size, ...rest } = options
+        const { data } = await http.get<ArtistSuggestedResponse>(ENDPOINTS.ARTISTS.SUGGESTED, {
+            params: { ...rest, size: rest.size ?? page_size },
+        })
         return data
     },
 
@@ -66,12 +70,18 @@ export const artistService = {
     },
 
     getSongs: async (slug: string): Promise<ArtistSong[]> => {
-        const { data } = await http.get<ArtistSong[]>(ENDPOINTS.ARTISTS.SONGS(slug))
-        return data
+        const { data } = await http.get<{ items?: ArtistSong[] } | ArtistSong[]>(
+            ENDPOINTS.ARTISTS.SONGS(slug),
+            { params: { page: 1, size: 100 } },
+        )
+        if (Array.isArray(data)) return data
+        return data.items ?? []
     },
 
     getAlbums: async (slug: string): Promise<ArtistAlbumsResponse> => {
-        const { data } = await http.get<ArtistAlbumsResponse>(ENDPOINTS.ARTISTS.ALBUMS(slug))
+        const { data } = await http.get<ArtistAlbumsResponse>(ENDPOINTS.ARTISTS.ALBUMS(slug), {
+            params: { page: 1, size: 100 },
+        })
         return data
     },
 
@@ -79,10 +89,11 @@ export const artistService = {
         slug: string,
         limit: number = API_LIMITS.ARTIST_RECENTLY_PLAYED,
     ): Promise<ArtistSong[]> => {
-        const { data } = await http.get<ArtistSong[]>(ENDPOINTS.ARTISTS.RECENTLY_PLAYED(slug), {
-            params: { limit },
-        })
-        return data
+        const { data } = await http.get<{ items?: ArtistSong[] }>(
+            ENDPOINTS.ARTISTS.RECENTLY_PLAYED(slug),
+            { params: { size: limit } },
+        )
+        return data.items ?? []
     },
 
     searchYouTube: async (

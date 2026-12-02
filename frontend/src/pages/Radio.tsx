@@ -10,19 +10,12 @@ import { useTitle } from "@/hooks/useTitle"
 import type { RadioResponse, RadioSeedType } from "@/services/recommendations.service"
 import { type ArtistSong } from "@/types"
 import { MESSAGES } from "@/utils/messages"
-import {
-    Loader2,
-    Play,
-    Radio as RadioIcon,
-    Search,
-    Shuffle,
-    Sparkles,
-    X,
-} from "lucide-react"
+import { Loader2, Play, Radio as RadioIcon, Search, Shuffle, Sparkles, X } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "react-toastify"
 
-const toPlayable = (songs: ArtistSong[]) => songs.map((s) => ({ ...s, created_at: s.created_at ?? "" }))
+const toPlayable = (songs: ArtistSong[]) =>
+    songs.map((s) => ({ ...s, created_at: s.created_at ?? "" }))
 
 const SURPRISE_MAX_GENRES = 3
 const GENRE_PREVIEW_LIMIT = 12
@@ -40,10 +33,7 @@ export default function Radio() {
     const [genreQuery, setGenreQuery] = useState("")
     const [showAllGenres, setShowAllGenres] = useState(false)
 
-    const genreNames = useMemo(
-        () => (genres ?? []).map((genre) => genre.name),
-        [genres],
-    )
+    const genreNames = useMemo(() => (genres ?? []).map((genre) => genre.name), [genres])
 
     const filteredGenres = useMemo(() => {
         const query = genreQuery.trim().toLowerCase()
@@ -58,9 +48,7 @@ export default function Radio() {
 
     const toggleGenre = (name: string) => {
         setSelectedGenres((current) =>
-            current.includes(name)
-                ? current.filter((g) => g !== name)
-                : [...current, name],
+            current.includes(name) ? current.filter((g) => g !== name) : [...current, name],
         )
     }
 
@@ -108,24 +96,24 @@ export default function Radio() {
     const artistChips = seeds?.top_artists ?? []
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
+        <div className='max-w-content mx-auto w-full px-4 pt-4 pb-40'>
             <div className='mb-8'>
-                <h1 className='text-3xl font-bold dark:text-white'>
-                    Melora <span className='text-red-500'>Radio</span>
+                <h1 className='text-foreground text-3xl font-bold'>
+                    Melora <span className='text-primary'>Radio</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-muted-foreground mt-1 text-sm'>
                     Pick a mood, a genre (or a few), or a seed from your library to start a station
                 </p>
             </div>
 
             {moodsLoading ? (
                 <div className='flex justify-center py-20'>
-                    <Loader2 className='h-10 w-10 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-10 w-10 animate-spin' aria-hidden />
                 </div>
             ) : (
                 <>
                     <section className='mb-10'>
-                        <h2 className='mb-4 text-lg font-bold dark:text-white'>Moods</h2>
+                        <h2 className='text-foreground mb-4 text-lg font-bold'>Moods</h2>
                         <div className='grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4'>
                             {(moods ?? []).map((mood) => {
                                 const active = generatingFor === `mood:${mood.id}`
@@ -135,19 +123,22 @@ export default function Radio() {
                                         type='button'
                                         disabled={active}
                                         onClick={() => handleGenerate("mood", mood.id)}
-                                        className='dark:bg-card group flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-gray-200 bg-white p-5 text-left transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-md disabled:cursor-wait disabled:opacity-60 dark:border-white/10 dark:hover:border-red-800'
+                                        className='border-border bg-card group hover:border-primary/40 flex cursor-pointer flex-col items-start gap-2 rounded-xl border p-5 text-left transition-colors duration-[150ms] disabled:cursor-wait disabled:opacity-60'
                                     >
-                                        <span className='flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white transition-colors group-hover:bg-red-700 max-md:bg-red-600 max-md:text-white dark:bg-red-600 dark:text-white dark:group-hover:bg-red-700'>
+                                        <span className='bg-primary text-primary-foreground group-hover:bg-primary-hover flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-[150ms]'>
                                             {active ? (
-                                                <Loader2 className='h-5 w-5 animate-spin' />
+                                                <Loader2
+                                                    className='h-5 w-5 animate-spin'
+                                                    aria-hidden
+                                                />
                                             ) : (
-                                                <RadioIcon className='h-5 w-5' />
+                                                <RadioIcon className='h-5 w-5' aria-hidden />
                                             )}
                                         </span>
-                                        <span className='text-sm font-semibold dark:text-white'>
+                                        <span className='text-foreground text-sm font-semibold'>
                                             {mood.label}
                                         </span>
-                                        <span className='line-clamp-2 text-xs text-gray-500 dark:text-gray-400'>
+                                        <span className='text-muted-foreground line-clamp-2 text-xs'>
                                             {mood.genres.join(" · ")}
                                         </span>
                                     </button>
@@ -159,8 +150,8 @@ export default function Radio() {
                     <section className='mb-10'>
                         <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
                             <div>
-                                <h2 className='text-lg font-bold dark:text-white'>Browse genres</h2>
-                                <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>
+                                <h2 className='text-foreground text-lg font-bold'>Browse genres</h2>
+                                <p className='text-muted-foreground mt-0.5 text-xs'>
                                     Pick one or several genres to mix into a single station
                                 </p>
                             </div>
@@ -169,22 +160,23 @@ export default function Radio() {
                                     <button
                                         type='button'
                                         onClick={() => setSelectedGenres([])}
-                                        className='dark:bg-card flex h-9 cursor-pointer items-center gap-1 rounded-xl border bg-white px-3 text-sm font-medium transition-all hover:border-red-200 dark:border-white/10 dark:text-white'
-                                        title='Clear selection'
+                                        className='border-border bg-card text-foreground hover:border-primary/40 flex h-9 cursor-pointer items-center gap-1 rounded-md border px-3 text-sm font-medium transition-colors duration-[150ms]'
                                     >
-                                        <X className='h-4 w-4' />
+                                        <X className='h-4 w-4' aria-hidden />
                                         Clear
                                     </button>
                                     <button
                                         type='button'
                                         onClick={handleStartMix}
-                                        disabled={generatingFor === `genre:${selectedGenres.join(",")}`}
-                                        className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition-all hover:bg-red-700 active:scale-95 disabled:cursor-wait disabled:opacity-60'
+                                        disabled={
+                                            generatingFor === `genre:${selectedGenres.join(",")}`
+                                        }
+                                        className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-9 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-[150ms] active:scale-95 disabled:cursor-wait disabled:opacity-60'
                                     >
                                         {generatingFor === `genre:${selectedGenres.join(",")}` ? (
-                                            <Loader2 className='h-4 w-4 animate-spin' />
+                                            <Loader2 className='h-4 w-4 animate-spin' aria-hidden />
                                         ) : (
-                                            <Play className='h-4 w-4 fill-current' />
+                                            <Play className='h-4 w-4 fill-current' aria-hidden />
                                         )}
                                         Start mix ({selectedGenres.length})
                                     </button>
@@ -194,26 +186,29 @@ export default function Radio() {
 
                         {genresLoading ? (
                             <div className='flex justify-center py-10'>
-                                <Loader2 className='h-8 w-8 animate-spin text-red-600' />
+                                <Loader2
+                                    className='text-primary h-8 w-8 animate-spin'
+                                    aria-hidden
+                                />
                             </div>
                         ) : (genres ?? []).length === 0 ? (
-                            <p className='text-sm text-gray-500 dark:text-gray-400'>
+                            <p className='text-muted-foreground text-sm'>
                                 Genre catalog unavailable right now.
                             </p>
                         ) : (
                             <>
                                 <div className='relative mb-4'>
-                                    <Search className='pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                                    <Search className='text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                                     <input
                                         type='text'
                                         value={genreQuery}
                                         onChange={(e) => setGenreQuery(e.target.value)}
                                         placeholder='Filter genres…'
-                                        className='dark:bg-card h-9 w-full max-w-64 cursor-text rounded-xl border bg-white pr-3 pl-9 text-sm transition-all focus:border-red-400 focus:outline-none dark:border-white/10 dark:text-white'
+                                        className='border-input bg-card text-foreground placeholder:text-muted-foreground focus-visible:outline-ring h-9 w-full max-w-64 cursor-text rounded-md border pr-3 pl-9 text-sm transition-colors duration-[150ms] focus-visible:outline-2 focus-visible:outline-offset-2'
                                     />
                                 </div>
                                 {filteredGenres.length === 0 ? (
-                                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                    <p className='text-muted-foreground text-sm'>
                                         No genres match "{genreQuery}".
                                     </p>
                                 ) : (
@@ -228,14 +223,17 @@ export default function Radio() {
                                                         type='button'
                                                         disabled={active}
                                                         onClick={() => toggleGenre(genre)}
-                                                        className={`flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-wait disabled:opacity-60 ${
+                                                        className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-wait disabled:opacity-60 ${
                                                             selected
-                                                                ? "border-red-500 bg-red-600 text-white"
-                                                                : "dark:bg-card border bg-white hover:border-red-300 hover:text-red-500 dark:border-white/10 dark:text-white"
+                                                                ? "border-primary bg-primary text-primary-foreground"
+                                                                : "border-border bg-card text-foreground hover:border-primary/50 hover:text-primary"
                                                         }`}
                                                     >
                                                         {active && (
-                                                            <Loader2 className='h-3.5 w-3.5 animate-spin' />
+                                                            <Loader2
+                                                                className='h-3.5 w-3.5 animate-spin'
+                                                                aria-hidden
+                                                            />
                                                         )}
                                                         {selected && <span>✓</span>}
                                                         {genre}
@@ -243,26 +241,27 @@ export default function Radio() {
                                                 )
                                             })}
                                         </div>
-                                        {!genreQuery.trim() && genreNames.length > GENRE_PREVIEW_LIMIT && (
-                                            <button
-                                                type='button'
-                                                onClick={() => setShowAllGenres((s) => !s)}
-                                                className='dark:bg-card mt-3 flex h-9 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-300 hover:text-red-500 dark:border-white/10 dark:text-white'
-                                            >
-                                                {showAllGenres
-                                                    ? "Show less"
-                                                    : `Show all (${genreNames.length})`}
-                                            </button>
-                                        )}
+                                        {!genreQuery.trim() &&
+                                            genreNames.length > GENRE_PREVIEW_LIMIT && (
+                                                <button
+                                                    type='button'
+                                                    onClick={() => setShowAllGenres((s) => !s)}
+                                                    className='border-border bg-card text-foreground hover:border-primary/50 hover:text-primary mt-3 flex h-9 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors duration-[150ms]'
+                                                >
+                                                    {showAllGenres
+                                                        ? "Show less"
+                                                        : `Show all (${genreNames.length})`}
+                                                </button>
+                                            )}
                                     </>
                                 )}
                                 <button
                                     type='button'
                                     onClick={handleSurprise}
                                     disabled={genreNames.length === 0}
-                                    className='dark:bg-card mt-4 flex h-9 cursor-pointer items-center gap-2 rounded-xl border bg-white px-4 text-sm font-medium transition-all hover:border-red-300 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                                    className='border-border bg-card text-foreground hover:border-primary/50 hover:text-primary mt-4 flex h-9 cursor-pointer items-center gap-2 rounded-md border px-4 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-not-allowed disabled:opacity-50'
                                 >
-                                    <Sparkles className='h-4 w-4 text-red-500' />
+                                    <Sparkles className='text-primary h-4 w-4' aria-hidden />
                                     Surprise me
                                 </button>
                             </>
@@ -270,13 +269,13 @@ export default function Radio() {
                     </section>
 
                     <section className='mb-10'>
-                        <h2 className='mb-4 text-lg font-bold dark:text-white'>
+                        <h2 className='text-foreground mb-4 text-lg font-bold'>
                             Start from your library
                         </h2>
                         <div className='flex flex-col gap-5'>
                             {genreChips.length > 0 && (
                                 <div className='flex flex-wrap items-center gap-2'>
-                                    <span className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                                    <span className='text-muted-foreground text-xs font-medium'>
                                         Genres
                                     </span>
                                     {genreChips.map((genre) => (
@@ -285,10 +284,13 @@ export default function Radio() {
                                             type='button'
                                             disabled={generatingFor === `genre:${genre}`}
                                             onClick={() => handleGenerate("genre", genre)}
-                                            className='dark:bg-card flex cursor-pointer items-center gap-1 rounded-full border bg-white px-3 py-1.5 text-sm font-medium transition-all hover:border-red-300 hover:text-red-500 disabled:cursor-wait disabled:opacity-60 dark:border-white/10 dark:text-white'
+                                            className='border-border bg-card text-foreground hover:border-primary/50 hover:text-primary cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-wait disabled:opacity-60'
                                         >
                                             {generatingFor === `genre:${genre}` && (
-                                                <Loader2 className='h-3.5 w-3.5 animate-spin' />
+                                                <Loader2
+                                                    className='h-3.5 w-3.5 animate-spin'
+                                                    aria-hidden
+                                                />
                                             )}
                                             {genre}
                                         </button>
@@ -297,7 +299,7 @@ export default function Radio() {
                             )}
                             {artistChips.length > 0 && (
                                 <div className='flex flex-wrap items-center gap-2'>
-                                    <span className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                                    <span className='text-muted-foreground text-xs font-medium'>
                                         Top artists
                                     </span>
                                     {artistChips.map((artist) => (
@@ -306,10 +308,13 @@ export default function Radio() {
                                             type='button'
                                             disabled={generatingFor === `artist:${artist.name}`}
                                             onClick={() => handleGenerate("artist", artist.name)}
-                                            className='dark:bg-card flex cursor-pointer items-center gap-1 rounded-full border bg-white px-3 py-1.5 text-sm font-medium transition-all hover:border-red-300 hover:text-red-500 disabled:cursor-wait disabled:opacity-60 dark:border-white/10 dark:text-white'
+                                            className='border-border bg-card text-foreground hover:border-primary/50 hover:text-primary cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition-colors duration-[150ms] disabled:cursor-wait disabled:opacity-60'
                                         >
                                             {generatingFor === `artist:${artist.name}` && (
-                                                <Loader2 className='h-3.5 w-3.5 animate-spin' />
+                                                <Loader2
+                                                    className='h-3.5 w-3.5 animate-spin'
+                                                    aria-hidden
+                                                />
                                             )}
                                             {artist.name}
                                         </button>
@@ -317,7 +322,7 @@ export default function Radio() {
                                 </div>
                             )}
                             {genreChips.length === 0 && artistChips.length === 0 && (
-                                <p className='text-sm text-gray-500 dark:text-gray-400'>
+                                <p className='text-muted-foreground text-sm'>
                                     Add favorite genres in your profile or play a few songs to get
                                     personal seeds.
                                 </p>
@@ -328,15 +333,15 @@ export default function Radio() {
                     {station && (
                         <section>
                             <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-                                <h2 className='text-lg font-bold capitalize dark:text-white'>
+                                <h2 className='text-foreground text-lg font-bold capitalize'>
                                     {station.seed_type} · {station.seed_value}
                                 </h2>
                                 <button
                                     type='button'
                                     onClick={handleShuffle}
-                                    className='flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition-all hover:bg-red-700 active:scale-95'
+                                    className='bg-primary text-primary-foreground hover:bg-primary-hover flex h-10 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors duration-[150ms] active:scale-95'
                                 >
-                                    <Shuffle className='h-4 w-4' />
+                                    <Shuffle className='h-4 w-4' aria-hidden />
                                     Shuffle station
                                 </button>
                             </div>

@@ -44,10 +44,10 @@ def test_stats_top_endpoints(client, db: Session, auth_headers: dict[str, str]) 
 
     top_artists = client.get("/api/v1/stats/top-artists", headers=auth_headers)
     assert top_artists.status_code == 200
-    assert top_artists.json()[0]["name"] == "Radiohead"
+    assert top_artists.json()["items"][0]["name"] == "Radiohead"
 
     top_songs = client.get("/api/v1/stats/top-songs", headers=auth_headers)
-    assert top_songs.json()[0]["song"]["id"] == "vid1"
+    assert top_songs.json()["items"][0]["song"]["id"] == "vid1"
 
     genres = client.get("/api/v1/stats/genres", headers=auth_headers)
     assert genres.status_code == 200

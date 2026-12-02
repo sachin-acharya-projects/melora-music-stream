@@ -33,34 +33,34 @@ export function SongSection({
         <section className='mb-10'>
             <div className='mb-4 flex items-center justify-between'>
                 <div>
-                    <h2 className='text-lg font-bold dark:text-white'>{title}</h2>
-                    {subtitle && (
-                        <p className='mt-0.5 text-xs text-gray-500 dark:text-gray-400'>{subtitle}</p>
-                    )}
+                    <h2 className='text-foreground text-lg font-bold'>{title}</h2>
+                    {subtitle && <p className='text-muted-foreground mt-0.5 text-xs'>{subtitle}</p>}
                 </div>
                 <div className='flex items-center gap-4'>
                     {viewAllHref && (
                         <Link
                             to={viewAllHref}
-                            className='flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-red-600 transition-colors hover:text-red-700 dark:text-red-400'
+                            className='text-primary hover:text-primary-hover flex h-8 cursor-pointer items-center text-sm leading-none font-medium transition-colors duration-[150ms]'
                         >
                             View All
                         </Link>
                     )}
                     <div className='flex items-center gap-2'>
                         <button
+                            type='button'
                             onClick={() => scrollBy(-1)}
-                            className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
-                            title='Scroll left'
+                            aria-label={`Scroll ${title} left`}
+                            className='border-border bg-card text-foreground hover:bg-surface-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[150ms]'
                         >
-                            <ChevronLeft className='h-4 w-4' />
+                            <ChevronLeft className='h-4 w-4' aria-hidden />
                         </button>
                         <button
+                            type='button'
                             onClick={() => scrollBy(1)}
-                            className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
-                            title='Scroll right'
+                            aria-label={`Scroll ${title} right`}
+                            className='border-border bg-card text-foreground hover:bg-surface-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors duration-[150ms]'
                         >
-                            <ChevronRight className='h-4 w-4' />
+                            <ChevronRight className='h-4 w-4' aria-hidden />
                         </button>
                     </div>
                 </div>
@@ -68,7 +68,7 @@ export function SongSection({
 
             {isLoading ? (
                 <div className='flex justify-center py-10'>
-                    <Loader2 className='h-8 w-8 animate-spin text-red-600' />
+                    <Loader2 className='text-primary h-8 w-8 animate-spin' aria-hidden />
                 </div>
             ) : (
                 <div
