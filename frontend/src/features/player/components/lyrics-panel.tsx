@@ -131,22 +131,25 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                         nextTime ?? Math.max(lineTime + LAST_LINE_FALLBACK_SECONDS, lineTime + 0.5)
                     const seekable = line.time !== null
                     return (
-                        <p
-                            key={`${index}-${line.text}`}
-                            ref={isActive ? activeLineRef : null}
-                            onClick={() => {
-                                if (line.time !== null) seekTo(line.time)
-                            }}
-                            className={cn(
-                                "text-base leading-relaxed transition-colors duration-300",
-                                isActive
-                                    ? "font-medium text-gray-700 dark:text-gray-100"
-                                    : seekable
-                                      ? "cursor-pointer text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                                      : "text-gray-500 dark:text-gray-400",
-                            )}
-                        >
-                            {isActive ? renderWords(line.text, lineTime, lineEnd) : line.text}
+                        <p key={`${index}-${line.text}`} ref={isActive ? activeLineRef : null}>
+                            <button
+                                type='button'
+                                disabled={!seekable}
+                                aria-current={isActive ? "true" : undefined}
+                                onClick={() => {
+                                    if (line.time !== null) seekTo(line.time)
+                                }}
+                                className={cn(
+                                    "w-full text-left text-base leading-relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-text",
+                                    isActive
+                                        ? "font-medium text-gray-700 dark:text-gray-100"
+                                        : seekable
+                                          ? "cursor-pointer text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                                          : "text-gray-500 dark:text-gray-400",
+                                )}
+                            >
+                                {isActive ? renderWords(line.text, lineTime, lineEnd) : line.text}
+                            </button>
                         </p>
                     )
                 })}
