@@ -53,7 +53,8 @@ Value source priority inside `set_secret.sh`: an exported env var → a local
 | Secret              | Required | Default                       | Purpose                                                                                            |
 | ------------------- | -------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
 | `POSTGRES_PASSWORD` | yes      | auto (`openssl rand -hex 24`) | Postgres password. Never use the default locally.                                                  |
-| `JWT_SECRET_KEY`    | yes      | auto (`openssl rand -hex 32`) | Signs JWT access/refresh tokens and the OAuth session cookie. Must stay stable across deployments. |
+| `JWT_SECRET_KEY`    | yes      | auto (`openssl rand -hex 32`) | Signs JWT access/refresh tokens. Must stay stable across deployments. |
+| `SESSION_SECRET_KEY` | yes     | auto (`openssl rand -hex 32`) | Signs the OAuth state session cookie and sqladmin session. Must differ from `JWT_SECRET_KEY`. |
 
 ## Google OAuth
 
@@ -70,7 +71,7 @@ Required only if login is enabled; create the client in the [Google Cloud Consol
 | Secret                 | Required | Default                 | Purpose                                                                            |
 | ---------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------- |
 | `FRONTEND_URL`         | no       | `http://localhost:8000` | Where the backend redirects after a successful OAuth login (the app's public URL). |
-| `BACKEND_CORS_ORIGINS` | no       | `["*"]`                 | Allowed CORS origins, JSON array string, e.g. `["https://melora.sachinacharya.name.np"]`.     |
+| `BACKEND_CORS_ORIGINS` | yes      | `["https://$MELORA_DOMAIN"]` (set_secret.sh) | Allowed CORS origins, JSON array string, e.g. `["https://melora.sachinacharya.name.np"]`. `"*"` is rejected in production. |
 
 ---
 
@@ -93,6 +94,7 @@ POSTGRES_USER
 POSTGRES_DB
 POSTGRES_PASSWORD
 JWT_SECRET_KEY
+SESSION_SECRET_KEY
 GOOGLE_CLIENT_ID
 GOOGLE_CLIENT_SECRET
 GOOGLE_REDIRECT_URI
