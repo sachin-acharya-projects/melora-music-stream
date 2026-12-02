@@ -1,6 +1,11 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { API_BASE_URL } from "@/shared/config"
-import { authService, AUTH_ERROR_STORAGE_KEY, type TokenResponse } from "@/features/auth/api"
+import {
+    AUTH_ERROR_STORAGE_KEY,
+    notifySessionExpired,
+    tokenStorage,
+    type TokenResponse,
+} from "@/shared/api/token-storage"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { MESSAGES } from "@/shared/lib/messages"
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"
@@ -88,7 +93,7 @@ function isDeactivatedError(error: AxiosError): boolean {
 }
 
 function handleAccountDeactivated(): void {
-    authService.clearTokens()
+    tokenStorage.clearTokens()
     sessionStorage.setItem(AUTH_ERROR_STORAGE_KEY, MESSAGES.ACCOUNT_DEACTIVATED)
     if (window.location.pathname !== "/login") {
         window.location.href = "/login"
@@ -96,7 +101,7 @@ function handleAccountDeactivated(): void {
 }
 
 async function refreshToken(): Promise<string> {
-    const refreshToken = authService.getRefreshToken()
+    const refreshToken = tokenStorage.getRefreshToken()
     if (!refreshToken) {
         throw new Error("No refresh token")
     }
@@ -105,14 +110,14 @@ async function refreshToken(): Promise<string> {
         refresh_token: refreshToken,
     })
 
-    authService.setTokens(data.access_token, data.refresh_token)
+    tokenStorage.setTokens(data.access_token, data.refresh_token)
     return data.access_token
 }
 
 // Request interceptor - add auth token
 http.interceptors.request.use(
     (config) => {
-        const token = authService.getAccessToken()
+        const token = tokenStorage.getAccessToken()
         if (token) {
             config.headers.Authorization = `Bearer ${token}`
         }
@@ -149,7 +154,7 @@ http.interceptors.response.use(
             error.response?.status !== 401 ||
             !originalRequest ||
             originalRequest._retry ||
-            !authService.getRefreshToken()
+            !tokenStorage.getRefreshToken()
         ) {
             return Promise.reject(error)
         }
@@ -168,11 +173,13 @@ http.interceptors.response.use(
             originalRequest.headers.Authorization = `Bearer ${newToken}`
             return http(originalRequest)
         } catch (refreshError) {
-            // Refresh failed - tokens are invalid, clear them and bail out
-            authService.clearTokens()
+            // Refresh failed - tokens are invalid: clear them and tell the auth
+            // layer so the UI drops into the logged-out state.
+            tokenStorage.clearTokens()
             if (isDeactivatedError(refreshError as AxiosError)) {
                 handleAccountDeactivated()
             }
+            notifySessionExpired()
             return Promise.reject(error)
         }
     },

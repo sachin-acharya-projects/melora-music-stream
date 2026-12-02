@@ -34,7 +34,7 @@ import AdminBugs from "@/features/admin/pages/admin-bugs-page"
 import ReportedBugs from "@/features/bug-reports/pages/reported-bugs-page"
 import { AdminRoute } from "@/app/router/admin-route"
 import { BUG_REPORTER_ENABLED, API_BASE_URL } from "@/shared/config"
-import { authService } from "@/features/auth/api"
+import { tokenStorage } from "@/shared/api/token-storage"
 import { getFailedNetworkRequests } from "@/shared/api/http"
 import { BugReporter } from "@sachin-acharya-projects/bug-reporter"
 import { useEffect } from "react"
@@ -348,7 +348,7 @@ function AppContent() {
                     config={{
                         apiBaseUrl: API_BASE_URL,
                         getAuthHeaders: () => ({
-                            Authorization: `Bearer ${authService.getAccessToken()}`,
+                            Authorization: `Bearer ${tokenStorage.getAccessToken()}`,
                         }),
                         getNetworkContext: () => ({
                             failed_requests: getFailedNetworkRequests(),

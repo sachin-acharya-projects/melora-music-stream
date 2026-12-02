@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { BackgroundWave } from "@/features/auth/components/background-wave"
 import { useAuth } from "@/features/auth/hooks/use-auth"
-import { AUTH_ERROR_STORAGE_KEY } from "@/features/auth/api"
+import { AUTH_ERROR_STORAGE_KEY } from "@/shared/api/token-storage"
 import { Loader2, Music } from "lucide-react"
 import { toast } from "react-toastify"
 

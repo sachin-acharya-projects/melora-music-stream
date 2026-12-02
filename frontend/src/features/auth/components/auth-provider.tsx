@@ -1,82 +1,73 @@
-import { createContext, useEffect, useState, type ReactNode } from "react"
+import { authApi } from "@/features/auth/api"
+import { AuthContext } from "@/features/auth/auth-context"
+import type { AuthContextValue, User } from "@/features/auth/types"
+import { usePlayerStore } from "@/features/player/store"
+import { onSessionExpired, tokenStorage } from "@/shared/api/token-storage"
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
-import { usePlayerStore } from "@/features/player/store"
-import { authService, type User } from "@/features/auth/api"
-
-interface AuthContextType {
-    user: User | null
-    isLoading: boolean
-    isAuthenticated: boolean
-    login: () => void
-    logout: () => void
-    refreshUser: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
-    const [isLoading, setIsLoading] = useState(true)
+    const [isLoading, setIsLoading] = useState(() => tokenStorage.getAccessToken() !== null)
     const navigate = useNavigate()
 
-    const refreshUser = async () => {
+    const refreshUser = useCallback(async () => {
         try {
-            const currentUser = await authService.getCurrentUser()
-            setUser(currentUser)
+            setUser(await authApi.getCurrentUser())
         } catch {
             setUser(null)
         }
-    }
-
-    useEffect(() => {
-        const initAuth = async () => {
-            // Check for tokens in URL (OAuth callback on web)
-            const params = new URLSearchParams(window.location.search)
-            const accessToken = params.get("access_token")
-            const refreshToken = params.get("refresh_token")
-
-            if (accessToken && refreshToken) {
-                authService.setTokens(accessToken, refreshToken)
-                // Clean up URL
-                window.history.replaceState({}, document.title, window.location.pathname)
-                await refreshUser()
-                toast.success("Logged in successfully!")
-            } else if (authService.getAccessToken()) {
-                await refreshUser()
-            }
-            setIsLoading(false)
-        }
-
-        initAuth()
     }, [])
 
-    const login = () => {
-        authService.loginWithGoogle()
-    }
+    useEffect(() => {
+        if (!tokenStorage.getAccessToken()) return
+        let cancelled = false
+        authApi
+            .getCurrentUser()
+            .then(
+                (current) => !cancelled && setUser(current),
+                () => !cancelled && setUser(null),
+            )
+            .finally(() => !cancelled && setIsLoading(false))
+        return () => {
+            cancelled = true
+        }
+    }, [])
 
-    const logout = () => {
-        authService.logout()
+    // The HTTP layer could not refresh the session: drop into logged-out state.
+    useEffect(
+        () =>
+            onSessionExpired(() => {
+                usePlayerStore.getState().reset()
+                setUser(null)
+            }),
+        [],
+    )
+
+    const login = useCallback(() => {
+        authApi.loginWithGoogle()
+    }, [])
+
+    const logout = useCallback(async () => {
+        await authApi.logout()
         usePlayerStore.getState().reset()
         setUser(null)
         navigate("/")
         toast.info("Logged out")
-    }
+    }, [navigate])
 
-    return (
-        <AuthContext.Provider
-            value={{
-                user,
-                isLoading,
-                isAuthenticated: !!user,
-                login,
-                logout,
-                refreshUser,
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
+    const value = useMemo<AuthContextValue>(
+        () => ({
+            user,
+            isLoading,
+            isAuthenticated: user !== null,
+            login,
+            logout,
+            refreshUser,
+        }),
+        [user, isLoading, login, logout, refreshUser],
     )
-}
 
-export { AuthContext }
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}

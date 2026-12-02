@@ -1,63 +1,32 @@
-import { API_BASE_URL } from "@/shared/config"
-import { http } from "@/shared/api/http"
+import type { User } from "@/features/auth/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
+import { http, refreshHttp } from "@/shared/api/http"
+import { tokenStorage, type TokenResponse } from "@/shared/api/token-storage"
+import { API_BASE_URL } from "@/shared/config"
 
-export interface User {
-    id: string
-    email: string
-    username: string
-    display_name: string | null
-    avatar_url: string | null
-    bio: string | null
-    role: string
-    is_active: boolean
-    is_super_admin: boolean
-    oauth_provider: string | null
-    favorite_genres: string[]
-    privacy_settings: Record<string, unknown>
-    created_at: string
-    updated_at: string
-}
-
-export interface TokenResponse {
-    access_token: string
-    refresh_token: string
-    token_type: string
-}
-
-const ACCESS_TOKEN_KEY = "melora_access_token"
-const REFRESH_TOKEN_KEY = "melora_refresh_token"
-export const AUTH_ERROR_STORAGE_KEY = "melora_auth_error"
-
-export const authService = {
-    getAccessToken: (): string | null => {
-        return localStorage.getItem(ACCESS_TOKEN_KEY)
+export const authApi = {
+    loginWithGoogle: (): void => {
+        window.location.href = `${API_BASE_URL}${ENDPOINTS.AUTH.LOGIN}`
     },
 
-    getRefreshToken: (): string | null => {
-        return localStorage.getItem(REFRESH_TOKEN_KEY)
+    // The OAuth callback hands the SPA a one-time code; trade it for tokens.
+    exchangeCode: async (code: string): Promise<TokenResponse> => {
+        const { data } = await refreshHttp.post<TokenResponse>(ENDPOINTS.AUTH.EXCHANGE, { code })
+        tokenStorage.setTokens(data.access_token, data.refresh_token)
+        return data
     },
 
-    setTokens: (accessToken: string, refreshToken: string) => {
-        localStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
-        localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken)
-    },
-
-    clearTokens: () => {
-        localStorage.removeItem(ACCESS_TOKEN_KEY)
-        localStorage.removeItem(REFRESH_TOKEN_KEY)
-    },
-
-    loginWithGoogle: () => {
-        const loginUrl = `${API_BASE_URL}${ENDPOINTS.AUTH.LOGIN}`
-        window.location.href = loginUrl
-    },
-
-    logout: async () => {
+    // Revokes every token of the user server-side, then forgets them locally
+    // even if the request fails (offline, already-expired token, ...).
+    logout: async (): Promise<void> => {
         try {
-            await http.post(ENDPOINTS.AUTH.LOGOUT)
+            if (tokenStorage.getAccessToken()) {
+                await http.post(ENDPOINTS.AUTH.LOGOUT)
+            }
+        } catch {
+            // Best effort: the local session is cleared regardless.
         } finally {
-            authService.clearTokens()
+            tokenStorage.clearTokens()
         }
     },
 
@@ -65,5 +34,4 @@ export const authService = {
         const { data } = await http.get<User>(ENDPOINTS.AUTH.ME)
         return data
     },
-
 }

@@ -1,37 +1,44 @@
-import { useEffect } from "react"
-import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/features/auth/hooks/use-auth"
-import { Loader2 } from "lucide-react"
-import { toast } from "react-toastify"
+import { completeOAuthCallback } from "@/features/auth/lib/complete-oauth-callback"
 import { MESSAGES } from "@/shared/lib/messages"
+import { Spinner } from "@/shared/ui/spinner"
+import { useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
 
-const DEACTIVATED_ERROR_PARAM = "account_deactivated"
-
-export default function AuthCallback() {
-    const { isAuthenticated, isLoading } = useAuth()
+export default function AuthCallbackPage() {
+    const { refreshUser } = useAuth()
     const navigate = useNavigate()
+    const search = useRef(window.location.search)
 
     useEffect(() => {
-        if (isLoading) return
-
-        const errorParam = new URLSearchParams(window.location.search).get("error")
-        if (errorParam === DEACTIVATED_ERROR_PARAM) {
-            toast.error(MESSAGES.ACCOUNT_DEACTIVATED)
-            navigate("/login")
-            return
+        let cancelled = false
+        void completeOAuthCallback(search.current).then(async (result) => {
+            if (cancelled) return
+            if (result === "deactivated") {
+                toast.error(MESSAGES.ACCOUNT_DEACTIVATED)
+                navigate("/login", { replace: true })
+                return
+            }
+            if (result !== "ok") {
+                if (result === "failed") toast.error("Sign in failed. Please try again.")
+                navigate("/login", { replace: true })
+                return
+            }
+            await refreshUser()
+            if (cancelled) return
+            toast.success("Logged in successfully!")
+            navigate("/", { replace: true })
+        })
+        return () => {
+            cancelled = true
         }
-
-        if (isAuthenticated) {
-            navigate("/")
-        } else {
-            navigate("/login")
-        }
-    }, [isAuthenticated, isLoading, navigate])
+    }, [navigate, refreshUser])
 
     return (
         <div className='flex min-h-screen items-center justify-center'>
             <div className='flex flex-col items-center gap-4'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
+                <Spinner size='lg' />
                 <p className='text-neutral-500 dark:text-neutral-400'>Completing sign in...</p>
             </div>
         </div>

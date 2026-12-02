@@ -91,6 +91,7 @@ export const ENDPOINTS = {
         ME: "/auth/me",
         REFRESH: "/auth/refresh",
         LOGOUT: "/auth/logout",
+        EXCHANGE: "/auth/exchange",
     },
     NOTIFICATIONS: {
         BASE: "/notifications/",
