@@ -1,32 +1,18 @@
 import type { ArtistMoreInfo } from "@/shared/types"
-import { BadgeCheck, ExternalLink, Globe, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { ArtistStat } from "@/features/artists/components/artist-stat"
+import { Dialog } from "@/shared/ui/dialog"
+import { BadgeCheck, ExternalLink, Globe } from "lucide-react"
+import { useState } from "react"
 
-interface ArtistMoreInfoModalProps {
+interface ArtistMoreInfoDialogProps {
+    open: boolean
     artistName: string
     info: ArtistMoreInfo
     onClose: () => void
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        <div className='rounded-xl bg-gray-50 px-3 py-2 dark:bg-white/5'>
-            <p className='text-xs text-gray-500 dark:text-gray-400'>{label}</p>
-            <p className='mt-0.5 truncate text-sm font-semibold dark:text-white'>{value}</p>
-        </div>
-    )
-}
-
-export function ArtistMoreInfoModal({ artistName, info, onClose }: ArtistMoreInfoModalProps) {
+export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: ArtistMoreInfoDialogProps) {
     const [descriptionExpanded, setDescriptionExpanded] = useState(false)
-
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose()
-        }
-        document.addEventListener("keydown", onKeyDown)
-        return () => document.removeEventListener("keydown", onKeyDown)
-    }, [onClose])
 
     const stats: { label: string; value: string }[] = []
     if (info.subscribers != null)
@@ -38,31 +24,20 @@ export function ArtistMoreInfoModal({ artistName, info, onClose }: ArtistMoreInf
     if (info.country) stats.push({ label: "Country", value: info.country })
 
     return (
-        <div
-            className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4'
-            onClick={onClose}
+        <Dialog
+            open={open}
+            onOpenChange={(next) => !next && onClose()}
+            title='More Info'
+            description={`Details about ${artistName}`}
+            className='max-h-[85vh] max-w-2xl overflow-y-auto sm:p-7'
+            headerExtra={
+                info.is_verified ? (
+                    <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-950 dark:text-blue-400'>
+                        <BadgeCheck className='h-3.5 w-3.5' /> Verified
+                    </span>
+                ) : null
+            }
         >
-            <div
-                className='max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-black sm:p-7'
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className='mb-4 flex items-center justify-between'>
-                    <div className='flex items-center gap-2'>
-                        <h3 className='text-lg font-bold dark:text-white'>More Info</h3>
-                        {info.is_verified && (
-                            <span className='inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-950 dark:text-blue-400'>
-                                <BadgeCheck className='h-3.5 w-3.5' /> Verified
-                            </span>
-                        )}
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className='cursor-pointer rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5'
-                    >
-                        <X className='h-5 w-5' />
-                    </button>
-                </div>
-
                 {info.description && (
                     <section className='mt-2'>
                         <h4 className='mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100'>
@@ -98,7 +73,7 @@ export function ArtistMoreInfoModal({ artistName, info, onClose }: ArtistMoreInf
                 {stats.length > 0 && (
                     <div className='mt-4 grid grid-cols-2 gap-2'>
                         {stats.map((stat) => (
-                            <Stat key={stat.label} label={stat.label} value={stat.value} />
+                            <ArtistStat key={stat.label} label={stat.label} value={stat.value} />
                         ))}
                     </div>
                 )}
@@ -134,7 +109,6 @@ export function ArtistMoreInfoModal({ artistName, info, onClose }: ArtistMoreInf
                         </a>
                     ))}
                 </div>
-            </div>
-        </div>
+        </Dialog>
     )
 }

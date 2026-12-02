@@ -11,7 +11,6 @@ interface YouTubeArtistCardProps {
 export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtistCardProps) {
     return (
         <div
-            onClick={() => onOpen(artist)}
             className='dark:bg-card group relative cursor-pointer rounded-xl border border-gray-200 bg-white p-3 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10'
         >
             <div className='relative mx-auto aspect-square w-full max-w-40 overflow-hidden rounded-full'>
@@ -65,6 +64,12 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                 )}
                 {isImporting ? "Importing..." : artist.is_in_library ? "In library" : "Import artist"}
             </span>
+            <button
+                type='button'
+                onClick={() => onOpen(artist)}
+                aria-label={artist.is_in_library ? `Open ${artist.name}` : `Import ${artist.name}`}
+                className='absolute inset-0 z-[1] cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+            />
         </div>
     )
 }
