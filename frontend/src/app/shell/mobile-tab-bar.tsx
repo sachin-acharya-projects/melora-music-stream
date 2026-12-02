@@ -16,7 +16,7 @@ export function MobileTabBar() {
     if (location.pathname.startsWith("/admin")) return null
 
     return (
-        <nav className='fixed inset-x-0 bottom-0 z-100 border-t border-gray-200 bg-white/95 pb-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
+        <nav aria-label='Primary' className='fixed inset-x-0 bottom-0 z-nav border-t border-gray-200 bg-white/95 pb-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
             <div className='flex items-stretch justify-around'>
                 {TABS.map((tab) => {
                     const active = tab.end
@@ -27,6 +27,7 @@ export function MobileTabBar() {
                         <Link
                             key={tab.to}
                             to={tab.to}
+                            aria-current={active ? "page" : undefined}
                             className='flex flex-1 cursor-pointer flex-col items-center gap-1 py-2'
                         >
                             <span

@@ -14,7 +14,7 @@ export function MobileHeader() {
     const { canInstall, promptInstall } = usePwaInstall()
 
     return (
-        <header className='fixed inset-x-0 top-0 z-1000 flex h-16 items-center justify-between border-b border-gray-200 bg-white/95 px-4 pt-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
+        <header className='fixed inset-x-0 top-0 z-nav flex h-16 items-center justify-between border-b border-gray-200 bg-white/95 px-4 pt-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
             <Link to='/' className='flex items-center gap-2' title='Melora'>
                 <span className='flex h-9 w-9 items-center justify-center rounded-full bg-red-500 text-white'>
                     <Music2 className='h-5 w-5' />
@@ -29,6 +29,7 @@ export function MobileHeader() {
                         unreadCount > 0 ? "ring-2 ring-red-400" : ""
                     }`}
                     title='Notifications'
+                    aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
                 >
                     <Bell className='h-5 w-5' />
                     {unreadCount > 0 && (
@@ -41,6 +42,7 @@ export function MobileHeader() {
                     onClick={() => toggleTheme()}
                     className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
                     title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                    aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                 >
                     {mode === "dark" ? <Sun className='h-5 w-5' /> : <Moon className='h-5 w-5' />}
                 </button>
@@ -49,6 +51,7 @@ export function MobileHeader() {
                         onClick={() => promptInstall()}
                         className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20'
                         title='Install Melora'
+                        aria-label='Install Melora'
                     >
                         <Download className='h-5 w-5' />
                     </button>

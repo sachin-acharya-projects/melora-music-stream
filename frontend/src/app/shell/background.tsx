@@ -2,7 +2,7 @@ import { cn } from "@/shared/lib/cn"
 
 export function Background() {
     return (
-        <div className='fixed inset-0 -z-5000 flex items-center justify-center bg-white dark:bg-black'>
+        <div className='fixed inset-0 -z-10 flex items-center justify-center bg-white dark:bg-black'>
             {/* grid */}
             <div
                 className={cn(
