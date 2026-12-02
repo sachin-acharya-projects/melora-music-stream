@@ -34,6 +34,11 @@ export const playerApi = {
         return data
     },
 
+    /** Ask the backend to drop a cached (possibly expired) stream URL. */
+    invalidateStreamCache: async (videoId: string): Promise<void> => {
+        await http.post(ENDPOINTS.CACHE.INVALIDATE, { scope: "stream", key: videoId })
+    },
+
     getState: async (): Promise<UserState> => {
         const { data } = await http.get<UserState>(ENDPOINTS.STATE)
         return data

@@ -20,6 +20,18 @@ export interface PlayerState {
     isInitialized: boolean
     shuffle: boolean
     unshuffledPlaylist: PlaylistItem[] | null
+    /**
+     * Snapshot of the track that was playing right before the last track
+     * change (skip, previous, new playlist, removal, stop). Taken *before*
+     * progress is reset so the real listened duration can be recorded.
+     */
+    lastTrack: LastTrackSnapshot | null
+}
+
+export interface LastTrackSnapshot {
+    songId: string
+    queueId: string
+    progress: number
 }
 
 export interface PlayerStore extends PlayerState {
@@ -38,6 +50,8 @@ export interface PlayerStore extends PlayerState {
     addToQueueNext: (song: Song) => void
     removeFromQueue: (queueId: string) => void
     toggleShuffle: () => void
+    /** Close the player: clears the current song, queue and progress, then syncs. */
+    stop: () => void
 
     // Sync logic
     syncWithBackend: () => Promise<void>

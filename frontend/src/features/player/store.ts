@@ -1,6 +1,6 @@
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { MAX_RECENT, restorePlayerState, syncPlayerState } from "@/features/player/lib/state-sync"
-import { type PlayerStore } from "@/features/player/types"
+import type { LastTrackSnapshot, PlayerState, PlayerStore } from "@/features/player/types"
 import type { Song } from "@/shared/types"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
@@ -25,6 +25,16 @@ const mergeRecentSongs = (local: Song[], server: Song[]): Song[] => {
     return merged.slice(0, MAX_RECENT)
 }
 
+// Snapshot of the outgoing track, taken before a track change resets progress.
+const snapshotCurrent = (state: PlayerState): LastTrackSnapshot | null =>
+    state.currentSong
+        ? {
+              songId: state.currentSong.id,
+              queueId: state.currentSong.queueId,
+              progress: state.progress,
+          }
+        : null
+
 export const usePlayerStore = create<PlayerStore>()(
     persist(
         (set, get) => ({
@@ -42,10 +52,12 @@ export const usePlayerStore = create<PlayerStore>()(
             isInitialized: false,
             shuffle: false,
             unshuffledPlaylist: null,
+            lastTrack: null,
 
             setPlaylist: (songs, startIndex, playlistId = null) => {
                 const playlistItems = songs.map(createPlaylistItem)
                 set({
+                    lastTrack: snapshotCurrent(get()),
                     playlist: playlistItems,
                     currentIndex: startIndex,
                     currentSong: playlistItems[startIndex],
@@ -81,6 +93,7 @@ export const usePlayerStore = create<PlayerStore>()(
                 }
                 const nextItem = playlist[nextIndex]
                 set({
+                    lastTrack: snapshotCurrent(get()),
                     currentIndex: nextIndex,
                     currentSong: nextItem,
                     progress: 0,
@@ -91,7 +104,7 @@ export const usePlayerStore = create<PlayerStore>()(
             },
 
             playPrevious: () => {
-                const { playlist, currentIndex, progress } = get()
+                const { playlist, currentIndex, progress, repeatMode } = get()
                 if (playlist.length === 0) return
 
                 if (progress > 3) {
@@ -101,10 +114,17 @@ export const usePlayerStore = create<PlayerStore>()(
 
                 let prevIndex = currentIndex - 1
                 if (prevIndex < 0) {
+                    // Only wrap to the end of the queue when repeating it;
+                    // otherwise restart the first song.
+                    if (repeatMode !== "all") {
+                        set({ progress: 0, seekTime: 0 })
+                        return
+                    }
                     prevIndex = playlist.length - 1
                 }
                 const prevItem = playlist[prevIndex]
                 set({
+                    lastTrack: snapshotCurrent(get()),
                     currentIndex: prevIndex,
                     currentSong: prevItem,
                     progress: 0,
@@ -159,6 +179,7 @@ export const usePlayerStore = create<PlayerStore>()(
                 if (currentSong?.queueId === queueId) {
                     if (newPlaylist.length === 0) {
                         set({
+                            lastTrack: snapshotCurrent(get()),
                             playlist: [],
                             currentSong: null,
                             currentIndex: -1,
@@ -172,6 +193,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     }
                     const newIndex = Math.min(removeIndex, newPlaylist.length - 1)
                     set({
+                        lastTrack: snapshotCurrent(get()),
                         playlist: newPlaylist,
                         currentIndex: newIndex,
                         currentSong: newPlaylist[newIndex],
@@ -216,6 +238,22 @@ export const usePlayerStore = create<PlayerStore>()(
                     })
                 }
 
+                get().syncWithBackend()
+            },
+
+            stop: () => {
+                set({
+                    lastTrack: snapshotCurrent(get()),
+                    currentSong: null,
+                    isPlaying: false,
+                    playlist: [],
+                    currentIndex: -1,
+                    progress: 0,
+                    duration: 0,
+                    seekTime: null,
+                    shuffle: false,
+                    unshuffledPlaylist: null,
+                })
                 get().syncWithBackend()
             },
 
@@ -269,6 +307,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     isInitialized: false,
                     shuffle: false,
                     unshuffledPlaylist: null,
+                    lastTrack: null,
                 })
             },
         }),

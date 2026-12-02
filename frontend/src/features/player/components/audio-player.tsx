@@ -1,85 +1,43 @@
+import { playerApi } from "@/features/player/api"
 import { MiniPlayer } from "@/features/player/components/mini-player"
+import { useListenTracking } from "@/features/player/hooks/use-listen-tracking"
 import { useMediaSession } from "@/features/player/hooks/use-media-session"
-import { usePlayerStore } from "@/features/player/store"
 import { useStreaming } from "@/features/player/hooks/use-streaming"
-import { useRecordListen, useUpdatePlayDuration } from "@/features/history"
+import { usePlayerStore } from "@/features/player/store"
 import { AnimatePresence } from "framer-motion"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useLocation } from "react-router-dom"
-
-// A listen only counts as "recently played" once the user has listened past a
-// threshold: 30 seconds or half the track, whichever is reached first.
-const MIN_LISTEN_SECONDS = 30
-const LISTEN_FRACTION = 0.5
-
-function listenThresholdSeconds(duration: number | null | undefined): number {
-    if (!duration || !Number.isFinite(duration) || duration <= 0) {
-        return MIN_LISTEN_SECONDS
-    }
-    return Math.min(MIN_LISTEN_SECONDS, Math.max(1, duration * LISTEN_FRACTION))
-}
+import { toast } from "react-toastify"
 
 export function AudioPlayer() {
-    const {
-        currentSong,
-        isPlaying,
-        togglePlay,
-        playNext,
-        playPrevious,
-        repeatMode,
-        setRepeatMode,
-        progress,
-        setProgress,
-        duration,
-        setDuration,
-        setPlaying,
-        seekTime,
-        volume,
-    } = usePlayerStore()
+    // Narrow selectors: this component must not re-render on every timeupdate.
+    const currentSong = usePlayerStore((s) => s.currentSong)
+    const isPlaying = usePlayerStore((s) => s.isPlaying)
+    const seekTime = usePlayerStore((s) => s.seekTime)
+    const volume = usePlayerStore((s) => s.volume)
 
     const location = useLocation()
     const audioRef = useRef<HTMLAudioElement>(null)
     const [isBuffering, setIsBuffering] = useState(false)
-    const recordListen = useRecordListen()
-    const updatePlayDuration = useUpdatePlayDuration()
+    // Song ids whose stream URL has already been refetched after an error.
+    const retriedRef = useRef(new Set<string>())
+    const tracker = useListenTracking()
 
     useMediaSession()
 
-    // The useMutation result is a fresh object every render; keep a stable ref
-    // to its mutate function so the listen effect below only reacts to
-    // progress/currentSong changes (otherwise it re-fires on every render).
-    const recordListenRef = useRef(recordListen.mutateAsync)
+    const streamQuery = useStreaming(currentSong?.id)
+    const streamUrl = streamQuery.data?.url || null
+    const refetchStream = streamQuery.refetch
 
     useEffect(() => {
-        recordListenRef.current = recordListen.mutateAsync
-    }, [recordListen.mutateAsync])
-
-    // Tracks the history entry for the song currently being listened to. An
-    // entry is only created once the user has listened past a threshold, then
-    // its play_duration is filled in when the song ends or is skipped.
-    // `recording` guards against a second POST while the first is in flight.
-    const pendingListenRef = useRef<{
-        songId: string
-        entryId: string | null
-        recording: boolean
-        failed: boolean
-    } | null>(null)
-
-    const isNowPlayingPage = location.pathname === "/now-playing"
-
-    const { data: streamData, isLoading: isFetchingUrl } = useStreaming(currentSong?.id)
-
-    const streamUrl = streamData?.url || null
-
-    useEffect(() => {
-        if (audioRef.current && streamUrl) {
-            if (isPlaying) {
-                audioRef.current.play().catch(() => setPlaying(false))
-            } else {
-                audioRef.current.pause()
-            }
+        const audio = audioRef.current
+        if (!audio || !streamUrl) return
+        if (isPlaying) {
+            audio.play().catch(() => usePlayerStore.getState().setPlaying(false))
+        } else {
+            audio.pause()
         }
-    }, [isPlaying, streamUrl, setPlaying])
+    }, [isPlaying, streamUrl])
 
     useEffect(() => {
         if (audioRef.current && seekTime !== null) {
@@ -89,75 +47,29 @@ export function AudioPlayer() {
     }, [seekTime])
 
     useEffect(() => {
-        if (audioRef.current) {
-            audioRef.current.volume = volume
-        }
+        if (audioRef.current) audioRef.current.volume = volume
     }, [volume])
 
-    // Record a listen once the user has listened past the threshold so the
-    // song shows up as "recently played" without counting instant skips.
-    useEffect(() => {
-        if (!isPlaying || !currentSong) return
-
-        const pending = pendingListenRef.current
-        if (pending?.songId !== currentSong.id) {
-            pendingListenRef.current = {
-                songId: currentSong.id,
-                entryId: null,
-                recording: false,
-                failed: false,
-            }
-        }
-        const current = pendingListenRef.current
-        if (!current || current.entryId || current.recording || current.failed) return
-
-        const audioDuration = audioRef.current?.duration
-        const threshold = listenThresholdSeconds(
-            audioDuration && Number.isFinite(audioDuration) && audioDuration > 0
-                ? audioDuration
-                : currentSong.duration,
-        )
-        if (progress < threshold) return
-
-        // Mark as in-flight synchronously so rapid progress ticks (or React
-        // StrictMode double effects) can't fire duplicate history POSTs.
-        current.recording = true
-        recordListenRef
-            .current({ song: currentSong, playDuration: Math.floor(progress) })
-            .then((entry) => {
-                const latest = pendingListenRef.current
-                if (latest !== current) return
-                latest.recording = false
-                if (entry?.id) {
-                    latest.entryId = entry.id
-                }
-            })
-            .catch(() => {
-                const latest = pendingListenRef.current
-                if (latest === current) {
-                    latest.failed = true
-                }
-            })
-    }, [progress, isPlaying, currentSong])
-
     const handleTimeUpdate = useCallback(() => {
-        if (audioRef.current) {
-            setProgress(audioRef.current.currentTime)
-        }
-    }, [setProgress])
+        const audio = audioRef.current
+        if (!audio) return
+        const { setProgress, isPlaying: playing, currentSong: song } = usePlayerStore.getState()
+        setProgress(audio.currentTime)
+        if (playing && song) tracker.onProgress(song, audio.currentTime, audio.duration)
+    }, [tracker])
 
     const handleLoadedMetadata = useCallback(() => {
-        if (!audioRef.current) return
-        const realDuration = audioRef.current.duration
-        setDuration(realDuration)
+        const audio = audioRef.current
+        if (!audio) return
+        const realDuration = audio.duration
+        usePlayerStore.getState().setDuration(realDuration)
 
-        // Some sources (e.g. the plain-YouTube fallback search) don't carry a
-        // duration, so the queue shows 0:00. Once the audio element knows the
-        // real length, back-fill it into the current queue item so the
-        // up-next list shows the actual duration.
+        // Some sources don't carry a duration, so the queue shows 0:00. Once
+        // the audio element knows the real length, back-fill it into the
+        // current queue item so the up-next list shows the actual duration.
         if (!Number.isFinite(realDuration) || realDuration <= 0) return
         const rounded = Math.round(realDuration)
-        const { playlist, currentIndex, currentSong } = usePlayerStore.getState()
+        const { playlist, currentIndex, currentSong: song } = usePlayerStore.getState()
         const current = playlist[currentIndex]
         if (!current || current.duration === rounded) return
 
@@ -166,71 +78,57 @@ export function AudioPlayer() {
         usePlayerStore.setState({
             playlist: updatedPlaylist,
             currentSong:
-                currentSong?.queueId === current.queueId
-                    ? { ...currentSong, duration: rounded }
-                    : currentSong,
+                song?.queueId === current.queueId ? { ...song, duration: rounded } : song,
         })
         void usePlayerStore.getState().syncWithBackend()
-    }, [setDuration])
-
-    const handleSeek = (time: number) => {
-        if (audioRef.current) {
-            audioRef.current.currentTime = time
-            setProgress(time)
-        }
-    }
+    }, [])
 
     const handleEnded = useCallback(() => {
-        if (currentSong) {
-            const pending = pendingListenRef.current
-            if (pending?.songId === currentSong.id && pending.entryId) {
-                updatePlayDuration.mutate({
-                    entryId: pending.entryId,
-                    playDuration: Math.floor(progress),
-                })
-            }
-            // Reset so repeat-one plays the same song and records a fresh
-            // listen on the next loop.
-            pendingListenRef.current = {
-                songId: currentSong.id,
-                entryId: null,
-                recording: false,
-                failed: false,
-            }
-        }
-        if (repeatMode === "one" && audioRef.current) {
-            audioRef.current.currentTime = 0
-            audioRef.current.play()
+        const audio = audioRef.current
+        const { currentSong: song, repeatMode, playNext, setPlaying } = usePlayerStore.getState()
+        if (song) tracker.finish(song.id, audio?.currentTime ?? 0)
+        if (repeatMode === "one" && audio) {
+            audio.currentTime = 0
+            audio.play().catch(() => setPlaying(false))
         } else {
             playNext()
         }
-    }, [currentSong, progress, updatePlayDuration, repeatMode, playNext])
+    }, [tracker])
 
-    // Flush the partial play duration when the user skips to another song.
-    useEffect(() => {
-        const pending = pendingListenRef.current
-        if (pending && pending.songId !== currentSong?.id) {
-            if (pending.entryId) {
-                updatePlayDuration.mutate({
-                    entryId: pending.entryId,
-                    playDuration: Math.floor(progress),
-                })
+    // A stream URL can expire or be rejected: refetch it once per song, then
+    // give up with an error instead of silently looping.
+    const handleError = useCallback(async () => {
+        const audio = audioRef.current
+        const song = usePlayerStore.getState().currentSong
+        if (!audio || !song || !audio.getAttribute("src")) return
+        if (!retriedRef.current.has(song.id)) {
+            retriedRef.current.add(song.id)
+            await playerApi.invalidateStreamCache(song.id).catch(() => undefined)
+            const result = await refetchStream()
+            if (result.data?.url && usePlayerStore.getState().currentSong?.id === song.id) {
+                audio.load()
+                if (usePlayerStore.getState().isPlaying) {
+                    audio.play().catch(() => usePlayerStore.getState().setPlaying(false))
+                }
+                return
             }
-            pendingListenRef.current = currentSong
-                ? { songId: currentSong.id, entryId: null, recording: false, failed: false }
-                : null
         }
-    }, [currentSong, progress, updatePlayDuration])
+        setIsBuffering(false)
+        usePlayerStore.getState().setPlaying(false)
+        toast.error(`Couldn't play "${song.title}". Try again later.`)
+    }, [refetchStream])
 
-    const cycleRepeat = () => {
-        if (repeatMode === "none") setRepeatMode("all")
-        else if (repeatMode === "all") setRepeatMode("one")
-        else setRepeatMode("none")
-    }
-
-    const isLoading = isFetchingUrl || isBuffering
+    const handleSeek = useCallback((time: number) => {
+        if (audioRef.current) {
+            audioRef.current.currentTime = time
+            usePlayerStore.getState().setProgress(time)
+        }
+    }, [])
 
     if (!currentSong) return null
+
+    const isLoading = streamQuery.isLoading || isBuffering
+    const isNowPlayingPage = location.pathname === "/now-playing"
 
     return (
         <>
@@ -240,29 +138,15 @@ export function AudioPlayer() {
                 onTimeUpdate={handleTimeUpdate}
                 onLoadedMetadata={handleLoadedMetadata}
                 onEnded={handleEnded}
+                onError={() => void handleError()}
                 onWaiting={() => setIsBuffering(true)}
                 onCanPlay={() => setIsBuffering(false)}
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onPlay={() => usePlayerStore.getState().setPlaying(true)}
+                onPause={() => usePlayerStore.getState().setPlaying(false)}
             />
 
             <AnimatePresence>
-                {!isNowPlayingPage && (
-                    <MiniPlayer
-                        currentSong={currentSong}
-                        isPlaying={isPlaying}
-                        isLoading={isLoading}
-                        repeatMode={repeatMode}
-                        progress={progress}
-                        duration={duration}
-                        onTogglePlay={togglePlay}
-                        onPrevious={playPrevious}
-                        onNext={playNext}
-                        onCycleRepeat={cycleRepeat}
-                        onSeek={handleSeek}
-                        onClose={() => usePlayerStore.setState({ currentSong: null })}
-                    />
-                )}
+                {!isNowPlayingPage && <MiniPlayer isLoading={isLoading} onSeek={handleSeek} />}
             </AnimatePresence>
         </>
     )

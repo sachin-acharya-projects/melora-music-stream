@@ -1,38 +1,34 @@
-import { type PlaylistItem } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player/store"
 import { cn } from "@/shared/lib/cn"
 import { slugify } from "@/shared/lib/format"
 import { motion } from "framer-motion"
 import { Loader2, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, X } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
+function cycleRepeat() {
+    const { repeatMode, setRepeatMode } = usePlayerStore.getState()
+    setRepeatMode(repeatMode === "none" ? "all" : repeatMode === "all" ? "one" : "none")
+}
+
 export function MiniPlayer({
-    currentSong,
-    isPlaying,
     isLoading,
-    repeatMode,
-    progress,
-    duration,
-    onTogglePlay,
-    onPrevious,
-    onNext,
-    onCycleRepeat,
     onSeek,
-    onClose,
 }: {
-    currentSong: PlaylistItem
-    isPlaying: boolean
     isLoading: boolean
-    repeatMode: "none" | "one" | "all"
-    progress: number
-    duration: number
-    onTogglePlay: () => void
-    onPrevious: () => void
-    onNext: () => void
-    onCycleRepeat: () => void
     onSeek: (time: number) => void
-    onClose: () => void
 }) {
+    const currentSong = usePlayerStore((s) => s.currentSong)
+    const isPlaying = usePlayerStore((s) => s.isPlaying)
+    const repeatMode = usePlayerStore((s) => s.repeatMode)
+    const progress = usePlayerStore((s) => s.progress)
+    const duration = usePlayerStore((s) => s.duration)
+    const togglePlay = usePlayerStore((s) => s.togglePlay)
+    const playPrevious = usePlayerStore((s) => s.playPrevious)
+    const playNext = usePlayerStore((s) => s.playNext)
+    const stop = usePlayerStore((s) => s.stop)
     const navigate = useNavigate()
+
+    if (!currentSong) return null
 
     return (
         <motion.div
@@ -83,7 +79,7 @@ export function MiniPlayer({
                     </div>
                 </div>
                 <button
-                    onClick={onClose}
+                    onClick={stop}
                     className='cursor-pointer rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5'
                 >
                     <X className='h-4 w-4' />
@@ -92,7 +88,7 @@ export function MiniPlayer({
 
             <div className='mt-4 flex items-center justify-center gap-4'>
                 <button
-                    onClick={onCycleRepeat}
+                    onClick={cycleRepeat}
                     className={`cursor-pointer transition-colors ${repeatMode !== "none" ? "text-red-500" : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"}`}
                 >
                     {repeatMode === "one" ? (
@@ -103,14 +99,14 @@ export function MiniPlayer({
                 </button>
 
                 <button
-                    onClick={onPrevious}
+                    onClick={playPrevious}
                     className='cursor-pointer text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-500'
                 >
                     <SkipBack className='h-5 w-5 fill-current' />
                 </button>
 
                 <button
-                    onClick={onTogglePlay}
+                    onClick={togglePlay}
                     disabled={isLoading}
                     className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-red-600 text-white transition-transform hover:bg-red-700 active:scale-90 disabled:opacity-50'
                 >
@@ -124,7 +120,7 @@ export function MiniPlayer({
                 </button>
 
                 <button
-                    onClick={onNext}
+                    onClick={playNext}
                     className='cursor-pointer text-gray-600 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-500'
                 >
                     <SkipForward className='h-5 w-5 fill-current' />

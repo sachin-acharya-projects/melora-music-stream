@@ -5,6 +5,7 @@ import { QueueReorderItem } from "@/features/player/components/queue-reorder-ite
 import { ShortcutHelp } from "@/features/player/components/shortcut-help"
 import { SongThumb } from "@/shared/ui/song-thumb"
 import { type PlaylistItem, usePlayerStore } from "@/features/player/store"
+import { usePlayerShortcuts } from "@/features/player/hooks/use-player-shortcuts"
 import { useRelatedSongs } from "@/features/player/hooks/use-related-songs"
 import { useTitle } from "@/shared/hooks/use-title"
 import { cn } from "@/shared/lib/cn"
@@ -138,52 +139,7 @@ export default function NowPlaying() {
         [progress, duration, seekTo],
     )
 
-    // Keyboard shortcuts
-    useEffect(() => {
-        const handler = (e: KeyboardEvent) => {
-            const target = e.target as HTMLElement | null
-            if (
-                target &&
-                (target.tagName === "INPUT" ||
-                    target.tagName === "TEXTAREA" ||
-                    target.tagName === "SELECT" ||
-                    target.isContentEditable)
-            ) {
-                return
-            }
-            if (!currentSong) return
-
-            switch (e.key.toLowerCase()) {
-                case " ":
-                    e.preventDefault()
-                    togglePlay()
-                    break
-                case "arrowleft":
-                    seekBy(-10)
-                    break
-                case "arrowright":
-                    seekBy(10)
-                    break
-                case "arrowup":
-                    e.preventDefault()
-                    setVolume(Math.min(1, volume + 0.1))
-                    break
-                case "arrowdown":
-                    e.preventDefault()
-                    setVolume(Math.max(0, volume - 0.1))
-                    break
-                case "n":
-                    playNext()
-                    break
-                case "p":
-                    playPrevious()
-                    break
-            }
-        }
-
-        window.addEventListener("keydown", handler)
-        return () => window.removeEventListener("keydown", handler)
-    }, [currentSong, togglePlay, playNext, playPrevious, seekBy, volume, setVolume])
+    usePlayerShortcuts()
 
     if (!currentSong) {
         return (
