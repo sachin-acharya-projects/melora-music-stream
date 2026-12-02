@@ -1,10 +1,6 @@
 import { API_BASE_URL } from "@/config"
-import { Capacitor } from "@capacitor/core"
-import ExternalBrowser from "@/plugins/external-browser"
-import { http, refreshHttp } from "@/utils/api/http"
+import { http } from "@/utils/api/http"
 import { ENDPOINTS } from "@/utils/api/endpoints"
-
-export const MOBILE_OAUTH_DEEPLINK = "com.melora.app://auth/callback"
 
 export interface User {
     id: string
@@ -52,25 +48,8 @@ export const authService = {
         localStorage.removeItem(REFRESH_TOKEN_KEY)
     },
 
-    loginWithGoogle: async () => {
+    loginWithGoogle: () => {
         const loginUrl = `${API_BASE_URL}${ENDPOINTS.AUTH.LOGIN}`
-        // On mobile the WebView drops the OAuth session cookie on Google's
-        // redirect, so the consent must run in the system browser, which
-        // persists the cookie and returns into the app via the deep link.
-        if (Capacitor.isNativePlatform()) {
-            // API_BASE_URL may be relative (no scheme) on the deployed build,
-            // which is fine for same-origin fetch but unusable as an Android
-            // intent. Build an absolute URL from the WebView's own origin.
-            const absoluteLoginUrl = `${window.location.origin}/api/v1/auth/login`
-            const url = `${absoluteLoginUrl}?redirect=${encodeURIComponent(MOBILE_OAUTH_DEEPLINK)}`
-            try {
-                await ExternalBrowser.open({ url })
-            } catch {
-                // Fallback to the in-app WebView flow if no browser can launch.
-                window.location.href = absoluteLoginUrl
-            }
-            return
-        }
         window.location.href = loginUrl
     },
 
@@ -87,17 +66,4 @@ export const authService = {
         return data
     },
 
-    refreshAccessToken: async (): Promise<TokenResponse> => {
-        const refreshToken = authService.getRefreshToken()
-        if (!refreshToken) {
-            throw new Error("No refresh token")
-        }
-
-        const { data } = await refreshHttp.post<TokenResponse>(ENDPOINTS.AUTH.REFRESH, {
-            refresh_token: refreshToken,
-        })
-
-        authService.setTokens(data.access_token, data.refresh_token)
-        return data
-    },
 }

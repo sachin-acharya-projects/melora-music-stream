@@ -1,25 +1,16 @@
 import { usePlayerStore } from "@/hooks/usePlayer"
-import { Capacitor } from "@capacitor/core"
-import type { PluginListenerHandle } from "@capacitor/core"
 import { useEffect } from "react"
-import { BackgroundAudio, type BackgroundAudioAction } from "@/plugins/background-audio"
 
 const SUPPORTED = typeof navigator !== "undefined" && "mediaSession" in navigator
 const SEEK_STEP_SECONDS = 10
-const isNative = Capacitor.isNativePlatform()
 
 // Bridges the player to the OS media session (lock screen, hardware media
 // keys, browser media controls). Metadata and playback state reflect the
 // store, and media actions are translated back into store actions.
-//
-// On native (Capacitor Android) the web MediaSession API is a no-op for the OS,
-// so a native BackgroundAudio plugin drives a foreground service + MediaSession
-// that keeps the WebView <audio> playing in the background and shows controls.
 export function useMediaSession() {
     const currentSong = usePlayerStore((s) => s.currentSong)
     const isPlaying = usePlayerStore((s) => s.isPlaying)
 
-    // ---- Web / fallback: navigator.mediaSession ----
     useEffect(() => {
         if (!SUPPORTED) return
         if (!currentSong) {
@@ -74,52 +65,5 @@ export function useMediaSession() {
             mediaSession.setActionHandler("seekbackward", null)
             mediaSession.setActionHandler("seekforward", null)
         }
-    }, [])
-
-    // ---- Native: BackgroundAudio foreground service + MediaSession ----
-    useEffect(() => {
-        if (!isNative) return
-        const handler = BackgroundAudio.addListener("action", (e: BackgroundAudioAction) => {
-            const store = usePlayerStore.getState()
-            if (e.action === "play") store.setPlaying(true)
-            else if (e.action === "pause") store.setPlaying(false)
-            else if (e.action === "next") store.playNext()
-            else if (e.action === "previous") store.playPrevious()
-            else if (e.action === "seek" && typeof e.time === "number") store.seekTo(e.time)
-        })
-        return () => {
-            handler.then((h: PluginListenerHandle) => h.remove()).catch(() => {})
-        }
-    }, [])
-
-    useEffect(() => {
-        if (!isNative) return
-        if (!currentSong) {
-            BackgroundAudio.setPlaybackState({ state: "none" }).catch(() => {})
-            return
-        }
-        BackgroundAudio.enable().catch(() => {})
-        BackgroundAudio.setMetadata({
-            title: currentSong.title,
-            artist: currentSong.uploader ?? "",
-        }).catch(() => {})
-    }, [currentSong])
-
-    useEffect(() => {
-        if (!isNative) return
-        BackgroundAudio.setPlaybackState({ state: isPlaying ? "playing" : "paused" }).catch(() => {})
-    }, [isPlaying])
-
-    useEffect(() => {
-        if (!isNative) return
-        const id = setInterval(() => {
-            const s = usePlayerStore.getState()
-            BackgroundAudio.setPositionState({
-                duration: s.duration,
-                position: s.progress,
-                playbackRate: 1,
-            }).catch(() => {})
-        }, 5000)
-        return () => clearInterval(id)
     }, [])
 }

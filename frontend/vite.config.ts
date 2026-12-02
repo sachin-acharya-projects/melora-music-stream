@@ -10,8 +10,8 @@ export default defineConfig({
     // /auth/callback: the browser resolved ./assets/* against /auth/, the
     // server returned index.html (SPA fallback) as text/html, and module
     // scripts / the manifest failed to parse. The app is served from the
-    // domain root (and the Capacitor WebView loads the live site at its root),
-    // so "/" is correct for web and mobile.
+    // domain root,
+    // so "/" is correct.
     base: "/",
     plugins: [
         react(),
