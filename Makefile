@@ -21,14 +21,15 @@ BACKEND_DIR  := $(ROOT_DIR)/backend
 FRONTEND_DIR := $(ROOT_DIR)/frontend
 
 VENV_DIR := $(BACKEND_DIR)/.venv
-BIN_DIR  := $(VENV_DIR)/bin
 
-# Backend Commands
-PIP     := $(BIN_DIR)/pip
-PYTEST  := $(BIN_DIR)/pytest
-UVICORN := $(BIN_DIR)/uvicorn
-RUFF    := $(BIN_DIR)/ruff
-MYPY    := $(BIN_DIR)/mypy
+# Backend commands run through uv (same resolver/lockfile as the Docker image).
+UV      ?= uv
+UV_RUN  := $(UV) run
+PYTEST  := $(UV_RUN) pytest
+UVICORN := $(UV_RUN) uvicorn
+RUFF    := $(UV_RUN) ruff
+MYPY    := $(UV_RUN) mypy
+ALEMBIC := $(UV_RUN) alembic
 
 # Terminal Output
 BLUE   := \033[34m
@@ -79,16 +80,9 @@ help: ## Display available commands
 
 ##@ Environment Setup
 
-.PHONY: env install frontend-install backend-install
+.PHONY: install frontend-install backend-install
 
-$(VENV_DIR): ## Create Python virtual environment
-	@printf "$(INFO) Creating virtual environment...\n"
-	$(PYTHON) -m venv $(VENV_DIR)
-	@printf "$(SUCCESS) Virtual environment created at $(VENV_DIR)\n"
-
-env: $(VENV_DIR) ## Create virtual environment
-
-install: $(VENV_DIR) frontend-install backend-install ## Install all project dependencies
+install: frontend-install backend-install ## Install all project dependencies
 	@echo ""
 	@printf "$(SUCCESS) Installation complete.\n"
 
@@ -104,17 +98,17 @@ backend-install: ## Install backend dependencies
 	@echo ""
 	@printf "$(INFO) Installing backend dependencies...\n"
 	cd $(BACKEND_DIR)
-	$(PIP) install -e .[dev]
+	$(UV) sync --extra dev
 	@printf "$(SUCCESS) Backend dependencies installed.\n"
 
 
 ##@ Development
 
-.PHONY: dev backend-dev frontend-dev
+.PHONY: dev backend-dev worker-dev frontend-dev
 
-dev: ## Run backend and frontend concurrently
+dev: ## Run backend API, background worker and frontend concurrently
 	@printf "$(INFO) Starting full development environment...\n"
-	$(MAKE) -j2 backend-dev frontend-dev
+	$(MAKE) -j3 backend-dev worker-dev frontend-dev
 
 backend-dev: ## Run FastAPI backend server
 	@printf "$(INFO) Starting backend server on port $(PORT)...\n"
@@ -123,6 +117,11 @@ backend-dev: ## Run FastAPI backend server
 		--reload \
 		--host 0.0.0.0 \
 		--port $(PORT)
+
+worker-dev: ## Run the background worker (release refresh + metadata enrichment)
+	@printf "$(INFO) Starting background worker...\n"
+	cd $(BACKEND_DIR)
+	$(UV_RUN) python -m app.workers
 
 frontend-dev: ## Run React frontend development server
 	@printf "$(INFO) Starting frontend development server...\n"
@@ -159,10 +158,9 @@ backend-lint: ## Run backend linters
 	$(RUFF) check .
 
 frontend-lint: ## Run frontend linters
-	@printf "$(INFO) Running ESLint and Stylelint...\n"
+	@printf "$(INFO) Running ESLint...\n"
 	cd $(FRONTEND_DIR)
 	$(NODE_PM) run lint
-	$(NODE_PM) run lint:css
 
 
 ##@ Formatting
@@ -176,6 +174,13 @@ backend-format: ## Format backend code
 	cd $(BACKEND_DIR)
 	$(RUFF) format .
 	$(RUFF) check --fix --select I .
+
+.PHONY: format-check
+format-check: ## Verify formatting without changing files
+	cd $(BACKEND_DIR)
+	$(RUFF) format --check .
+	cd $(FRONTEND_DIR)
+	$(NODE_PM) run format:check
 
 frontend-format: ## Format frontend code
 	@printf "$(INFO) Formatting frontend code...\n"
@@ -192,7 +197,7 @@ typecheck: backend-typecheck frontend-typecheck ## Run all type checkers
 backend-typecheck: ## Run backend type checker
 	@printf "$(INFO) Running MyPy...\n"
 	cd $(BACKEND_DIR)
-	$(MYPY) .
+	$(MYPY) app
 
 frontend-typecheck: ## Run frontend type checker
 	@printf "$(INFO) Running frontend type checker...\n"
@@ -207,22 +212,22 @@ frontend-typecheck: ## Run frontend type checker
 migrate-create: ## Create a new database migration (Usage: make migrate-create MESSAGE="description")
 	@printf "$(INFO) Creating new migration: $(MESSAGE)...\n"
 	cd $(BACKEND_DIR)
-	$(BIN_DIR)/alembic revision --autogenerate -m "$(MESSAGE)"
+	$(ALEMBIC) revision --autogenerate -m "$(MESSAGE)"
 
 migrate-apply: ## Apply all pending migrations
 	@printf "$(INFO) Applying migrations...\n"
 	cd $(BACKEND_DIR)
-	$(BIN_DIR)/alembic upgrade head
+	$(ALEMBIC) upgrade head
 
 migrate-rollback: ## Rollback the last migration
 	@printf "$(INFO) Rolling back last migration...\n"
 	cd $(BACKEND_DIR)
-	$(BIN_DIR)/alembic downgrade -1
+	$(ALEMBIC) downgrade -1
 
 migrate-current: ## Show current migration version
 	@printf "$(INFO) Current migration version:\n"
 	cd $(BACKEND_DIR)
-	$(BIN_DIR)/alembic current
+	$(ALEMBIC) current
 
 
 ##@ Frontend Build
@@ -263,7 +268,7 @@ mobile-build-android: ## Build the release Android App Bundle (AAB)
 ##@ Docker
 
 .PHONY: docker-build-fullstack docker-run-fullstack \
-        docker-build-backend docker-run-backend docker-clean \
+        docker-build-backend docker-clean docker-nuke \
         docker-rebuild-fullstack docker-check docker-redis
 
 docker-build-fullstack: ## Build full-stack Docker image
@@ -278,19 +283,20 @@ docker-build-backend: ## Build backend Docker image
 	@printf "$(INFO) Building backend Docker image...\n"
 	docker build -t $(DOCKER_BACKEND_IMAGE) $(BACKEND_DIR)
 
-docker-run-backend: ## Run backend container via Docker Compose
-	@printf "$(INFO) Starting backend container...\n"
-	BACKEND_PORT=$(PORT) $(COMPOSE) up backend -d
-
 docker-redis: ## Start Redis service only
 	@printf "$(INFO) Starting Redis...\n"
 	$(COMPOSE) up redis -d
 
-docker-clean: ## Stop containers and remove Docker volumes
+docker-clean: ## Stop containers and prune dangling images (keeps data volumes)
 	@printf "$(WARN) Cleaning Docker resources...\n"
-	$(COMPOSE) down -v
-	docker system prune -f
+	$(COMPOSE) down
+	docker image prune -f
 	@printf "$(SUCCESS) Docker cleanup complete.\n"
+
+docker-nuke: ## DANGER: stop containers AND delete volumes (Postgres/Redis data)
+	@printf "$(WARN) This deletes the local Postgres, Redis and media volumes.\n"
+	@read -r -p "Type 'yes' to continue: " ans && [ "$$ans" = "yes" ]
+	$(COMPOSE) down -v
 
 docker-rebuild-fullstack: docker-clean docker-build-fullstack ## Rebuild full-stack Docker image
 	@printf "$(SUCCESS) Full-stack image rebuilt.\n"
@@ -307,10 +313,14 @@ check: backend-check frontend-check ## Run linting, type checking, and tests
 backend-check: ## Run backend linting, type checking, and tests
 	@printf "$(INFO) Running backend checks...\n"
 	$(MAKE) backend-lint backend-typecheck backend-test
+	cd $(BACKEND_DIR)
+	$(RUFF) format --check .
 
 frontend-check: ## Run frontend linting, type checking, and tests
 	@printf "$(INFO) Running frontend checks...\n"
 	$(MAKE) frontend-lint frontend-typecheck frontend-test frontend-build
+	cd $(FRONTEND_DIR)
+	$(NODE_PM) run format:check
 
 
 ##@ Cleanup

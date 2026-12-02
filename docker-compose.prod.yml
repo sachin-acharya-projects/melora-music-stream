@@ -18,12 +18,16 @@
 # =====================================================================
 x-backend-env: &backend-env
   # App
+  ENVIRONMENT: production
   DEBUG: ${DEBUG:-false}
-  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-use-a-random-secret}
+  # Required secrets: compose refuses to start when any of these is unset.
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}
+  SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:?SESSION_SECRET_KEY is required}
   ROOT_ADMIN_EMAIL: ${ROOT_ADMIN_EMAIL:-}
-  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+  FRONTEND_URL: ${FRONTEND_URL:?FRONTEND_URL is required}
   BACKEND_URL: ${BACKEND_URL:-http://localhost:8000}
-  BACKEND_CORS_ORIGINS: '${BACKEND_CORS_ORIGINS:-["*"]}'
+  # JSON list of allowed origins; the backend refuses "*" in production.
+  BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:?BACKEND_CORS_ORIGINS is required}
   # Database (shared homelab Postgres, reached via networks.db_net).
   # The homelab "postgres" service exposes no host port; it is reachable
   # by name on the external db_net network. The app auto-runs
@@ -31,9 +35,9 @@ x-backend-env: &backend-env
   POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
   POSTGRES_PORT: 5432
   POSTGRES_USER: ${POSTGRES_USER:-melora}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-melora}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
   POSTGRES_DB: ${POSTGRES_DB:-melora}
-  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-melora}:${POSTGRES_PASSWORD:-melora}@${POSTGRES_HOST:-postgres}:5432/${POSTGRES_DB:-melora}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-melora}:${POSTGRES_PASSWORD}@${POSTGRES_HOST:-postgres}:5432/${POSTGRES_DB:-melora}
   # Redis
   REDIS_URL: redis://redis:6379/0
   # Storage (mounted from the melora_data volume)
@@ -44,7 +48,7 @@ x-backend-env: &backend-env
   # Google OAuth (required for login)
   GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
   GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/api/v1/auth/google/callback}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?GOOGLE_REDIRECT_URI is required}
 
 services:
   # Redis for caching
@@ -59,18 +63,14 @@ services:
   # Unified Fullstack Container (Frontend + Backend + Nginx)
   melora-fullstack:
     container_name: melora-fullstack
-    image: ${REGISTRY_NAMESPACE:-melora-fullstack:latest}
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ${REGISTRY_NAMESPACE:?REGISTRY_NAMESPACE is required}
     environment: *backend-env
     depends_on:
       redis:
         condition: service_started
     healthcheck:
       # Check through Nginx so this verifies both the frontend proxy and API.
-      # curl is installed in the final full-stack image.
-      test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/openapi.json >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/health >/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5

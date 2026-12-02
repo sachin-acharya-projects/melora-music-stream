@@ -1,27 +1,45 @@
 #!/bin/bash
+# Container entrypoint: runs the FastAPI API, the background worker and nginx.
+# If any of the three exits, the others are stopped and the container exits
+# with that process's status so Docker's restart policy can recover it.
+set -u
 
-# Function to handle cleanup on shutdown
+BACKEND_DIR=/app/backend
+VENV_BIN="$BACKEND_DIR/.venv/bin"
+# Python processes run unprivileged; nginx keeps a root master to bind :80.
+RUN_AS=(setpriv --reuid=melora --regid=melora --init-groups)
+
+PIDS=()
+
 cleanup() {
     echo "Stopping processes..."
-    kill -TERM "$BACKEND_PID" 2>/dev/null
-    exit 0
+    for pid in "${PIDS[@]}"; do
+        kill -TERM "$pid" 2>/dev/null
+    done
+    wait
 }
 
-# Trap termination signals
-trap cleanup SIGTERM SIGINT
+trap 'cleanup; exit 0' SIGTERM SIGINT
 
-# Start FastAPI backend (Uvicorn)
-echo "Starting FastAPI backend on port 8000..."
-cd /app/backend && /app/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 &
-BACKEND_PID=$!
+cd "$BACKEND_DIR" || exit 1
 
-# Start Nginx
+echo "Starting FastAPI backend on 127.0.0.1:8000..."
+"${RUN_AS[@]}" "$VENV_BIN/uvicorn" app.main:app \
+    --host 127.0.0.1 --port 8000 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1 &
+PIDS+=($!)
+
+echo "Starting background worker..."
+"${RUN_AS[@]}" "$VENV_BIN/python" -m app.workers &
+PIDS+=($!)
+
 echo "Starting Nginx on port 80..."
 nginx -g "daemon off;" &
-NGINX_PID=$!
+PIDS+=($!)
 
-# Wait for processes
-wait -n "$BACKEND_PID" "$NGINX_PID"
-
-# Exit with status of the process that exited first
-exit $?
+# Wait for the first process to exit, then stop the rest.
+wait -n "${PIDS[@]}"
+status=$?
+echo "A process exited with status $status; shutting down."
+cleanup
+exit "$status"

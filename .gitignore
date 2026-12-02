@@ -1,8 +1,34 @@
-# Environemnt File
+# Environment files (only the templates are tracked)
 .env
+.env.*
+!.env.example
+OIDC
 
-# Virtual Environment
-.venv
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local backend data (SQLite DBs, caches, downloads, logs)
+*.db
+*.db-shm
+*.db-wal
+backend/cache/
+backend/downloads/
+backend/media/
+backend/logs/
+
+# Node / build output
+node_modules/
+dist/
+
+# Editors / OS
+.DS_Store
+.idea/
 
 # Local asset source (optimized copies live in mobile/src/assets/backgrounds)
 melora-assets/

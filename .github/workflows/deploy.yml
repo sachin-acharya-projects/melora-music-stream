@@ -5,9 +5,18 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
+  # The full lint/typecheck/test suite must pass before anything ships.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
     name: Deploy to the Server
+    needs: ci
     runs-on: ubuntu-latest
 
     # Required for OIDC token exchange with GitHub
@@ -45,8 +54,11 @@ jobs:
       - name: Build and push image to the private registry
         run: |
           IMAGE="${REGISTRY_HOST}/${REGISTRY_IMAGE}"
-          docker build -t "${IMAGE}" .
+          # Also tag with the commit SHA so any deploy can be rolled back to.
+          SHA_IMAGE="${REGISTRY_HOST}/${REGISTRY_IMAGE%:*}:${GITHUB_SHA::12}"
+          docker build -t "${IMAGE}" -t "${SHA_IMAGE}" .
           docker push "${IMAGE}"
+          docker push "${SHA_IMAGE}"
 
       # docker-compose.prod.yml is the only repo file the server needs at
       # runtime (nginx.conf, start.sh etc. are baked into the image at build
@@ -80,9 +92,11 @@ jobs:
             echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}"
             echo "POSTGRES_DB=${{ secrets.POSTGRES_DB || 'melora' }}"
             echo "JWT_SECRET_KEY=${{ secrets.JWT_SECRET_KEY }}"
+            echo "SESSION_SECRET_KEY=${{ secrets.SESSION_SECRET_KEY }}"
             echo "ROOT_ADMIN_EMAIL=${{ secrets.ROOT_ADMIN_EMAIL }}"
             echo "FRONTEND_URL=${{ secrets.FRONTEND_URL || 'http://localhost:8000' }}"
-            echo 'BACKEND_CORS_ORIGINS=${{ secrets.BACKEND_CORS_ORIGINS || '["*"]' }}'
+            # Required: a JSON list of allowed origins, e.g. ["https://music.example.com"].
+            echo 'BACKEND_CORS_ORIGINS=${{ secrets.BACKEND_CORS_ORIGINS }}'
             echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}"
             echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}"
             echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI || 'http://localhost:8000/api/v1/auth/google/callback' }}"
