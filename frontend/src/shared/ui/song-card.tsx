@@ -4,18 +4,20 @@ import { SongThumb } from "@/shared/ui/song-thumb"
 import type { ArtistSong } from "@/shared/types"
 import { Play } from "lucide-react"
 
-interface RecentlyPlayedCardProps {
+interface SongCardProps {
     song: ArtistSong
     onClick: () => void
     className?: string
 }
 
-export function SongCard({ song, onClick, className }: RecentlyPlayedCardProps) {
+export function SongCard({ song, onClick, className }: SongCardProps) {
     return (
-        <div
+        <button
+            type='button'
             onClick={onClick}
+            aria-label={`Play ${song.title || "Unknown Title"} by ${song.uploader || "Unknown Artist"}`}
             className={cn(
-                "dark:bg-card group w-40 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-white transition-all hover:border-red-300 dark:border-white/10",
+                "dark:bg-card group block w-40 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none shrink-0 cursor-pointer overflow-hidden rounded-xl border border-gray-200 bg-white transition-all hover:border-red-300 dark:border-white/10",
                 className,
             )}
         >
@@ -38,6 +40,6 @@ export function SongCard({ song, onClick, className }: RecentlyPlayedCardProps) 
                     {song.uploader || "Unknown Artist"}
                 </p>
             </div>
-        </div>
+        </button>
     )
 }

@@ -1,7 +1,8 @@
 import { SongCard } from "@/shared/ui/song-card"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
 import type { ArtistSong } from "@/shared/types"
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { Spinner } from "@/shared/ui/spinner"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
 
 interface SongSectionProps {
@@ -52,6 +53,7 @@ export function SongSection({
                             onClick={() => scrollBy(-1)}
                             className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
                             title='Scroll left'
+                            aria-label='Scroll left'
                         >
                             <ChevronLeft className='h-4 w-4' />
                         </button>
@@ -59,6 +61,7 @@ export function SongSection({
                             onClick={() => scrollBy(1)}
                             className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
                             title='Scroll right'
+                            aria-label='Scroll right'
                         >
                             <ChevronRight className='h-4 w-4' />
                         </button>
@@ -68,7 +71,7 @@ export function SongSection({
 
             {isLoading ? (
                 <div className='flex justify-center py-10'>
-                    <Loader2 className='h-8 w-8 animate-spin text-red-600' />
+                    <Spinner size='lg' className='text-primary-hover' />
                 </div>
             ) : (
                 <div
