@@ -7,7 +7,7 @@ export function HomeSectionHeading({ title, subtitle }: { title: string; subtitl
                     className='h-9 w-1 shrink-0 self-center rounded-full bg-primary'
                 />
                 <div className='flex flex-col gap-1'>
-                    <h2 className='text-2xl font-bold tracking-tight text-gray-900 dark:text-white'>
+                    <h2 className='text-2xl font-bold tracking-tight text-fg'>
                         {title}
                     </h2>
                     <p className='text-sm text-fg-muted'>{subtitle}</p>

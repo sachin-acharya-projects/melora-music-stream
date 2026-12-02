@@ -45,9 +45,9 @@ export default function ArtistsSuggested() {
 
             <div className='mb-6'>
                 <h1 className='text-2xl font-bold dark:text-white'>
-                    Suggested <span className='text-red-500'>artists</span>
+                    Suggested <span className='text-primary'>artists</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='mt-1 text-sm text-fg-muted'>
                     {total} {total === 1 ? "artist" : "artists"} picked from your listening
                     history. Click any artist to import their music.
                 </p>

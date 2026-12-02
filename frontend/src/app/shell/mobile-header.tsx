@@ -14,9 +14,9 @@ export function MobileHeader() {
     const { canInstall, promptInstall } = usePwaInstall()
 
     return (
-        <header className='fixed inset-x-0 top-0 z-nav flex h-16 items-center justify-between border-b border-gray-200 bg-white/95 px-4 pt-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
+        <header className='fixed inset-x-0 top-0 z-nav flex h-16 items-center justify-between border-b border-line bg-white/95 px-4 pt-safe backdrop-blur-md dark:bg-black/95 md:hidden'>
             <Link to='/' className='flex items-center gap-2' title='Melora'>
-                <span className='flex h-9 w-9 items-center justify-center rounded-full bg-red-500 text-white'>
+                <span className='flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white'>
                     <Music2 className='h-5 w-5' />
                 </span>
                 <span className='text-lg font-bold dark:text-white'>Melora</span>
@@ -26,14 +26,14 @@ export function MobileHeader() {
                 <Link
                     to='/notifications'
                     className={`relative flex h-10 w-10 items-center justify-center rounded-full bg-black/5 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20 ${
-                        unreadCount > 0 ? "ring-2 ring-red-400" : ""
+                        unreadCount > 0 ? "ring-2 ring-brand-400" : ""
                     }`}
                     title='Notifications'
                     aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
                 >
                     <Bell className='h-5 w-5' />
                     {unreadCount > 0 && (
-                        <span className='absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white'>
+                        <span className='absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white'>
                             {unreadCount > 99 ? "99+" : unreadCount}
                         </span>
                     )}

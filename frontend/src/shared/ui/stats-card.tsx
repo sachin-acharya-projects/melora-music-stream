@@ -9,14 +9,14 @@ interface StatsCardProps {
 
 export function StatsCard({ icon: Icon, label, value, hint }: StatsCardProps) {
     return (
-        <div className='dark:bg-card flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
-            <span className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950'>
-                <Icon className='h-6 w-6 text-red-500' />
+        <div className='flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm'>
+            <span className='flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-950'>
+                <Icon className='h-6 w-6 text-primary' />
             </span>
             <div className='min-w-0'>
-                <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>{label}</p>
+                <p className='text-xs font-medium text-fg-muted'>{label}</p>
                 <p className='truncate text-xl font-bold dark:text-white'>{value}</p>
-                {hint && <p className='text-xs text-gray-400'>{hint}</p>}
+                {hint && <p className='text-xs text-ink-400'>{hint}</p>}
             </div>
         </div>
     )

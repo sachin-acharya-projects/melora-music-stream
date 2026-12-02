@@ -64,7 +64,7 @@ export function ProfileCard({ user, onLogout }: { user: User; onLogout: () => vo
                     <button
                         type='button'
                         onClick={onLogout}
-                        className='flex cursor-pointer items-center gap-2 rounded-lg border border-red-200 px-4 py-2 text-red-600 transition-colors hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-900/20'
+                        className='flex cursor-pointer items-center gap-2 rounded-lg border border-brand-200 px-4 py-2 text-primary-hover transition-colors hover:bg-primary-soft dark:border-brand-800 dark:text-brand-400 dark:hover:bg-brand-900/20'
                     >
                         <LogOut className='h-4 w-4' />
                         Sign out

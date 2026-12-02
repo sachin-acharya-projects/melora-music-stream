@@ -35,14 +35,14 @@ export function UpNextList({ onAddToPlaylist }: { onAddToPlaylist: (item: Playli
                         "flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                         isCurrentOffscreen
                             ? "border-brand-200 bg-primary-soft text-primary-hover hover:bg-brand-100 dark:border-primary/20 dark:bg-primary/10 dark:hover:bg-primary/20"
-                            : "border-gray-200 text-gray-500 hover:border-brand-200 hover:text-primary dark:border-white/10 dark:text-gray-400 dark:hover:text-primary",
+                            : "border-line text-fg-muted hover:border-brand-200 hover:text-primary dark:hover:text-primary",
                     )}
                     title='Scroll to current song'
                 >
                     <Target className={cn("h-4 w-4", isCurrentOffscreen && "animate-pulse")} />
                     Now playing
                 </button>
-                <span className='ml-auto text-sm text-gray-500'>{playlist.length} songs</span>
+                <span className='ml-auto text-sm text-ink-500'>{playlist.length} songs</span>
             </div>
 
             <div

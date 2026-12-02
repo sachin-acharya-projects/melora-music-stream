@@ -38,7 +38,7 @@ export function SongResults({
                     >
                         {selectedSongIds.length === songs.length ? "Deselect All" : "Select All"}
                     </button>
-                    <p className='text-sm text-gray-600 dark:text-gray-400' aria-live='polite'>
+                    <p className='text-sm text-ink-600 dark:text-ink-400' aria-live='polite'>
                         {selectedSongIds.length} selected
                     </p>
                 </div>

@@ -41,7 +41,7 @@ export function AlbumResults({
                                 title={`Play ${album.title}`}
                             >
                                 <span className='relative block aspect-square w-full overflow-hidden rounded-lg'>
-                                    <ImageWithFallback src={album.thumbnail} alt={album.title} className='h-full w-full' fallback={<Disc3 className='h-8 w-8 text-gray-400' />} />
+                                    <ImageWithFallback src={album.thumbnail} alt={album.title} className='h-full w-full' fallback={<Disc3 className='h-8 w-8 text-ink-400' />} />
                                     <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                         {playingKey === (album.id ?? album.title) ? (
                                             <Loader2 className='h-6 w-6 animate-spin text-white' />
@@ -53,7 +53,7 @@ export function AlbumResults({
                                 <span className='line-clamp-1 text-sm font-semibold dark:text-white'>
                                     {album.title}
                                 </span>
-                                <span className='line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+                                <span className='line-clamp-1 text-xs text-fg-muted'>
                                     {(album.artists ?? []).join(", ")}
                                     {album.year ? ` · ${album.year}` : ""}
                                 </span>
@@ -66,7 +66,7 @@ export function AlbumResults({
                                     title={isFav ? "Remove from My Albums" : "Add to My Albums"}
                                 >
                                     <Heart
-                                        className={`h-4 w-4 ${isFav ? "fill-current text-red-500" : ""}`}
+                                        className={`h-4 w-4 ${isFav ? "fill-current text-primary" : ""}`}
                                     />
                                 </button>
                                 <Link

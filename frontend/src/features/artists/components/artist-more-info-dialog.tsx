@@ -40,11 +40,11 @@ export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: Artist
         >
                 {info.description && (
                     <section className='mt-2'>
-                        <h4 className='mb-2 text-sm font-semibold text-gray-800 dark:text-gray-100'>
+                        <h4 className='mb-2 text-sm font-semibold text-ink-800 dark:text-ink-100'>
                             About {artistName}
                         </h4>
                         <p
-                            className='text-sm leading-6 whitespace-pre-line text-gray-600 dark:text-gray-300'
+                            className='text-sm leading-6 whitespace-pre-line text-ink-600 dark:text-ink-300'
                             style={
                                 descriptionExpanded
                                     ? undefined
@@ -62,7 +62,7 @@ export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: Artist
                             <button
                                 type='button'
                                 onClick={() => setDescriptionExpanded((expanded) => !expanded)}
-                                className='mt-2 cursor-pointer text-sm font-semibold text-red-600 transition-colors hover:text-red-700 dark:text-red-400'
+                                className='mt-2 cursor-pointer text-sm font-semibold text-primary-hover transition-colors hover:text-primary-active dark:text-brand-400'
                             >
                                 {descriptionExpanded ? "Show less" : "Show more"}
                             </button>
@@ -84,13 +84,13 @@ export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: Artist
                             href={info.channel_url}
                             target='_blank'
                             rel='noopener noreferrer'
-                            className='flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:text-gray-200'
+                            className='flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-200 hover:text-primary-hover dark:text-ink-200'
                         >
                             <span className='flex items-center gap-2'>
-                                <Globe className='h-4 w-4 text-gray-400' />
+                                <Globe className='h-4 w-4 text-ink-400' />
                                 {artistName}
                                 {info.handle && (
-                                    <span className='text-xs text-gray-400'>{info.handle}</span>
+                                    <span className='text-xs text-ink-400'>{info.handle}</span>
                                 )}
                             </span>
                             <ExternalLink className='h-4 w-4 shrink-0' />
@@ -102,7 +102,7 @@ export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: Artist
                             href={link}
                             target='_blank'
                             rel='noopener noreferrer'
-                            className='flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:border-red-200 hover:text-red-600 dark:border-white/10 dark:text-gray-200'
+                            className='flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-200 hover:text-primary-hover dark:text-ink-200'
                         >
                             <span className='truncate'>{link}</span>
                             <ExternalLink className='h-4 w-4 shrink-0' />

@@ -30,11 +30,11 @@ export function ArtistResults({
                                         src={artist.thumbnail}
                                         alt={artist.name}
                                         className='h-28 w-28'
-                                        fallback={<Mic2 className='h-8 w-8 text-gray-400' />}
+                                        fallback={<Mic2 className='h-8 w-8 text-ink-400' />}
                                     />
                                 ) : (
-                                    <span className='flex h-28 w-28 items-center justify-center bg-gray-100 dark:bg-white/10'>
-                                        <Mic2 className='h-8 w-8 text-gray-400' />
+                                    <span className='flex h-28 w-28 items-center justify-center bg-ink-100 dark:bg-white/10'>
+                                        <Mic2 className='h-8 w-8 text-ink-400' />
                                     </span>
                                 )}
                                 <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>

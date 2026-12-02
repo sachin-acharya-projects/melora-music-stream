@@ -21,7 +21,7 @@ export function TopResultCard({
 }: TopResultCardProps) {
     return (
 
-            <div className='dark:bg-card flex items-center gap-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10'>
+            <div className='flex items-center gap-5 rounded-2xl border border-line bg-surface p-5 shadow-sm'>
                 <button
                     type='button'
                     onClick={() => onPlay(top)}
@@ -32,10 +32,10 @@ export function TopResultCard({
                         src={top.thumbnail}
                         alt={top.name ?? top.title ?? ""}
                         className={`h-36 w-36 ${top.type === "artist" ? "rounded-full" : "rounded-xl"}`}
-                        fallback={<Disc3 className='h-12 w-12 text-gray-400' />}
+                        fallback={<Disc3 className='h-12 w-12 text-ink-400' />}
                     />
                     <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
-                        <span className='flex h-12 w-12 items-center justify-center rounded-full bg-red-600 text-white shadow-lg'>
+                        <span className='flex h-12 w-12 items-center justify-center rounded-full bg-primary-hover text-white shadow-lg'>
                             {playingKey === topResultKey("top", top) ? (
                                 <Loader2 className='h-5 w-5 animate-spin' />
                             ) : (
@@ -45,35 +45,35 @@ export function TopResultCard({
                     </span>
                 </button>
                 <div className='min-w-0'>
-                    <p className='text-xs font-medium tracking-wide text-red-500 uppercase'>
+                    <p className='text-xs font-medium tracking-wide text-primary uppercase'>
                         Top result
                     </p>
                     <h2 className='mt-1 truncate text-xl font-bold dark:text-white'>
                         {top.name ?? top.title ?? "Unknown"}
                     </h2>
                     {(top.type === "song" || top.type === "video") && (
-                        <p className='mt-0.5 flex items-center gap-2 truncate text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='mt-0.5 flex items-center gap-2 truncate text-sm text-fg-muted'>
                             <span className='truncate'>{top.uploader}</span>
                             {top.duration ? (
-                                <span className='shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-500 dark:bg-white/10 dark:text-gray-400'>
+                                <span className='shrink-0 rounded bg-ink-100 px-1.5 py-0.5 text-xs font-medium text-fg-muted dark:bg-white/10'>
                                     {formatDuration(top.duration)}
                                 </span>
                             ) : null}
                         </p>
                     )}
                     {top.type === "album" && (
-                        <p className='mt-0.5 truncate text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='mt-0.5 truncate text-sm text-fg-muted'>
                             {(top.artists ?? []).join(", ") || "Album"}
                             {top.year ? ` · ${top.year}` : ""}
                         </p>
                     )}
                     {top.type === "playlist" && (
-                        <p className='mt-0.5 text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='mt-0.5 text-sm text-fg-muted'>
                             Playlist
                         </p>
                     )}
                     {top.type === "artist" && (
-                        <p className='mt-0.5 text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='mt-0.5 text-sm text-fg-muted'>
                             Artist
                         </p>
                     )}
@@ -81,7 +81,7 @@ export function TopResultCard({
                         <button
                             type='button'
                             onClick={() => onPlay(top)}
-                            className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition-all hover:bg-red-700 active:scale-95'
+                            className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-primary-hover px-4 text-sm font-semibold text-white transition-all hover:bg-primary-active active:scale-95'
                         >
                             <Play className='h-4 w-4 fill-current' />
                             Play
@@ -92,7 +92,7 @@ export function TopResultCard({
                                     type='button'
                                     onClick={() => void onQueue(top)}
                                     disabled={!!playingKey}
-                                    className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-gray-100 px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/10 dark:text-gray-200 dark:hover:bg-white/20'
+                                    className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-ink-100 px-3 text-sm font-medium text-ink-700 transition-all hover:bg-ink-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/10 dark:text-ink-200 dark:hover:bg-white/20'
                                     title='Add to queue'
                                 >
                                     {playingKey ===
@@ -107,7 +107,7 @@ export function TopResultCard({
                                     type='button'
                                     onClick={() => void onAddToPlaylist(top)}
                                     disabled={!!playingKey}
-                                    className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-gray-100 px-3 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/10 dark:text-gray-200 dark:hover:bg-white/20'
+                                    className='flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-ink-100 px-3 text-sm font-medium text-ink-700 transition-all hover:bg-ink-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white/10 dark:text-ink-200 dark:hover:bg-white/20'
                                     title='Add to playlist'
                                 >
                                     {playingKey ===

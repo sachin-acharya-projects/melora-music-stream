@@ -42,7 +42,7 @@ export function Avatar({ src, name, size = 40, className = "" }: AvatarProps) {
             aria-label={name || "User avatar"}
             className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${
                 initials
-                    ? "bg-gradient-to-br from-red-500 to-rose-700"
+                    ? "bg-gradient-to-br from-primary to-rose-700"
                     : "bg-neutral-300 dark:bg-neutral-700"
             } ${className}`}
             style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}

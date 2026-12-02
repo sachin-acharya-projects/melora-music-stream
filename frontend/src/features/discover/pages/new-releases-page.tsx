@@ -30,12 +30,12 @@ export default function NewReleases() {
         <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
             <div className='mb-8'>
                 <div className='flex items-center gap-3'>
-                    <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-red-500' />
+                    <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
                     <div>
-                        <h1 className='text-3xl font-bold tracking-tight text-gray-900 dark:text-white'>
-                            New <span className='text-red-500'>Releases</span>
+                        <h1 className='text-3xl font-bold tracking-tight text-fg'>
+                            New <span className='text-primary'>Releases</span>
                         </h1>
-                        <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='mt-1 text-sm text-fg-muted'>
                             Fresh albums and music worth discovering
                         </p>
                     </div>
@@ -74,7 +74,7 @@ export default function NewReleases() {
                                     onClick={() => playAlbum(index)}
                                     disabled={!album.songs.length}
                                     aria-label={`Play ${album.title}`}
-                                    className='absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full bg-red-500 text-white cursor-pointer opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 disabled:hidden'
+                                    className='absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white cursor-pointer opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 disabled:hidden'
                                 >
                                     <Play className='h-5 w-5 fill-current' />
                                 </button>
@@ -83,7 +83,7 @@ export default function NewReleases() {
                                 {album.browse_id ? (
                                     <Link
                                         to={`/albums/${encodeURIComponent(album.browse_id)}`}
-                                        className='line-clamp-2 text-sm font-semibold text-gray-900 hover:text-red-500 dark:text-white'
+                                        className='line-clamp-2 text-sm font-semibold text-fg hover:text-primary'
                                     >
                                         {album.title}
                                     </Link>
@@ -91,12 +91,12 @@ export default function NewReleases() {
                                     <button
                                         type='button'
                                         onClick={() => playAlbum(index)}
-                                        className='line-clamp-2 text-left text-sm font-semibold text-gray-900 hover:text-red-500 dark:text-white'
+                                        className='line-clamp-2 text-left text-sm font-semibold text-fg hover:text-primary'
                                     >
                                         {album.title}
                                     </button>
                                 )}
-                                <p className='mt-1 line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+                                <p className='mt-1 line-clamp-1 text-xs text-fg-muted'>
                                     {album.artists.join(", ") || "Unknown artist"}
                                 </p>
                             </div>

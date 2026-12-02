@@ -32,16 +32,16 @@ export default function ArtistRecentlyPlayed() {
         <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
             <Link
                 to={`/artists/${slug}`}
-                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-ink-500 transition-colors hover:text-primary'
             >
                 <Clock className='h-4 w-4' /> {artist?.name ?? "Artist"}
             </Link>
 
             <div className='mb-6'>
                 <h1 className='text-2xl font-bold dark:text-white'>
-                    Recently played <span className='text-red-500'>by you</span>
+                    Recently played <span className='text-primary'>by you</span>
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='mt-1 text-sm text-fg-muted'>
                     {songs.length} {songs.length === 1 ? "song" : "songs"} from {artist?.name}
                 </p>
             </div>

@@ -35,7 +35,7 @@ export function ArtistCard({
 
     return (
         <div
-            className={`dark:bg-card group relative cursor-pointer rounded-2xl border border-gray-200 bg-white text-center shadow-sm transition-all hover:-translate-y-1 hover:border-red-300 hover:shadow-lg dark:border-white/10 ${compact ? "p-3" : "p-4"}`}
+            className={`group relative cursor-pointer rounded-2xl border border-line bg-surface text-center shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg ${compact ? "p-3" : "p-4"}`}
         >
             <div className={`relative mx-auto aspect-square w-full overflow-hidden rounded-full ${compact ? "max-w-36" : ""}`}>
                 {artist.thumbnail_url ? (
@@ -48,7 +48,7 @@ export function ArtistCard({
                         className='h-full w-full object-cover'
                     />
                 ) : (
-                    <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-400 to-red-600'>
+                    <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-400 to-primary-hover'>
                         <span className='text-4xl font-bold text-white'>
                             {artist.name.charAt(0).toUpperCase()}
                         </span>
@@ -58,7 +58,7 @@ export function ArtistCard({
             </div>
             {artist.is_from_youtube && (
                 <span
-                    className='absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-red-600 shadow-md'
+                    className='absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-primary-hover shadow-md'
                     title='YouTube artist'
                 >
                     <Youtube className='h-3.5 w-3.5 text-white' />
@@ -69,11 +69,11 @@ export function ArtistCard({
                 {artist.name}
             </h3>
             {artist.reason && (
-                <p className='mt-1 inline-block max-w-full truncate rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                <p className='mt-1 inline-block max-w-full truncate rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-medium text-primary-hover dark:bg-brand-950 dark:text-brand-400'>
                     {artist.reason}
                 </p>
             )}
-            <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
+            <p className='mt-1 text-xs text-fg-muted'>
                 {artist.play_count != null
                     ? `${artist.play_count} ${artist.play_count === 1 ? "play" : "plays"}`
                     : artist.subscribers != null
@@ -83,20 +83,20 @@ export function ArtistCard({
                         }`}
             </p>
             {artist.subscribers != null && (
-                <p className='mt-0.5 text-[11px] text-gray-400 dark:text-gray-500'>
+                <p className='mt-0.5 text-[11px] text-fg-subtle'>
                     {artist.follower_count.toLocaleString()}{" "}
                     {artist.follower_count === 1 ? "follower" : "followers"}
                 </p>
             )}
 
             {compact && artist.monthly_listeners != null && artist.monthly_listeners > 0 && (
-                <p className='mt-0.5 text-[11px] text-gray-400 dark:text-gray-500'>
+                <p className='mt-0.5 text-[11px] text-fg-subtle'>
                     {formatCount(artist.monthly_listeners)} monthly listeners
                 </p>
             )}
 
             {artist.is_external && onImport && (
-                <span className='mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-600 dark:bg-red-950 dark:text-red-400'>
+                <span className='mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-primary-hover dark:bg-brand-950 dark:text-brand-400'>
                     {isImporting ? (
                         <Loader2 className='h-3 w-3 animate-spin' />
                     ) : isImported ? (
@@ -128,7 +128,7 @@ export function ArtistCard({
                     disabled={isFollowing}
                     className={`absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
                         artist.is_following
-                            ? "border-red-500 bg-red-600 text-white"
+                            ? "border-primary bg-primary-hover text-white"
                             : "border-white/40 bg-black/40 text-white"
                     }`}
                     title={artist.is_following ? "Unfollow" : "Follow"}

@@ -26,5 +26,5 @@ export const SEVERITY_STYLES: Record<BugReportSeverity, string> = {
     low: "bg-neutral-100 text-neutral-600 dark:bg-white/10 dark:text-neutral-300",
     medium: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400",
     high: "bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-400",
-    critical: "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400",
+    critical: "bg-brand-100 text-primary-active dark:bg-brand-950 dark:text-brand-400",
 }

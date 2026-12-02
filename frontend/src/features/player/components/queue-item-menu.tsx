@@ -31,7 +31,7 @@ export function QueueItemMenu({
                         aria-label={`More actions for ${title}`}
                         title='More actions'
                         className={cn(
-                            "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5",
+                            "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-black/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5",
                             open && "bg-black/5 text-primary dark:bg-white/5",
                         )}
                     >

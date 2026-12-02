@@ -70,7 +70,7 @@ export function PlaylistSelector({
                     <button
                         type='button'
                         onClick={() => setIsOpen(!isOpen)}
-                        className='absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 text-gray-400 hover:text-gray-600 dark:hover:text-white'
+                        className='absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 text-ink-400 hover:text-ink-600 dark:hover:text-white'
                     >
                         <ChevronDown
                             className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -100,7 +100,7 @@ export function PlaylistSelector({
                                 className='flex w-full cursor-pointer items-center justify-between rounded-lg px-4 py-3 text-left text-xs hover:bg-black/5 dark:text-white dark:hover:bg-white/5'
                             >
                                 <span className='truncate capitalize'>{p.name}</span>
-                                {/* <span className='ml-2 shrink-0 text-[9px] font-bold text-gray-400 uppercase'>
+                                {/* <span className='ml-2 shrink-0 text-[9px] font-bold text-ink-400 uppercase'>
                                     Existing
                                 </span> */}
                             </button>

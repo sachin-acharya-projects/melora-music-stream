@@ -16,7 +16,7 @@ export function MobileTabBar() {
     if (location.pathname.startsWith("/admin")) return null
 
     return (
-        <nav aria-label='Primary' className='fixed inset-x-0 bottom-0 z-nav border-t border-gray-200 bg-white/95 pb-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
+        <nav aria-label='Primary' className='fixed inset-x-0 bottom-0 z-nav border-t border-line bg-white/95 pb-safe backdrop-blur-md dark:bg-black/95 md:hidden'>
             <div className='flex items-stretch justify-around'>
                 {TABS.map((tab) => {
                     const active = tab.end
@@ -34,8 +34,8 @@ export function MobileTabBar() {
                                 className={cn(
                                     "flex h-8 w-14 items-center justify-center rounded-full transition-colors",
                                     active
-                                        ? "bg-red-500 text-white"
-                                        : "text-gray-500 dark:text-gray-400",
+                                        ? "bg-primary text-white"
+                                        : "text-fg-muted",
                                 )}
                             >
                                 <Icon className='h-5 w-5' />
@@ -44,8 +44,8 @@ export function MobileTabBar() {
                                 className={cn(
                                     "text-[10px] font-medium",
                                     active
-                                        ? "text-red-500 dark:text-red-400"
-                                        : "text-gray-500 dark:text-gray-400",
+                                        ? "text-primary dark:text-brand-400"
+                                        : "text-fg-muted",
                                 )}
                             >
                                 {tab.label}

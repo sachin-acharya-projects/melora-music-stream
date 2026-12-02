@@ -10,7 +10,7 @@ export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isP
         <>
             <div
                 className={cn(
-                    "relative aspect-square w-full overflow-hidden rounded-3xl shadow-2xl dark:shadow-red-900/10",
+                    "relative aspect-square w-full overflow-hidden rounded-3xl shadow-2xl dark:shadow-brand-900/10",
                     isPlaying && "ring-4 ring-primary/25",
                 )}
             >
@@ -31,7 +31,7 @@ export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isP
                     <h1 className='truncate text-2xl font-bold dark:text-white'>{song.title}</h1>
                     <Link
                         to={`/artists/${slugify(song.uploader)}`}
-                        className='block max-w-full truncate text-lg text-gray-500 transition-colors hover:text-primary dark:text-gray-400'
+                        className='block max-w-full truncate text-lg text-fg-muted transition-colors hover:text-primary'
                         title={`View ${song.uploader}`}
                     >
                         {song.uploader}

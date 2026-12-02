@@ -93,7 +93,7 @@ export function SearchAddDialog({
             className='dark:bg-card flex max-h-[85vh] max-w-xl flex-col shadow-xl'
         >
             <div className='mb-4 flex flex-col gap-1.5'>
-                <span className='text-sm font-medium text-gray-700 dark:text-gray-300'>
+                <span className='text-sm font-medium text-fg-soft'>
                     {lockedTargetId ? "Adding to" : "Add to playlist"}
                 </span>
                 {lockedTargetId ? (
@@ -102,7 +102,7 @@ export function SearchAddDialog({
                         aria-label='Target playlist'
                         value={lockedPlaylist?.name ?? ""}
                         disabled
-                        className='h-11 w-full cursor-default rounded-lg border bg-gray-50 px-3 text-sm opacity-60 dark:border-white/5 dark:bg-black dark:text-white'
+                        className='h-11 w-full cursor-default rounded-lg border bg-ink-50 px-3 text-sm opacity-60 dark:border-white/5 dark:bg-black dark:text-white'
                     />
                 ) : (
                     <PlaylistSelector
@@ -114,7 +114,7 @@ export function SearchAddDialog({
                     />
                 )}
                 {!lockedTargetId && isCreating && (
-                    <p className='flex items-center gap-1.5 text-xs text-gray-500'>
+                    <p className='flex items-center gap-1.5 text-xs text-ink-500'>
                         <Loader2 className='h-3 w-3 animate-spin' /> Creating a new playlist…
                     </p>
                 )}
@@ -127,12 +127,12 @@ export function SearchAddDialog({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder='Search for songs, artists...'
-                    className='h-11 w-full rounded-lg border bg-gray-50 px-3 text-sm dark:border-white/5 dark:bg-black dark:text-white'
+                    className='h-11 w-full rounded-lg border bg-ink-50 px-3 text-sm dark:border-white/5 dark:bg-black dark:text-white'
                 />
                 <button
                     type='submit'
                     disabled={isSearching}
-                    className='flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'
+                    className='flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg bg-primary-hover px-4 text-sm font-medium text-white transition-colors hover:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50'
                 >
                     {isSearching ? (
                         <Loader2 className='h-4 w-4 animate-spin' />
@@ -145,13 +145,13 @@ export function SearchAddDialog({
 
             <div className='flex-1 overflow-y-auto'>
                 {searchError && (
-                    <p className='py-8 text-center text-sm text-red-500'>
+                    <p className='py-8 text-center text-sm text-primary'>
                         Search failed. Please try again.
                     </p>
                 )}
 
                 {!isSearching && !searchError && results.length === 0 && (
-                    <p className='py-8 text-center text-sm text-gray-400'>
+                    <p className='py-8 text-center text-sm text-ink-400'>
                         {query
                             ? "No results found. Try a different search."
                             : "Search the catalog, then add songs to a playlist."}
@@ -174,7 +174,7 @@ export function SearchAddDialog({
                 <button
                     type='button'
                     onClick={onSwitchToImport}
-                    className='mt-4 flex cursor-pointer items-center justify-center gap-2 self-center border-t pt-4 text-sm font-medium text-gray-500 transition-colors hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400'
+                    className='mt-4 flex cursor-pointer items-center justify-center gap-2 self-center border-t pt-4 text-sm font-medium text-fg-muted transition-colors hover:text-primary-hover dark:hover:text-brand-400'
                 >
                     <Import className='h-4 w-4' /> Import from YouTube instead
                 </button>

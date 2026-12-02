@@ -61,12 +61,12 @@ export default function QueuePage() {
     if (queue.length === 0) {
         return (
             <div className='flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center'>
-                <div className='rounded-full bg-gray-100 p-6 dark:bg-white/5'>
-                    <Trash2 className='h-12 w-12 text-gray-400' />
+                <div className='rounded-full bg-ink-100 p-6 dark:bg-white/5'>
+                    <Trash2 className='h-12 w-12 text-ink-400' />
                 </div>
                 <div>
                     <h2 className='text-2xl font-bold dark:text-white'>Your queue is empty</h2>
-                    <p className='text-gray-500'>
+                    <p className='text-ink-500'>
                         Add some songs from the search or playlists to get started.
                     </p>
                 </div>
@@ -116,7 +116,7 @@ export default function QueuePage() {
                     <button
                         type='button'
                         onClick={() => setIsClearDialogOpen(true)}
-                        className='cursor-pointer text-sm font-medium text-red-500 hover:text-red-600'
+                        className='cursor-pointer text-sm font-medium text-primary hover:text-primary-hover'
                     >
                         Clear All
                     </button>

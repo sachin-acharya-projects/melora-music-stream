@@ -25,14 +25,14 @@ export default function ReportedBugsPage() {
     return (
         <div className='mx-auto max-w-3xl px-4 pt-4 pb-40'>
             <div className='mb-8 flex items-center gap-4'>
-                <span className='flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500 text-white'>
+                <span className='flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white'>
                     <Bug className='h-7 w-7' />
                 </span>
                 <div>
                     <h1 className='text-3xl font-bold dark:text-white'>
-                        Reported <span className='text-red-500'>Bugs</span>
+                        Reported <span className='text-primary'>Bugs</span>
                     </h1>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='mt-1 text-sm text-fg-muted'>
                         Track the bug reports you submitted and their status
                     </p>
                 </div>
@@ -40,26 +40,26 @@ export default function ReportedBugsPage() {
 
             <QueryState query={reportsQuery}>
             {reports.length === 0 ? (
-                <div className='dark:bg-card flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white py-16 text-center dark:border-white/10'>
-                    <span className='flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Bug className='h-7 w-7 text-red-500' />
+                <div className='flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface py-16 text-center'>
+                    <span className='flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-950'>
+                        <Bug className='h-7 w-7 text-primary' />
                     </span>
-                    <p className='text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='text-sm text-fg-muted'>
                         You haven't reported any bugs yet
                     </p>
-                    <p className='text-xs text-gray-400 dark:text-gray-500'>
+                    <p className='text-xs text-fg-subtle'>
                         Use the red "Report a bug" button at the bottom-right of any page.
                     </p>
                 </div>
             ) : (
                 <>
-                    <div className='dark:bg-card overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-white/10'>
-                        <div className='flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-white/10'>
-                            <span className='text-sm text-gray-500 dark:text-gray-400'>
+                    <div className='overflow-hidden rounded-2xl border border-line bg-surface'>
+                        <div className='flex items-center justify-between border-b border-line px-4 py-3'>
+                            <span className='text-sm text-fg-muted'>
                                 {reports.length} report{reports.length === 1 ? "" : "s"}
                             </span>
                         </div>
-                        <div className='divide-y divide-gray-100 dark:divide-white/5'>
+                        <div className='divide-y divide-ink-100 dark:divide-white/5'>
                             {reports.map((report) => (
                                 <BugReportListItem
                                     key={report.id}
@@ -73,7 +73,7 @@ export default function ReportedBugsPage() {
                     <div className='mt-6 flex justify-center'>
                         <button
                             onClick={() => navigate("/")}
-                            className='cursor-pointer rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:border-red-300 dark:border-white/10 dark:bg-black dark:text-gray-300'
+                            className='cursor-pointer rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-medium text-fg-soft transition-colors hover:border-brand-300 dark:bg-black'
                         >
                             Back to browsing
                         </button>

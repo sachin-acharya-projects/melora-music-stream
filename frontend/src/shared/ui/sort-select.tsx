@@ -60,7 +60,7 @@ export function SortSelect({ value, onChange, options, className, disabled = fal
                 aria-expanded={isOpen}
                 layout
                 transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
-                className='dark:bg-card flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-white px-3 text-sm font-medium shadow-sm transition-colors hover:border-red-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                className='flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-surface px-3 text-sm font-medium shadow-sm transition-colors hover:border-brand-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
             >
                 <span className='truncate'>
                     <AnimatePresence mode='popLayout' initial={false}>
@@ -77,7 +77,7 @@ export function SortSelect({ value, onChange, options, className, disabled = fal
                     </AnimatePresence>
                 </span>
                 <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${
+                    className={`h-4 w-4 shrink-0 text-ink-400 transition-transform ${
                         isOpen ? "rotate-180" : ""
                     }`}
                 />
@@ -115,8 +115,8 @@ export function SortSelect({ value, onChange, options, className, disabled = fal
                                     }}
                                     className={`flex w-full cursor-pointer items-center justify-between gap-6 rounded-lg px-3 py-2 text-left text-sm whitespace-nowrap transition-colors ${
                                         isSelected
-                                            ? "bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400"
-                                            : "text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5"
+                                            ? "bg-primary-soft text-primary-hover dark:bg-primary/10 dark:text-brand-400"
+                                            : "text-ink-700 hover:bg-ink-50 dark:text-ink-200 dark:hover:bg-white/5"
                                     }`}
                                 >
                                     {option.label}

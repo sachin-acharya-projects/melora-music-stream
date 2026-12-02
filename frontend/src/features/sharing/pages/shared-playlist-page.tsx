@@ -53,16 +53,16 @@ export default function SharedPlaylistPage() {
     if (isError || !playlist) {
         return (
             <div className='flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center'>
-                <Music2 className='h-12 w-12 text-red-500' />
-                <h1 className='text-2xl font-bold text-gray-900 dark:text-white'>
+                <Music2 className='h-12 w-12 text-primary' />
+                <h1 className='text-2xl font-bold text-fg'>
                     Playlist not found
                 </h1>
-                <p className='max-w-md text-gray-500 dark:text-gray-400'>
+                <p className='max-w-md text-fg-muted'>
                     This share link is invalid or has been revoked by the owner.
                 </p>
                 <Link
                     to='/'
-                    className='rounded-lg bg-red-500 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-600'
+                    className='rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-hover'
                 >
                     Go to Melora
                 </Link>
@@ -73,10 +73,10 @@ export default function SharedPlaylistPage() {
     return (
         <div className='mx-auto flex min-h-screen w-full max-w-3xl flex-col px-4 py-10'>
             <header className='mb-8'>
-                <h1 className='text-3xl font-bold text-gray-900 dark:text-white'>
+                <h1 className='text-3xl font-bold text-fg'>
                     {playlist.name}
                 </h1>
-                <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                <p className='mt-1 text-sm text-fg-muted'>
                     {songs.length} {songs.length === 1 ? "song" : "songs"} ·{" "}
                     {formatDuration(totalDuration)}
                 </p>
@@ -89,13 +89,13 @@ export default function SharedPlaylistPage() {
             </ul>
 
             {songs.length === 0 && (
-                <p className='text-center text-sm text-gray-500 dark:text-gray-400'>
+                <p className='text-center text-sm text-fg-muted'>
                     This playlist is empty.
                 </p>
             )}
 
-            <footer className='mt-10 text-center text-xs text-gray-400 dark:text-gray-600'>
-                <Link to='/' className='hover:text-gray-600 dark:hover:text-gray-300'>
+            <footer className='mt-10 text-center text-xs text-ink-400 dark:text-ink-600'>
+                <Link to='/' className='hover:text-ink-600 dark:hover:text-ink-300'>
                     Shared via Melora
                 </Link>
             </footer>

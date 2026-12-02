@@ -39,7 +39,7 @@ export default function ArtistAlbum() {
         <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
             <Link
                 to={`/artists/${slug}`}
-                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-ink-500 transition-colors hover:text-primary'
             >
                 <ChevronLeft className='h-4 w-4' /> {artist?.name ?? "Artist"}
             </Link>
@@ -76,19 +76,19 @@ export default function ArtistAlbum() {
                                         className='h-44 w-44 rounded-2xl object-cover shadow-lg sm:h-56 sm:w-56'
                                     />
                                 ) : (
-                                    <div className='flex h-44 w-44 items-center justify-center rounded-2xl bg-gradient-to-br from-red-400 to-red-600 shadow-lg sm:h-56 sm:w-56'>
+                                    <div className='flex h-44 w-44 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-primary-hover shadow-lg sm:h-56 sm:w-56'>
                                         <Disc3 className='h-16 w-16 text-white' />
                                     </div>
                                 )}
                             </div>
                             <div className='min-w-0 flex-1 text-center sm:text-left'>
-                                <p className='text-xs font-medium tracking-wide text-red-500 uppercase'>
+                                <p className='text-xs font-medium tracking-wide text-primary uppercase'>
                                     Album
                                 </p>
                                 <h1 className='m-0 text-3xl leading-none font-bold capitalize dark:text-white'>
                                     {album.name}
                                 </h1>
-                                <p className='mt-2 text-sm text-gray-500 dark:text-gray-400'>
+                                <p className='mt-2 text-sm text-fg-muted'>
                                     {songs.length} {songs.length === 1 ? "song" : "songs"}
                                 </p>
                             </div>

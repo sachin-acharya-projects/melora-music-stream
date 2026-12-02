@@ -71,7 +71,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
             accumulated += word.length + 1
             const isWordActive = progress >= wordStart
             return (
-                <span key={index} className={cn(isWordActive && "font-bold text-red-500")}>
+                <span key={index} className={cn(isWordActive && "font-bold text-primary")}>
                     {word}
                     {index < words.length - 1 ? " " : ""}
                 </span>
@@ -82,8 +82,8 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isLoading) {
         return (
             <div className='flex flex-col items-center gap-3 py-16'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-600' />
-                <p className='text-sm text-gray-500 dark:text-gray-400'>Loading lyrics...</p>
+                <Loader2 className='h-8 w-8 animate-spin text-primary-hover' />
+                <p className='text-sm text-fg-muted'>Loading lyrics...</p>
             </div>
         )
     }
@@ -91,11 +91,11 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isError || lines.length === 0) {
         return (
             <div className='flex flex-col items-center gap-2 py-16 text-center'>
-                <Music2 className='h-8 w-8 text-gray-400' />
-                <p className='text-sm font-medium text-gray-500 dark:text-gray-400'>
+                <Music2 className='h-8 w-8 text-ink-400' />
+                <p className='text-sm font-medium text-fg-muted'>
                     No lyrics found
                 </p>
-                <p className='text-xs text-gray-400'>Lyrics couldn't be found for this track.</p>
+                <p className='text-xs text-ink-400'>Lyrics couldn't be found for this track.</p>
             </div>
         )
     }
@@ -111,16 +111,16 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                         <Captions className='h-3 w-3' /> Auto-generated captions
                     </span>
                 ) : (
-                    <p className='text-xs font-medium text-gray-500 dark:text-gray-400'>
+                    <p className='text-xs font-medium text-fg-muted'>
                         {synced ? "Synced lyrics" : "Lyrics · approximate sync"}
                     </p>
                 )}
-                <p className='text-xs text-gray-400'>{song.uploader}</p>
+                <p className='text-xs text-ink-400'>{song.uploader}</p>
             </div>
 
             <div
                 ref={containerRef}
-                className='flex max-h-[55vh] scrollbar-thin scrollbar-thumb-gray-200 flex-col gap-3 overflow-y-auto px-1 py-2 dark:scrollbar-thumb-white/10'
+                className='flex max-h-[55vh] scrollbar-thin scrollbar-thumb-ink-200 flex-col gap-3 overflow-y-auto px-1 py-2 dark:scrollbar-thumb-white/10'
             >
                 {timedLines.map((line, index) => {
                     const isActive = index === activeIndex
@@ -142,10 +142,10 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                                 className={cn(
                                     "w-full text-left text-base leading-relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-text",
                                     isActive
-                                        ? "font-medium text-gray-700 dark:text-gray-100"
+                                        ? "font-medium text-ink-700 dark:text-ink-100"
                                         : seekable
-                                          ? "cursor-pointer text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-                                          : "text-gray-500 dark:text-gray-400",
+                                          ? "cursor-pointer text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
+                                          : "text-fg-muted",
                                 )}
                             >
                                 {isActive ? renderWords(line.text, lineTime, lineEnd) : line.text}

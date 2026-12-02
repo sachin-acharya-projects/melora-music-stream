@@ -41,7 +41,7 @@ export function ArtistSection({
                     {viewAllHref && (
                         <Link
                             to={viewAllHref}
-                            className='mr-2 flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-red-600 transition-colors hover:text-red-700 dark:text-red-400'
+                            className='mr-2 flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-primary-hover transition-colors hover:text-primary-active dark:text-brand-400'
                         >
                             View All
                         </Link>
@@ -49,7 +49,7 @@ export function ArtistSection({
                     <button
                         type='button'
                         onClick={() => scrollBy(-1)}
-                        className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
+                        className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-surface shadow-sm transition-colors hover:border-brand-200 dark:border-white/10 dark:text-white'
                         title='Scroll left'
                         aria-label={`Scroll ${title} left`}
                     >
@@ -58,7 +58,7 @@ export function ArtistSection({
                     <button
                         type='button'
                         onClick={() => scrollBy(1)}
-                        className='dark:bg-card flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-white shadow-sm transition-colors hover:border-red-200 dark:border-white/10 dark:text-white'
+                        className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-surface shadow-sm transition-colors hover:border-brand-200 dark:border-white/10 dark:text-white'
                         title='Scroll right'
                         aria-label={`Scroll ${title} right`}
                     >

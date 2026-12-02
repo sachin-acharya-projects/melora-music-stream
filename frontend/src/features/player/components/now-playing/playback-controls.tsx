@@ -6,9 +6,9 @@ import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lu
 
 const TOGGLE = "cursor-pointer rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 const TOGGLE_ON = "bg-primary-soft text-primary-hover dark:bg-primary/10"
-const TOGGLE_OFF = "text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5"
+const TOGGLE_OFF = "text-ink-400 hover:bg-ink-100 dark:hover:bg-white/5"
 const SKIP =
-    "cursor-pointer rounded-full text-gray-600 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:text-gray-400 dark:hover:text-primary"
+    "cursor-pointer rounded-full text-ink-600 hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:text-ink-400 dark:hover:text-primary"
 
 export function PlaybackControls() {
     const isPlaying = usePlayerStore((s) => s.isPlaying)
@@ -57,7 +57,7 @@ export function PlaybackControls() {
                     type='button'
                     onClick={togglePlay}
                     aria-label={isPlaying ? "Pause" : "Play"}
-                    className='flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-primary-hover text-white shadow-xl shadow-red-600/20 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
+                    className='flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-primary-hover text-white shadow-xl shadow-primary-hover/20 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
                 >
                     {isPlaying ? (
                         <Pause className='h-10 w-10 fill-current' />

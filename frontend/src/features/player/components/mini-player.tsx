@@ -9,7 +9,7 @@ import { Link } from "react-router-dom"
 
 const RING = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 const SKIP = cn(
-    "cursor-pointer rounded-full text-gray-600 hover:text-primary-hover dark:text-gray-400 dark:hover:text-primary",
+    "cursor-pointer rounded-full text-ink-600 hover:text-primary-hover dark:text-ink-400 dark:hover:text-primary",
     RING,
 )
 
@@ -54,7 +54,7 @@ export function MiniPlayer({
                                 )}
                             />
                         ) : (
-                            <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20' />
+                            <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 via-purple-500/20 to-blue-500/20' />
                         )}
                         {isLoading && (
                             <div className='absolute inset-0 flex items-center justify-center'>
@@ -74,7 +74,7 @@ export function MiniPlayer({
                         <Link
                             to={`/artists/${slugify(currentSong.uploader)}`}
                             className={cn(
-                                "relative z-10 block max-w-full truncate text-xs text-gray-500 transition-colors hover:text-primary dark:text-gray-400",
+                                "relative z-10 block max-w-full truncate text-xs text-fg-muted transition-colors hover:text-primary",
                                 RING,
                             )}
                             title={`View ${currentSong.uploader}`}
@@ -88,7 +88,7 @@ export function MiniPlayer({
                     onClick={stop}
                     aria-label='Close player'
                     className={cn(
-                        "cursor-pointer rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5",
+                        "cursor-pointer rounded-full p-1 text-ink-400 hover:bg-ink-100 dark:hover:bg-white/5",
                         RING,
                     )}
                 >
@@ -106,7 +106,7 @@ export function MiniPlayer({
                         RING,
                         repeatMode !== "none"
                             ? "text-primary"
-                            : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200",
+                            : "text-ink-400 hover:text-ink-600 dark:hover:text-ink-200",
                     )}
                 >
                     {repeatMode === "one" ? <Repeat1 className='h-4 w-4' /> : <Repeat className='h-4 w-4' />}
@@ -149,9 +149,9 @@ export function MiniPlayer({
                     aria-label='Seek'
                     aria-valuetext={`${formatDuration(progress)} of ${formatDuration(duration)}`}
                     onChange={(e) => onSeek(parseFloat(e.target.value))}
-                    className='h-1 w-full cursor-pointer appearance-none rounded-full bg-gray-200 accent-red-600 dark:bg-white/10'
+                    className='h-1 w-full cursor-pointer appearance-none rounded-full bg-ink-200 accent-primary-hover dark:bg-white/10'
                 />
-                <div className='mt-2 flex justify-between text-[10px] font-medium text-gray-500'>
+                <div className='mt-2 flex justify-between text-[10px] font-medium text-ink-500'>
                     <span>{formatDuration(progress)}</span>
                     <span>{formatDuration(duration)}</span>
                 </div>

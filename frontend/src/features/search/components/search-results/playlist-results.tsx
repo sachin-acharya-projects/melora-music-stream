@@ -30,7 +30,7 @@ export function PlaylistResults({
                             title={`Play ${playlist.title}`}
                         >
                             <span className='relative block aspect-square w-full overflow-hidden rounded-lg'>
-                                <ImageWithFallback src={playlist.thumbnail} alt={playlist.title} className='h-full w-full' fallback={<ListMusic className='h-8 w-8 text-gray-400' />} />
+                                <ImageWithFallback src={playlist.thumbnail} alt={playlist.title} className='h-full w-full' fallback={<ListMusic className='h-8 w-8 text-ink-400' />} />
                                 <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                     {playingKey === (playlist.id ?? playlist.title) ? (
                                         <Loader2 className='h-6 w-6 animate-spin text-white' />
@@ -42,7 +42,7 @@ export function PlaylistResults({
                             <span className='line-clamp-1 text-sm font-semibold dark:text-white'>
                                 {playlist.title}
                             </span>
-                            <span className='text-xs text-gray-500 dark:text-gray-400'>
+                            <span className='text-xs text-fg-muted'>
                                 {playlist.song_count ?? ""}
                                 {playlist.song_count ? " songs" : ""}
                             </span>

@@ -8,7 +8,7 @@ import { ListPlus, Play, Sparkles } from "lucide-react"
 import { toast } from "react-toastify"
 
 const ICON_BUTTON =
-    "cursor-pointer rounded-full p-1.5 text-gray-400 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    "cursor-pointer rounded-full p-1.5 text-ink-400 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 
 function playRelated(songs: Song[], index: number) {
     if (songs.length === 0) return
@@ -39,7 +39,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
         >
             <section
                 aria-labelledby='related-songs-heading'
-                className='flex flex-col gap-3 border-t border-gray-200 pt-6 dark:border-white/10'
+                className='flex flex-col gap-3 border-t border-line pt-6'
             >
                 <div className='flex items-center justify-between gap-3'>
                     <div className='flex items-center gap-2'>
@@ -47,7 +47,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                         <div className='flex flex-col gap-0.5'>
                             <h3
                                 id='related-songs-heading'
-                                className='text-sm font-bold text-gray-900 dark:text-white'
+                                className='text-sm font-bold text-fg'
                             >
                                 Play something similar
                             </h3>
@@ -67,7 +67,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                     {songs.map((song, index) => (
                         <li
                             key={song.id}
-                            className='group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-gray-50 dark:hover:bg-white/5'
+                            className='group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-ink-50 dark:hover:bg-white/5'
                         >
                             <div className='h-10 w-10 shrink-0 overflow-hidden rounded-lg'>
                                 <SongThumb song={song} />
@@ -78,7 +78,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                                 </p>
                                 <p className='truncate text-xs text-fg-muted'>{song.uploader}</p>
                             </div>
-                            <span className='text-xs text-gray-400'>
+                            <span className='text-xs text-ink-400'>
                                 {formatDuration(song.duration)}
                             </span>
                             <button

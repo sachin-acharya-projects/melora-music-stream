@@ -13,12 +13,12 @@ export default function MyAlbums() {
     return (
         <div className='mx-auto w-full max-w-none px-4 pt-4 pb-40'>
             <div className='mb-6 flex items-center gap-3'>
-                <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-red-500' />
+                <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
                 <div>
                     <h1 className='text-3xl font-bold tracking-tight dark:text-white'>
-                        My <span className='text-red-500'>Albums</span>
+                        My <span className='text-primary'>Albums</span>
                     </h1>
-                    <p className='mt-1 text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='mt-1 text-sm text-fg-muted'>
                         Albums you have saved to your library
                     </p>
                 </div>
@@ -27,17 +27,17 @@ export default function MyAlbums() {
             <QueryState
                 query={favoritesQuery}
                 loading={
-                    <p className='py-8 text-sm text-gray-500 dark:text-gray-400'>
+                    <p className='py-8 text-sm text-fg-muted'>
                         Loading your albums…
                     </p>
                 }
             >
             {!favorites || favorites.length === 0 ? (
                 <div className='flex flex-col items-center gap-3 py-16 text-center'>
-                    <Music2 className='h-10 w-10 text-gray-400' />
+                    <Music2 className='h-10 w-10 text-ink-400' />
                     <div className='flex flex-col gap-1'>
                         <p className='font-medium dark:text-white'>No albums yet</p>
-                        <p className='text-sm text-gray-500 dark:text-gray-400'>
+                        <p className='text-sm text-fg-muted'>
                             Favorite an album from search to keep it here.
                         </p>
                     </div>
@@ -62,15 +62,15 @@ export default function MyAlbums() {
                                                 className='h-full w-full object-cover'
                                             />
                                         ) : (
-                                            <span className='flex h-full w-full items-center justify-center bg-gray-100 dark:bg-white/10'>
-                                                <Music2 className='h-8 w-8 text-gray-400' />
+                                            <span className='flex h-full w-full items-center justify-center bg-ink-100 dark:bg-white/10'>
+                                                <Music2 className='h-8 w-8 text-ink-400' />
                                             </span>
                                         )}
                                     </span>
                                     <span className='line-clamp-1 text-sm font-semibold dark:text-white'>
                                         {album.title}
                                     </span>
-                                    <span className='line-clamp-1 text-xs text-gray-500 dark:text-gray-400'>
+                                    <span className='line-clamp-1 text-xs text-fg-muted'>
                                         {album.artist_name ?? ""}
                                         {album.year ? ` · ${album.year}` : ""}
                                     </span>
@@ -82,7 +82,7 @@ export default function MyAlbums() {
                                     title='Remove from My Albums'
                                     aria-label={`Remove ${album.title} from My Albums`}
                                 >
-                                    <Heart className='h-4 w-4 fill-current text-red-500' />
+                                    <Heart className='h-4 w-4 fill-current text-primary' />
                                 </button>
                             </div>
                         )
