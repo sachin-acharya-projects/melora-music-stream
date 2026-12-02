@@ -22,8 +22,7 @@ def register_artist_via_plays(
     db: Session, user_id: str, uploader: str, *, plays: int = 3
 ) -> None:
     for i in range(plays):
-        HistoryService.record_listen(
-            db,
+        HistoryService(db).record_listen(
             user_id=user_id,
             data=HistoryRecordCreate(
                 song=Song(
@@ -68,8 +67,7 @@ def test_artist_registered_after_three_plays(
     make_artist(db, "Radiohead")
 
     for i in range(2):
-        HistoryService.record_listen(
-            db,
+        HistoryService(db).record_listen(
             user_id=test_user.id,
             data=HistoryRecordCreate(
                 song=Song(
@@ -84,8 +82,7 @@ def test_artist_registered_after_three_plays(
     response = client.get("/api/v1/artists/", headers=auth_headers)
     assert response.json()["total"] == 0
 
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id=test_user.id,
         data=HistoryRecordCreate(
             song=Song(id="vid3", title="Creep 3", uploader="Radiohead", thumbnail="")
@@ -295,8 +292,7 @@ def test_featured_artists(
 
     top_artist = make_artist(db, "Top Artist")
     for i in range(3):
-        HistoryService.record_listen(
-            db,
+        HistoryService(db).record_listen(
             user_id=test_user.id,
             data=HistoryRecordCreate(
                 song=Song(
@@ -528,8 +524,7 @@ def test_artist_recently_played(
         Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),
     )
     ArtistCatalogService(db).sync_song_artists(db_song)
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id=test_user.id,
         data=HistoryRecordCreate(
             song=Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),

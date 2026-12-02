@@ -3,11 +3,10 @@ from __future__ import annotations
 from logging import getLogger
 from typing import TYPE_CHECKING
 
-from sqlalchemy import func
-
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.features.users.models import UserModel, UserRole
+from app.features.users.models import UserRole
+from app.features.users.repository import UserRepository
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -31,7 +30,7 @@ def ensure_admin_role(db: Session, email: str) -> str:
     if not lookup:
         return "not_found"
 
-    user = db.query(UserModel).filter(func.lower(UserModel.email) == lookup).first()
+    user = UserRepository(db).get_by_email_ci(lookup)
     if user is None:
         return "not_found"
     if user.role == UserRole.ADMIN.value:

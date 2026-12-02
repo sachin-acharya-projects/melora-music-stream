@@ -4,14 +4,16 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.features.admin.service import AdminService
-from app.features.artists.models import ArtistModel
+from app.features.admin.artist_import import BatchArtistImporter
+from app.features.admin.schemas import BatchImportItem
 from app.features.artists.catalog import ArtistCatalogService
+from app.features.artists.models import ArtistModel
 from app.features.auth.service import AuthService
 from app.features.songs.models import SongModel
 from app.features.songs.schemas import Song
 from app.features.songs.service import SongService
 from app.features.users.models import UserModel, UserRole
+from app.integrations.youtube.ytdlp import YouTubeError, youtube_service
 
 
 def make_artist(db: Session, name: str) -> ArtistModel:
@@ -162,17 +164,16 @@ def test_artists_require_admin(
 def test_batch_import_aggregates_results(
     client, db: Session, admin_headers: dict[str, str], monkeypatch
 ) -> None:
-    def fake_import_one(item: str, *, thumbnail: str | None) -> dict[str, Any]:
+    def fake_import_one(
+        self: BatchArtistImporter, item: str, *, thumbnail: str | None
+    ) -> BatchImportItem:
         if item == "fail":
-            return {"input": item, "status": "failed", "message": "Import failed"}
-        return {
-            "input": item,
-            "status": "imported",
-            "name": item,
-            "channel_id": "UC" + item,
-        }
+            return BatchImportItem(input=item, status="failed", message="Import failed")
+        return BatchImportItem(
+            input=item, status="imported", name=item, channel_id="UC" + item
+        )
 
-    monkeypatch.setattr(AdminService, "_import_one_artist", fake_import_one)
+    monkeypatch.setattr(BatchArtistImporter, "import_one", fake_import_one)
     response = client.post(
         "/api/v1/admin/artists/batch-import",
         headers=admin_headers,
@@ -183,6 +184,18 @@ def test_batch_import_aggregates_results(
     assert data["total"] == 3
     assert data["imported"] == 2
     assert data["failed"] == 1
+    assert data["already_exists"] == 0
+    assert data["items"][1] == {
+        "input": "fail",
+        "status": "failed",
+        "message": "Import failed",
+    }
+    assert data["items"][0] == {
+        "input": "A",
+        "status": "imported",
+        "name": "A",
+        "channel_id": "UCA",
+    }
 
 
 def test_batch_import_requires_admin(
@@ -198,17 +211,16 @@ def test_batch_import_requires_admin(
 
 def test_resolve_channel_direct_id(monkeypatch) -> None:
     fake_metadata = lambda channel_id: {"name": "Daft Punk"}  # noqa: E731
-    monkeypatch.setattr(
-        "app.features.admin.service.youtube_service.get_channel_metadata", fake_metadata
-    )
-    channel_id, name = AdminService._resolve_channel("UC1234567890123456789012")
+    monkeypatch.setattr(youtube_service, "get_channel_metadata", fake_metadata)
+    channel_id, name = BatchArtistImporter().resolve_channel("UC1234567890123456789012")
     assert channel_id == "UC1234567890123456789012"
     assert name == "Daft Punk"
 
 
 def test_resolve_channel_by_search(monkeypatch) -> None:
     monkeypatch.setattr(
-        "app.features.admin.service.youtube_service.search_artists",
+        youtube_service,
+        "search_artists",
         lambda query, limit=1: [
             {
                 "channel_id": "UCabc",
@@ -219,9 +231,17 @@ def test_resolve_channel_by_search(monkeypatch) -> None:
             }
         ],
     )
-    channel_id, name = AdminService._resolve_channel("daft punk")
+    channel_id, name = BatchArtistImporter().resolve_channel("daft punk")
     assert channel_id == "UCabc"
     assert name == "Daft Punk"
+
+
+def test_resolve_channel_search_failure_is_unresolved(monkeypatch) -> None:
+    def boom(query: str, limit: int = 1) -> list[dict[str, Any]]:
+        raise YouTubeError("offline")
+
+    monkeypatch.setattr(youtube_service, "search_artists", boom)
+    assert BatchArtistImporter().resolve_channel("daft punk") == (None, "")
 
 
 def test_import_one_artist_already_exists(db: Session, monkeypatch) -> None:
@@ -231,47 +251,57 @@ def test_import_one_artist_already_exists(db: Session, monkeypatch) -> None:
     )
     db.commit()
     monkeypatch.setattr(
-        "app.features.admin.service.SessionLocal",
-        lambda: db,
+        BatchArtistImporter,
+        "resolve_channel",
+        lambda self, item: (channel_id, "Daft Punk"),
     )
-    monkeypatch.setattr(
-        AdminService,
-        "_resolve_channel",
-        lambda item: (channel_id, "Daft Punk"),
+    result = BatchArtistImporter(session_factory=lambda: db).import_one(
+        "Daft Punk", thumbnail=None
     )
-    result = AdminService._import_one_artist("Daft Punk", thumbnail=None)
-    assert result["status"] == "already_exists"
+    assert result.status == "already_exists"
 
 
 def test_import_one_artist_imports(monkeypatch) -> None:
     class _FakeDB:
-        def __enter__(self) -> "_FakeDB":
-            return self
-
-        def __exit__(self, *args: Any) -> None:
-            return None
-
         def close(self) -> None:
             return None
 
-    fake_db = _FakeDB()
-    monkeypatch.setattr("app.features.admin.service.SessionLocal", lambda: fake_db)
     monkeypatch.setattr(
-        AdminService,
-        "_resolve_channel",
-        lambda item: ("UCnew", "Daft Punk"),
+        BatchArtistImporter,
+        "resolve_channel",
+        lambda self, item: ("UCnew", "Daft Punk"),
     )
     monkeypatch.setattr(
-        "app.features.admin.service.ArtistRepository.get_by_youtube_channel_id",
+        "app.features.admin.artist_import.ArtistRepository.get_by_youtube_channel_id",
         lambda self, channel_id: None,
     )
     monkeypatch.setattr(
-        "app.features.admin.service.YouTubeArtistService.import_artist",
+        "app.features.admin.artist_import.YouTubeArtistService.import_artist",
         lambda self, data: {"slug": "daft-punk", "id": "x"},
     )
 
-    result = AdminService._import_one_artist("daft punk", thumbnail=None)
-    assert result["status"] == "imported"
+    importer = BatchArtistImporter(session_factory=_FakeDB)  # type: ignore[arg-type]
+    result = importer.import_one("daft punk", thumbnail=None)
+    assert result.status == "imported"
+    assert result.channel_id == "UCnew"
+
+
+def test_import_one_artist_failure_is_reported_without_details(
+    db: Session, monkeypatch
+) -> None:
+    def boom(self: BatchArtistImporter, item: str) -> tuple[str | None, str]:
+        msg = "secret internal detail"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(BatchArtistImporter, "resolve_channel", boom)
+    result = BatchArtistImporter(session_factory=lambda: db).import_one(
+        "x", thumbnail=None
+    )
+    assert result.model_dump() == {
+        "input": "x",
+        "status": "failed",
+        "message": "Import failed",
+    }
 
 
 # ------------------------------------------------------------------ #
@@ -288,7 +318,8 @@ def test_list_songs_and_import(
     assert response.json()["total"] == 1
 
     monkeypatch.setattr(
-        "app.features.admin.service.youtube_service.extract_playlist_info",
+        youtube_service,
+        "extract_playlist_info",
         lambda url: [
             {
                 "id": "new-song",
@@ -363,7 +394,8 @@ def test_import_playlist_to_catalog(
     db.commit()
 
     monkeypatch.setattr(
-        "app.features.admin.service.youtube_service.extract_playlist_info",
+        youtube_service,
+        "extract_playlist_info",
         lambda url: [
             {
                 "id": "existing-song",
@@ -605,3 +637,82 @@ def test_artist_songs_exclude_unpublished(
     assert response.status_code == 200
     ids = {item["id"] for item in response.json()}
     assert ids == {"song-1"}
+
+
+# ------------------------------------------------------------------ #
+# Search escaping / error details
+# ------------------------------------------------------------------ #
+def test_admin_searches_treat_like_wildcards_literally(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
+    make_artist(db, "Radiohead")
+    make_artist(db, "100% Pure")
+    make_song(db, "song-1", "Radiohead")
+    make_song(db, "song_2", "50% Off")
+    db.commit()
+
+    artists = client.get(
+        "/api/v1/admin/artists", params={"search": "%"}, headers=admin_headers
+    ).json()
+    songs = client.get(
+        "/api/v1/admin/songs", params={"search": "%"}, headers=admin_headers
+    ).json()
+    users = client.get(
+        "/api/v1/admin/users", params={"search": "%"}, headers=admin_headers
+    ).json()
+    underscore = client.get(
+        "/api/v1/admin/artists", params={"search": "_"}, headers=admin_headers
+    ).json()
+
+    assert [a["name"] for a in artists["items"]] == ["100% Pure"]
+    assert [s["uploader"] for s in songs["items"]] == ["50% Off"]
+    assert users["total"] == 0
+    assert underscore["total"] == 0
+
+
+def test_song_import_upstream_failure_hides_error_text(
+    client, admin_headers: dict[str, str], monkeypatch
+) -> None:
+    def boom(url: str) -> list[dict[str, Any]]:
+        msg = "yt-dlp internal failure details"
+        raise YouTubeError(msg)
+
+    monkeypatch.setattr(youtube_service, "extract_playlist_info", boom)
+    response = client.post(
+        "/api/v1/admin/songs/import",
+        headers=admin_headers,
+        json={"url": "https://www.youtube.com/watch?v=newsong12345"},
+    )
+
+    assert response.status_code == 502
+    assert "yt-dlp" not in response.text
+
+
+def test_admin_artist_payload_shape(
+    client, db: Session, admin_headers: dict[str, str]
+) -> None:
+    artist = make_artist(db, "Radiohead")
+
+    response = client.post(
+        f"/api/v1/admin/artists/{artist.id}/feature", headers=admin_headers
+    )
+
+    assert set(response.json()) == {
+        "id",
+        "name",
+        "slug",
+        "thumbnail_url",
+        "bio",
+        "genres",
+        "monthly_listeners",
+        "follower_count",
+        "is_following",
+        "is_enriched",
+        "entity_type",
+        "identity_status",
+        "identity_confidence",
+        "is_from_youtube",
+        "is_featured",
+        "is_published",
+        "more_info",
+    }

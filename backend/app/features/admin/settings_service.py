@@ -1,14 +1,28 @@
-from sqlalchemy.orm import Session
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from app.core.config import settings
 from app.features.admin.models import AdminSettingsModel
-from app.features.admin.schemas import AdminSettingsResponse, AdminSettingsUpdate
+from app.features.admin.repository import AdminRepository
+from app.features.admin.schemas import AdminSettingsResponse
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from app.features.admin.schemas import AdminSettingsUpdate
 
 _ROW_ID = "global"
 
 
 class AdminSettingsService:
     """Read and update runtime-overridable application settings."""
+
+    def __init__(
+        self, db: Session, *, repository: AdminRepository | None = None
+    ) -> None:
+        self.db = db
+        self.admin = repository or AdminRepository(db)
 
     @staticmethod
     def _to_response(row: AdminSettingsModel | None) -> AdminSettingsResponse:
@@ -40,33 +54,20 @@ class AdminSettingsService:
             updated_at=row.updated_at if row else None,
         )
 
-    @staticmethod
-    def get_settings(db: Session) -> AdminSettingsResponse:
+    def get_settings(self) -> AdminSettingsResponse:
         """Get the current settings, falling back to config defaults."""
-        row = (
-            db.query(AdminSettingsModel)
-            .filter(AdminSettingsModel.id == _ROW_ID)
-            .first()
-        )
-        return AdminSettingsService._to_response(row)
+        return self._to_response(self.admin.get_settings_row(_ROW_ID))
 
-    @staticmethod
-    def update_settings(
-        db: Session, update: AdminSettingsUpdate
-    ) -> AdminSettingsResponse:
+    def update_settings(self, update: AdminSettingsUpdate) -> AdminSettingsResponse:
         """Apply a partial settings update, creating the override row on first write."""
-        row = (
-            db.query(AdminSettingsModel)
-            .filter(AdminSettingsModel.id == _ROW_ID)
-            .first()
-        )
+        row = self.admin.get_settings_row(_ROW_ID)
         if row is None:
             row = AdminSettingsModel(id=_ROW_ID)
-            db.add(row)
+            self.admin.add(row)
 
         for field, value in update.model_dump(exclude_unset=True).items():
             setattr(row, field, value)
 
-        db.commit()
-        db.refresh(row)
-        return AdminSettingsService._to_response(row)
+        self.db.commit()
+        self.db.refresh(row)
+        return self._to_response(row)

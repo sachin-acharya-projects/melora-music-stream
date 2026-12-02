@@ -1,6 +1,14 @@
 from datetime import datetime
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+)
+
+from app.features.songs.schemas import LibrarySong
 
 
 class AdminSettingsResponse(BaseModel):
@@ -69,3 +77,66 @@ class BatchArtistImportRequest(BaseModel):
 class UserAdminUpdate(BaseModel):
     role: str | None = None
     is_active: bool | None = None
+
+
+class ImportedSong(LibrarySong):
+    imported: bool = True
+
+
+class DeletedResponse(BaseModel):
+    id: str
+    deleted: bool = True
+
+
+class PlaylistImportResult(BaseModel):
+    total: int
+    imported: int
+    skipped_existing: int
+    failed: int
+
+
+class AdminUser(BaseModel):
+    id: str
+    email: str
+    username: str | None = None
+    display_name: str | None = None
+    avatar_url: str | None = None
+    role: str
+    is_active: bool
+    is_super_admin: bool
+    created_at: str | None = None
+
+
+BatchImportStatus = Literal["imported", "already_exists", "failed"]
+
+_OPTIONAL_BATCH_KEYS = ("name", "channel_id", "message")
+
+
+class BatchImportItem(BaseModel):
+    """Outcome of importing one batch entry.
+
+    ``name``/``channel_id`` (success) and ``message`` (failure) are only
+    emitted when set, matching the previous payloads.
+    """
+
+    input: str
+    status: BatchImportStatus
+    name: str | None = None
+    channel_id: str | None = None
+    message: str | None = None
+
+    @model_serializer(mode="wrap")
+    def _drop_unset(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        for key in _OPTIONAL_BATCH_KEYS:
+            if data.get(key) is None:
+                data.pop(key, None)
+        return data
+
+
+class BatchImportResult(BaseModel):
+    total: int
+    imported: int
+    already_exists: int
+    failed: int
+    items: list[BatchImportItem]
