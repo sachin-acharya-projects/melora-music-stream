@@ -131,7 +131,10 @@ class RecommendationsService:
                 break
 
         for song_id in _top_song_ids(stats, count=3):
-            for related in SongService.get_related_songs(db, song_id, limit=6):
+            for related in (
+                s.model_dump()
+                for s in SongService(db).library_related(song_id, limit=6)
+            ):
                 if _track_unseen(related, seen):
                     songs.append(related)
 

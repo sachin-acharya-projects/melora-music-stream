@@ -1,15 +1,34 @@
-from typing import Any
+"""Song persistence and related-song lookups."""
 
-from sqlalchemy import func
-from sqlalchemy.orm import Session
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from app.core.config import settings
 from app.features.songs.models import SongModel
-from app.features.songs.schemas import Song
+from app.features.songs.repository import SongRepository
+from app.features.songs.schemas import LibrarySong, SongOut
+from app.integrations.ytmusic.client import YTMusicService, ytmusic_service
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from app.features.songs.schemas import Song
 
 
 class SongService:
     """Song persistence, serialization, and lookups."""
+
+    def __init__(
+        self,
+        db: Session,
+        *,
+        repository: SongRepository | None = None,
+        catalog: YTMusicService = ytmusic_service,
+    ) -> None:
+        self.db = db
+        self.songs = repository or SongRepository(db)
+        self.catalog = catalog
 
     @staticmethod
     def serialize(song: SongModel) -> dict[str, Any]:
@@ -27,16 +46,14 @@ class SongService:
             else None,
         }
 
-    @staticmethod
-    def upsert_song(db: Session, song: Song) -> SongModel:
-        """Idempotently create or get a song.
+    def upsert(self, song: Song) -> SongModel:
+        """Idempotently create or refresh a song.
 
         Artists are deliberately not created or linked here: queue sync and
-        playlist adds must never register artists. Materialization happens in
-        :func:`app.features.artists.service.ArtistService.register_artist_if_threshold_reached`
-        once the play threshold is met.
+        playlist adds must never register artists. Materialization happens
+        once the play threshold is met (artists feature).
         """
-        db_song = db.query(SongModel).filter(SongModel.id == song.id).first()
+        db_song = self.songs.get(song.id)
         if db_song is None:
             db_song = SongModel(
                 id=song.id,
@@ -45,50 +62,54 @@ class SongService:
                 thumbnail=song.thumbnail,
                 duration=song.duration,
             )
-            db.add(db_song)
-            db.commit()
-            db.refresh(db_song)
+            self.songs.add(db_song)
+            self.db.commit()
+            self.db.refresh(db_song)
             return db_song
 
-        # Refresh stale metadata: rows created from flat extraction (or before
-        # durations were populated) may carry a zero duration, so heal them
+        # Heal stale metadata (e.g. zero durations from flat extraction)
         # whenever a fresher value comes through any add/play/import path.
         dirty = False
-        if song.title and song.title != db_song.title:
-            db_song.title = song.title
-            dirty = True
-        if song.uploader and song.uploader != db_song.uploader:
-            db_song.uploader = song.uploader
-            dirty = True
-        if song.thumbnail and song.thumbnail != db_song.thumbnail:
-            db_song.thumbnail = song.thumbnail
-            dirty = True
-        if song.duration and song.duration != db_song.duration:
-            db_song.duration = song.duration
-            dirty = True
+        for field in ("title", "uploader", "thumbnail", "duration"):
+            value = getattr(song, field)
+            if value and value != getattr(db_song, field):
+                setattr(db_song, field, value)
+                dirty = True
         if dirty:
-            db.commit()
-            db.refresh(db_song)
+            self.db.commit()
+            self.db.refresh(db_song)
         return db_song
 
     @staticmethod
-    def get_related_songs(
-        db: Session, song_id: str, *, limit: int = settings.SIMILAR_SONGS_LIMIT
-    ) -> list[dict[str, Any]]:
-        """Return other songs from the same uploader, most recently added first."""
-        current = db.query(SongModel).filter(SongModel.id == song_id).first()
+    def upsert_song(db: Session, song: Song) -> SongModel:
+        """Compatibility shim for callers that have no SongService instance."""
+        return SongService(db).upsert(song)
+
+    def library_related(
+        self, song_id: str, *, limit: int = settings.SIMILAR_SONGS_LIMIT
+    ) -> list[LibrarySong]:
+        """Other published songs from the same uploader, newest first."""
+        current = self.songs.get(song_id)
         if current is None or not current.uploader:
             return []
-
-        related = (
-            db.query(SongModel)
-            .filter(
-                func.lower(SongModel.uploader) == current.uploader.lower(),
-                SongModel.id != song_id,
-                SongModel.is_published.is_(True),
+        return [
+            LibrarySong.model_validate(self.serialize(song))
+            for song in self.songs.published_by_uploader(
+                current.uploader, exclude_id=song_id, limit=limit
             )
-            .order_by(SongModel.created_at.desc())
-            .limit(limit)
-            .all()
-        )
-        return [SongService.serialize(song) for song in related]
+        ]
+
+    def related(self, song_id: str, *, limit: int) -> list[SongOut]:
+        """Library songs by the same uploader, topped up with YTMusic picks."""
+        related: list[SongOut] = list(self.library_related(song_id, limit=limit))
+        if len(related) >= limit:
+            return related
+        seen = {song.id for song in related}
+        # Failure-safe helper: returns [] when YouTube Music is unavailable.
+        for song in self.catalog.related_songs(song_id, limit=limit):
+            if len(related) >= limit:
+                break
+            if song.get("id") and song["id"] not in seen:
+                related.append(SongOut.model_validate(song))
+                seen.add(song["id"])
+        return related

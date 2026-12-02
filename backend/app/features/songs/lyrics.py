@@ -8,7 +8,7 @@ from app.core.config import settings
 from app.core.exceptions import NotFoundError
 from app.core.messages import Messages
 from app.features.songs.lyrics_schemas import LyricLine, LyricsResponse
-from app.features.songs.models import SongModel
+from app.features.songs.repository import SongRepository
 from app.integrations import lyrics as lyrics_providers
 from app.integrations.cache.redis import get_redis
 from app.integrations.ytmusic.client import YTMusicError, ytmusic_service
@@ -24,7 +24,7 @@ class LyricsService:
 
     def get_lyrics_for_song(self, db: Session, song_id: str) -> LyricsResponse:
         """Return lyrics for a stored song, raising 404 if it is unknown."""
-        song = db.query(SongModel).filter(SongModel.id == song_id).first()
+        song = SongRepository(db).get(song_id)
         if song is None:
             raise NotFoundError(Messages.SONG_NOT_FOUND)
         return self.get_lyrics(

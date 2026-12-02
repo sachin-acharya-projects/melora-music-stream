@@ -25,3 +25,11 @@ class SongOut(BaseModel):
     uploader: str | None = None
     thumbnail: str | None = None
     duration: int | None = None
+
+
+class LibrarySong(SongOut):
+    """A library song (``SongService.serialize``)."""
+
+    is_featured: bool = False
+    is_published: bool = True
+    created_at: str | None = None
