@@ -152,6 +152,7 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         playlists: playlistsQuery.data || [],
         isLoading: playlistsQuery.isLoading,
         isError: playlistsQuery.isError,
+        refetch: playlistsQuery.refetch,
         createPlaylist: createPlaylistMutation.mutateAsync,
         isCreating: createPlaylistMutation.isPending,
         addSong: addSongToPlaylistMutation.mutateAsync,

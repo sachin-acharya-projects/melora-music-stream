@@ -16,10 +16,12 @@ export function PlaylistArt({
     iconClassName?: string
 }) {
     const thumbs = (
-        (playlist.thumbnails?.length
+        playlist.thumbnails?.length
             ? playlist.thumbnails
-            : (playlist.songs ?? []).map((song) => song.thumbnail).filter(Boolean))
-    ).filter((thumbnail): thumbnail is string => Boolean(thumbnail)).slice(0, 4)
+            : (playlist.songs ?? []).map((song) => song.thumbnail).filter(Boolean)
+    )
+        .filter((thumbnail): thumbnail is string => Boolean(thumbnail))
+        .slice(0, 4)
 
     const fallback = <FallbackIcon className={iconClassName ?? "h-10 w-10 text-red-500"} />
 
@@ -53,7 +55,11 @@ export function PlaylistArt({
                         <ImageWithFallback
                             key={index}
                             src={thumbs[index] ?? null}
-                            alt={thumbs[index] ? `${playlist.name} artwork ${index + 1}` : playlist.name}
+                            alt={
+                                thumbs[index]
+                                    ? `${playlist.name} artwork ${index + 1}`
+                                    : playlist.name
+                            }
                             className='h-full w-full object-cover'
                             fallback={<FallbackIcon className='h-6 w-6 text-red-500' />}
                         />

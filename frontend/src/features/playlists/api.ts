@@ -1,4 +1,9 @@
-import type { CollaboratorRole, PlaylistCollaborator, PlaylistDetail, UserSearchResult } from "@/features/playlists/types"
+import type {
+    CollaboratorRole,
+    PlaylistCollaborator,
+    PlaylistDetail,
+    UserSearchResult,
+} from "@/features/playlists/types"
 import type { Playlist, PlaylistVisibility, Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
@@ -44,18 +49,22 @@ export const playlistService = {
         return data
     },
 
-    getCollectionSort: async (): Promise<{ sort_by: "name" | "created_at"; order: "asc" | "desc" }> => {
+    getCollectionSort: async (): Promise<{
+        sort_by: "name" | "created_at"
+        order: "asc" | "desc"
+    }> => {
         const { data } = await http.get(ENDPOINTS.PLAYLISTS.COLLECTION_SORT)
         return data
     },
-    updateCollectionSort: async (payload: { sort_by: "name" | "created_at"; order: "asc" | "desc" }) => {
+    updateCollectionSort: async (payload: {
+        sort_by: "name" | "created_at"
+        order: "asc" | "desc"
+    }) => {
         const { data } = await http.patch(ENDPOINTS.PLAYLISTS.COLLECTION_SORT, payload)
         return data
     },
     getPreferences: async (id: string): Promise<PlaylistPreferences> => {
-        const { data } = await http.get<PlaylistPreferences>(
-            ENDPOINTS.PLAYLISTS.PREFERENCES(id),
-        )
+        const { data } = await http.get<PlaylistPreferences>(ENDPOINTS.PLAYLISTS.PREFERENCES(id))
         return data
     },
 
