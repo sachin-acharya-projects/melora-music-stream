@@ -1,4 +1,5 @@
-import { Dialog, DialogClose } from "@/shared/ui/dialog"
+import { Dialog } from "@/shared/ui/dialog"
+import { DialogClose } from "@/shared/ui/dialog-close"
 
 export function ScreenshotLightbox({ src, onClose }: { src: string | null; onClose: () => void }) {
     return (

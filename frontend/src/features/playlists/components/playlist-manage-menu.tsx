@@ -1,6 +1,7 @@
 import type { PlaylistDetailController } from "@/features/playlists/hooks/use-playlist-detail"
 import { MENU_ITEM, OUTLINE_BUTTON } from "@/features/playlists/lib/styles"
-import { DropdownMenu, DropdownMenuItem } from "@/shared/ui/dropdown-menu"
+import { DropdownMenu } from "@/shared/ui/dropdown-menu"
+import { DropdownMenuItem } from "@/shared/ui/dropdown-menu-item"
 import { Edit2, Eye, EyeOff, Settings, Trash2, Users } from "lucide-react"
 
 const ICON = "h-4 w-4 text-primary"

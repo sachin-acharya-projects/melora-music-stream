@@ -1,7 +1,8 @@
 import { MENU_ITEM } from "@/features/playlists/lib/styles"
 import type { PlaylistMenuController } from "@/features/playlists/hooks/use-playlist-menu"
 import type { Playlist } from "@/shared/types"
-import { DropdownMenu, DropdownMenuItem } from "@/shared/ui/dropdown-menu"
+import { DropdownMenu } from "@/shared/ui/dropdown-menu"
+import { DropdownMenuItem } from "@/shared/ui/dropdown-menu-item"
 import { Download, GitMerge, Share2, Sparkles } from "lucide-react"
 import type { ReactNode } from "react"
 

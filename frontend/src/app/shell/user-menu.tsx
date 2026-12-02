@@ -1,7 +1,8 @@
 import { useAuth } from "@/features/auth"
 import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import { Avatar } from "@/shared/ui/avatar"
-import { DropdownMenu, DropdownMenuItem } from "@/shared/ui/dropdown-menu"
+import { DropdownMenu } from "@/shared/ui/dropdown-menu"
+import { DropdownMenuItem } from "@/shared/ui/dropdown-menu-item"
 import { Bug, LogOut, Settings, Shield, User, type LucideIcon } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 

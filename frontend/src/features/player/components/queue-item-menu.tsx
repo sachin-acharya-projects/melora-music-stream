@@ -1,5 +1,7 @@
 import { cn } from "@/shared/lib/cn"
-import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "@/shared/ui/dropdown-menu"
+import { DropdownMenu } from "@/shared/ui/dropdown-menu"
+import { DropdownMenuItem } from "@/shared/ui/dropdown-menu-item"
+import { DropdownMenuSeparator } from "@/shared/ui/dropdown-menu-separator"
 import { Download, ListPlus, MoreHorizontal, Plus, Trash2 } from "lucide-react"
 import { useState } from "react"
 

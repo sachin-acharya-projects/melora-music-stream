@@ -1,6 +1,7 @@
 import { cn } from "@/shared/lib/cn"
 import { Button } from "@/shared/ui/button"
-import { Dialog, DialogClose } from "@/shared/ui/dialog"
+import { Dialog } from "@/shared/ui/dialog"
+import { DialogClose } from "@/shared/ui/dialog-close"
 import { AlertCircle } from "lucide-react"
 
 interface ConfirmDialogProps {
