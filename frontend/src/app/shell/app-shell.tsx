@@ -4,14 +4,21 @@ import { MobileHeader } from "@/app/shell/mobile-header"
 import { MobileTabBar } from "@/app/shell/mobile-tab-bar"
 import { Navbar } from "@/app/shell/navbar"
 import { useAuth } from "@/features/auth"
-import { BugReporterWidget } from "@/features/bug-reports"
 import { AudioPlayer, usePlayerStore } from "@/features/player"
 import { useApplyTheme, useThemeStore } from "@/features/theme"
 import { cn } from "@/shared/lib/cn"
 import { FullPageSpinner } from "@/shared/ui/full-page-spinner"
-import { Suspense, useEffect } from "react"
+import { BUG_REPORTER_ENABLED } from "@/shared/config"
+import { lazy, Suspense, useEffect } from "react"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
+
+// The bug reporter (screenshot capture etc.) is heavy and optional: load it on demand.
+const BugReporterWidget = BUG_REPORTER_ENABLED
+    ? lazy(() =>
+          import("@/features/bug-reports").then((m) => ({ default: m.BugReporterWidget })),
+      )
+    : null
 
 export function AppShell() {
     const initialize = usePlayerStore((s) => s.initialize)
@@ -46,7 +53,11 @@ export function AppShell() {
                 </Suspense>
             </main>
             {isAuthenticated && <AudioPlayer />}
-            {isAuthenticated && <BugReporterWidget />}
+            {isAuthenticated && BugReporterWidget && (
+                <Suspense fallback={null}>
+                    <BugReporterWidget />
+                </Suspense>
+            )}
             <ToastContainer
                 position='bottom-right'
                 autoClose={3000}

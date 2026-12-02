@@ -60,6 +60,18 @@ export default defineConfig({
             "@/shared": path.resolve("./src/shared"),
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                // Long-lived vendor chunks: app deploys don't invalidate them.
+                manualChunks: {
+                    react: ["react", "react-dom", "react-dom/client", "react-router-dom"],
+                    query: ["@tanstack/react-query", "axios"],
+                    motion: ["framer-motion"],
+                },
+            },
+        },
+    },
     test: {
         environment: "jsdom",
         setupFiles: ["./src/test/setup.ts"],
