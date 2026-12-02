@@ -1,12 +1,12 @@
 import pytest
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import DomainError
 from app.features.playlists.importer import PlaylistImportService
 from app.features.playlists.models import PlaylistModel
 from app.features.playlists.schemas import PlaylistImport
 from app.features.users.models import UserModel
-from app.integrations.youtube.ytdlp import youtube_service
+from app.integrations.youtube.ytdlp import YouTubeError, youtube_service
 
 
 def _entry(video_id: str | None, title: str) -> dict:
@@ -29,13 +29,12 @@ class TestImportPlaylist:
             lambda url: [_entry("song-1", "One"), _entry("song-1", "One")],
         )
 
-        result = PlaylistImportService.import_playlist(
-            db,
+        result = PlaylistImportService(db).import_playlist(
             PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
             test_user,
         )
 
-        assert result["count"] == 1
+        assert result.count == 1
         playlist = db.query(PlaylistModel).filter(PlaylistModel.name == "Mix").first()
         assert playlist is not None
         assert len(playlist.songs) == 1
@@ -54,13 +53,12 @@ class TestImportPlaylist:
             ],
         )
 
-        result = PlaylistImportService.import_playlist(
-            db,
+        result = PlaylistImportService(db).import_playlist(
             PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
             test_user,
         )
 
-        assert result["count"] == 2
+        assert result.count == 2
         playlist = db.query(PlaylistModel).filter(PlaylistModel.name == "Mix").first()
         assert playlist is not None
         assert {song.id for song in playlist.songs} == {"song-1", "song-2"}
@@ -79,19 +77,17 @@ class TestImportPlaylist:
             lambda url: [_entry("song-1", "One"), _entry("song-2", "Two")],
         )
 
-        first = PlaylistImportService.import_playlist(
-            db,
+        first = PlaylistImportService(db).import_playlist(
             PlaylistImport(url="https://youtube.com/playlist?list=abc", id=playlist.id),
             test_user,
         )
-        assert first["count"] == 2
+        assert first.count == 2
 
-        second = PlaylistImportService.import_playlist(
-            db,
+        second = PlaylistImportService(db).import_playlist(
             PlaylistImport(url="https://youtube.com/playlist?list=abc", id=playlist.id),
             test_user,
         )
-        assert second["count"] == 0
+        assert second.count == 0
 
         db.refresh(playlist)
         assert len(playlist.songs) == 2
@@ -104,9 +100,9 @@ class TestSyncPlaylist:
         db.commit()
         db.refresh(playlist)
 
-        with pytest.raises(HTTPException) as exc:
-            PlaylistImportService.sync_playlist(
-                db, playlist_id=playlist.id, user=test_user
+        with pytest.raises(DomainError) as exc:
+            PlaylistImportService(db).sync_playlist(
+                playlist_id=playlist.id, user=test_user
             )
         assert exc.value.status_code == 400
 
@@ -128,10 +124,10 @@ class TestSyncPlaylist:
             lambda url: [_entry("song-1", "One"), _entry("song-2", "Two")],
         )
 
-        result = PlaylistImportService.sync_playlist(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistImportService(db).sync_playlist(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result["count"] == 2
+        assert result.count == 2
 
         db.refresh(playlist)
         assert len(playlist.songs) == 2
@@ -145,8 +141,7 @@ class TestSyncPlaylist:
             lambda url: [_entry("song-1", "One")],
         )
 
-        PlaylistImportService.import_playlist(
-            db,
+        PlaylistImportService(db).import_playlist(
             PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
             test_user,
         )
@@ -158,13 +153,12 @@ class TestSyncPlaylist:
         self, db: Session, test_user: UserModel, monkeypatch
     ) -> None:
         def boom(url: str):
-            raise RuntimeError("boom")
+            raise YouTubeError("boom")
 
         monkeypatch.setattr(youtube_service, "extract_playlist_info", boom)
 
-        with pytest.raises(HTTPException) as exc:
-            PlaylistImportService.import_playlist(
-                db,
+        with pytest.raises(DomainError) as exc:
+            PlaylistImportService(db).import_playlist(
                 PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
                 test_user,
             )
@@ -182,9 +176,8 @@ class TestSyncPlaylist:
             lambda url: [],
         )
 
-        with pytest.raises(HTTPException) as exc:
-            PlaylistImportService.import_playlist(
-                db,
+        with pytest.raises(DomainError) as exc:
+            PlaylistImportService(db).import_playlist(
                 PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
                 test_user,
             )

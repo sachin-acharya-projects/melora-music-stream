@@ -4,9 +4,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.features.playlists.collaborators import PlaylistCollaboratorService
 from app.features.playlists.models import PlaylistModel, PlaylistVisibility
 from app.features.playlists.schemas import PlaylistUpdate
 from app.features.playlists.service import PlaylistService
+from app.features.playlists.songs import PlaylistSongService
 from app.features.songs.schemas import Song
 from app.features.songs.service import SongService
 from app.features.users.models import UserModel
@@ -38,30 +40,30 @@ def make_playlist(
 
 
 def add_song(db: Session, playlist_id: str, song: Song, user: UserModel) -> None:
-    PlaylistService.add_song_to_playlist(
-        db, playlist_id_or_name=playlist_id, song=song, user=user
+    PlaylistSongService(db).add_song_to_playlist(
+        playlist_id_or_name=playlist_id, song=song, user=user
     )
 
 
 class TestGetAllPlaylists:
     def test_empty_list(self, db: Session, test_user: UserModel) -> None:
-        result = PlaylistService.get_all_playlists(db, test_user)
+        result = PlaylistService(db).get_all_playlists(test_user)
         assert result == []
 
     def test_returns_own_playlists(self, db: Session, test_user: UserModel) -> None:
         make_playlist(db, "My Playlist", test_user)
 
-        result = PlaylistService.get_all_playlists(db, test_user)
+        result = PlaylistService(db).get_all_playlists(test_user)
         assert len(result) == 1
-        assert result[0]["name"] == "My Playlist"
-        assert result[0]["is_owner"] is True
+        assert result[0].name == "My Playlist"
+        assert result[0].is_owner is True
 
     def test_excludes_private_playlists_from_others(
         self, db: Session, test_user: UserModel, admin_user: UserModel
     ) -> None:
         make_playlist(db, "Other Private", admin_user)
 
-        result = PlaylistService.get_all_playlists(db, test_user)
+        result = PlaylistService(db).get_all_playlists(test_user)
         assert result == []
 
     def test_excludes_public_playlists_from_others(
@@ -73,10 +75,10 @@ class TestGetAllPlaylists:
 
         # Scoped to owned + collaborative since e9add79; public playlists of
         # other users are served by get_discover_playlists instead.
-        assert PlaylistService.get_all_playlists(db, test_user) == []
-        result = PlaylistService.get_discover_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Other Public"]
-        assert result[0]["is_owner"] is False
+        assert PlaylistService(db).get_all_playlists(test_user) == []
+        result = PlaylistService(db).get_discover_playlists(test_user)
+        assert [p.name for p in result] == ["Other Public"]
+        assert result[0].is_owner is False
 
     def test_sorts_by_name_asc(self, db: Session, test_user: UserModel) -> None:
         db.add_all(
@@ -88,10 +90,10 @@ class TestGetAllPlaylists:
         )
         db.commit()
 
-        result = PlaylistService.get_all_playlists(
-            db, test_user, sort_by="name", order="asc"
+        result = PlaylistService(db).get_all_playlists(
+            test_user, sort_by="name", order="asc"
         )
-        assert [p["name"] for p in result] == ["Alpha", "Mid", "Zeta"]
+        assert [p.name for p in result] == ["Alpha", "Mid", "Zeta"]
 
     def test_sorts_by_name_desc(self, db: Session, test_user: UserModel) -> None:
         db.add_all(
@@ -103,10 +105,10 @@ class TestGetAllPlaylists:
         )
         db.commit()
 
-        result = PlaylistService.get_all_playlists(
-            db, test_user, sort_by="name", order="desc"
+        result = PlaylistService(db).get_all_playlists(
+            test_user, sort_by="name", order="desc"
         )
-        assert [p["name"] for p in result] == ["Zeta", "Mid", "Alpha"]
+        assert [p.name for p in result] == ["Zeta", "Mid", "Alpha"]
 
     def test_sorts_by_created_at_desc(self, db: Session, test_user: UserModel) -> None:
         base = datetime(2024, 1, 1, tzinfo=UTC)
@@ -117,10 +119,10 @@ class TestGetAllPlaylists:
         db.add_all([older, newer])
         db.commit()
 
-        result = PlaylistService.get_all_playlists(
-            db, test_user, sort_by="created_at", order="desc"
+        result = PlaylistService(db).get_all_playlists(
+            test_user, sort_by="created_at", order="desc"
         )
-        assert [p["name"] for p in result] == ["Newer", "Older"]
+        assert [p.name for p in result] == ["Newer", "Older"]
 
 
 class TestDiscoverPlaylists:
@@ -138,8 +140,8 @@ class TestDiscoverPlaylists:
         niche.follower_count = 3
         db.commit()
 
-        result = PlaylistService.get_discover_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Popular", "Niche"]
+        result = PlaylistService(db).get_discover_playlists(test_user)
+        assert [p.name for p in result] == ["Popular", "Niche"]
 
     def test_excludes_own_playlists(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -147,8 +149,8 @@ class TestDiscoverPlaylists:
         make_playlist(db, "Mine", test_user, visibility=PlaylistVisibility.PUBLIC)
         make_playlist(db, "Theirs", admin_user, visibility=PlaylistVisibility.PUBLIC)
 
-        result = PlaylistService.get_discover_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Theirs"]
+        result = PlaylistService(db).get_discover_playlists(test_user)
+        assert [p.name for p in result] == ["Theirs"]
 
     def test_respects_limit(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -156,7 +158,7 @@ class TestDiscoverPlaylists:
         make_playlist(db, "One", admin_user, visibility=PlaylistVisibility.PUBLIC)
         make_playlist(db, "Two", admin_user, visibility=PlaylistVisibility.PUBLIC)
 
-        result = PlaylistService.get_discover_playlists(db, test_user, limit=1)
+        result = PlaylistService(db).get_discover_playlists(test_user, limit=1)
         assert len(result) == 1
 
 
@@ -170,11 +172,11 @@ class TestFollowingPlaylists:
         make_playlist(
             db, "Not Followed", admin_user, visibility=PlaylistVisibility.PUBLIC
         )
-        PlaylistService.toggle_follow(db, playlist_id=followed.id, user=test_user)
+        PlaylistService(db).toggle_follow(playlist_id=followed.id, user=test_user)
 
-        result = PlaylistService.get_following_playlists(db, test_user)
-        assert [p["name"] for p in result] == ["Followed"]
-        assert result[0]["is_following"] is True
+        result = PlaylistService(db).get_following_playlists(test_user)
+        assert [p.name for p in result] == ["Followed"]
+        assert result[0].is_following is True
 
 
 class TestToggleFollow:
@@ -185,15 +187,15 @@ class TestToggleFollow:
             db, "Popular", admin_user, visibility=PlaylistVisibility.PUBLIC
         )
 
-        result = PlaylistService.toggle_follow(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistService(db).toggle_follow(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result == {"is_following": True, "follower_count": 1}
+        assert result.model_dump() == {"is_following": True, "follower_count": 1}
 
-        result = PlaylistService.toggle_follow(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistService(db).toggle_follow(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result == {"is_following": False, "follower_count": 0}
+        assert result.model_dump() == {"is_following": False, "follower_count": 0}
 
     def test_cannot_follow_private_playlist(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -201,7 +203,7 @@ class TestToggleFollow:
         playlist = make_playlist(db, "Private", admin_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.toggle_follow(db, playlist_id=playlist.id, user=test_user)
+            PlaylistService(db).toggle_follow(playlist_id=playlist.id, user=test_user)
         assert exc_info.value.status_code == 404
 
     def test_cannot_follow_own_playlist(
@@ -210,23 +212,23 @@ class TestToggleFollow:
         playlist = make_playlist(db, "Mine", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.toggle_follow(db, playlist_id=playlist.id, user=test_user)
+            PlaylistService(db).toggle_follow(playlist_id=playlist.id, user=test_user)
         assert exc_info.value.status_code == 400
 
 
 class TestGetPlaylistById:
     def test_not_found_raises(self, db: Session) -> None:
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.get_playlist_by_id(db, "nonexistent", None)
+            PlaylistService(db).get_playlist_by_id("nonexistent", None)
         assert exc_info.value.status_code == 404
 
     def test_returns_playlist(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "My Playlist", test_user)
 
-        result = PlaylistService.get_playlist_by_id(db, playlist.id, test_user)
-        assert result["name"] == "My Playlist"
-        assert result["songs"] == []
-        assert result["is_owner"] is True
+        result = PlaylistService(db).get_playlist_by_id(playlist.id, test_user)
+        assert result.name == "My Playlist"
+        assert result.songs == []
+        assert result.is_owner is True
 
     def test_private_playlist_requires_owner(
         self, db: Session, test_user: UserModel, admin_user: UserModel
@@ -234,7 +236,7 @@ class TestGetPlaylistById:
         playlist = make_playlist(db, "Secret", admin_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.get_playlist_by_id(db, playlist.id, test_user)
+            PlaylistService(db).get_playlist_by_id(playlist.id, test_user)
         assert exc_info.value.status_code == 404
 
     def test_admin_can_view_private_playlist(
@@ -242,8 +244,8 @@ class TestGetPlaylistById:
     ) -> None:
         playlist = make_playlist(db, "Secret", test_user)
 
-        result = PlaylistService.get_playlist_by_id(db, playlist.id, admin_user)
-        assert result["name"] == "Secret"
+        result = PlaylistService(db).get_playlist_by_id(playlist.id, admin_user)
+        assert result.name == "Secret"
 
     def test_sorts_songs_by_title(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Sorted", test_user)
@@ -261,15 +263,15 @@ class TestGetPlaylistById:
                 test_user,
             )
 
-        result = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, sort_by="title", order="asc"
+        result = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, sort_by="title", order="asc"
         )
-        assert [s["title"] for s in result["songs"]] == ["Alpha", "Mike", "Zulu"]
+        assert [s.title for s in result.songs] == ["Alpha", "Mike", "Zulu"]
 
-        result = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, sort_by="title", order="desc"
+        result = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, sort_by="title", order="desc"
         )
-        assert [s["title"] for s in result["songs"]] == ["Zulu", "Mike", "Alpha"]
+        assert [s.title for s in result.songs] == ["Zulu", "Mike", "Alpha"]
 
     def test_sorts_songs_by_uploader(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Sorted", test_user)
@@ -287,10 +289,10 @@ class TestGetPlaylistById:
                 test_user,
             )
 
-        result = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, sort_by="uploader", order="asc"
+        result = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, sort_by="uploader", order="asc"
         )
-        assert [s["uploader"] for s in result["songs"]] == ["Alpha", "Bravo", "Charlie"]
+        assert [s.uploader for s in result.songs] == ["Alpha", "Bravo", "Charlie"]
 
     def test_sorts_songs_by_duration(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Sorted", test_user)
@@ -308,24 +310,24 @@ class TestGetPlaylistById:
                 test_user,
             )
 
-        result = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, sort_by="duration", order="asc"
+        result = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, sort_by="duration", order="asc"
         )
-        assert [s["duration"] for s in result["songs"]] == [100, 200, 300]
+        assert [s.duration for s in result.songs] == [100, 200, 300]
 
 
 class TestCreatePlaylist:
     def test_creates_new(self, db: Session, test_user: UserModel) -> None:
-        result = PlaylistService.create_playlist(
-            db, user=test_user, name="New Playlist"
+        result = PlaylistService(db).create_playlist(
+            user=test_user, name="New Playlist"
         )
-        assert result["message"] == "Playlist created"
-        assert result["name"] == "New Playlist"
+        assert result.message == "Playlist created"
+        assert result.name == "New Playlist"
 
     def test_default_visibility_private(
         self, db: Session, test_user: UserModel
     ) -> None:
-        PlaylistService.create_playlist(db, user=test_user, name="New Playlist")
+        PlaylistService(db).create_playlist(user=test_user, name="New Playlist")
         playlist = (
             db.query(PlaylistModel).filter(PlaylistModel.name == "New Playlist").first()
         )
@@ -336,20 +338,19 @@ class TestCreatePlaylist:
     def test_idempotent_per_user(
         self, db: Session, test_user: UserModel, admin_user: UserModel
     ) -> None:
-        PlaylistService.create_playlist(db, user=test_user, name="Existing")
-        result = PlaylistService.create_playlist(db, user=test_user, name="Existing")
-        assert result["message"] == "Playlist already exists"
+        PlaylistService(db).create_playlist(user=test_user, name="Existing")
+        result = PlaylistService(db).create_playlist(user=test_user, name="Existing")
+        assert result.message == "Playlist already exists"
 
-        result = PlaylistService.create_playlist(db, user=admin_user, name="Existing")
-        assert result["message"] == "Playlist created"
+        result = PlaylistService(db).create_playlist(user=admin_user, name="Existing")
+        assert result.message == "Playlist created"
 
 
 class TestUpdatePlaylist:
     def test_updates(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Old Name", test_user)
 
-        result = PlaylistService.update_playlist(
-            db,
+        result = PlaylistService(db).update_playlist(
             playlist_id=playlist.id,
             user=test_user,
             data=PlaylistUpdate(
@@ -358,15 +359,14 @@ class TestUpdatePlaylist:
                 visibility=PlaylistVisibility.PUBLIC,
             ),
         )
-        assert result["message"] == "Playlist updated"
-        assert result["name"] == "New Name"
-        assert result["visibility"] == PlaylistVisibility.PUBLIC
-        assert result["description"] == "A description"
+        assert result.message == "Playlist updated"
+        assert result.name == "New Name"
+        assert result.visibility == PlaylistVisibility.PUBLIC
+        assert result.description == "A description"
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.update_playlist(
-                db,
+            PlaylistService(db).update_playlist(
                 playlist_id="nonexistent",
                 user=test_user,
                 data=PlaylistUpdate(name="New"),
@@ -388,8 +388,7 @@ class TestUpdatePlaylist:
         playlist = make_playlist(db, "Mine", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.update_playlist(
-                db,
+            PlaylistService(db).update_playlist(
                 playlist_id=playlist.id,
                 user=intruder,
                 data=PlaylistUpdate(name="Stolen"),
@@ -401,8 +400,7 @@ class TestUpdatePlaylist:
         p2 = make_playlist(db, "Name 2", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.update_playlist(
-                db,
+            PlaylistService(db).update_playlist(
                 playlist_id=p2.id,
                 user=test_user,
                 data=PlaylistUpdate(name="Name 1"),
@@ -414,15 +412,15 @@ class TestDeletePlaylist:
     def test_deletes(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "To Delete", test_user)
 
-        result = PlaylistService.delete_playlist(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistService(db).delete_playlist(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result["message"] == "Playlist deleted"
+        assert result.message == "Playlist deleted"
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.delete_playlist(
-                db, playlist_id="nonexistent", user=test_user
+            PlaylistService(db).delete_playlist(
+                playlist_id="nonexistent", user=test_user
             )
         assert exc_info.value.status_code == 404
 
@@ -441,7 +439,7 @@ class TestDeletePlaylist:
         playlist = make_playlist(db, "Mine", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.delete_playlist(db, playlist_id=playlist.id, user=intruder)
+            PlaylistService(db).delete_playlist(playlist_id=playlist.id, user=intruder)
         assert exc_info.value.status_code == 403
 
 
@@ -451,21 +449,20 @@ class TestAddSongToPlaylist:
     ) -> None:
         playlist = make_playlist(db, "My Playlist", test_user)
 
-        result = PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+        result = PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=test_user
         )
-        assert result["message"] == "Song added"
+        assert result.message == "Song added"
 
     def test_creates_playlist_if_not_exists(
         self, db: Session, test_user: UserModel, sample_song: Song
     ) -> None:
-        result = PlaylistService.add_song_to_playlist(
-            db,
+        result = PlaylistSongService(db).add_song_to_playlist(
             playlist_id_or_name="New Playlist",
             song=sample_song,
             user=test_user,
         )
-        assert result["message"] == "Song added"
+        assert result.message == "Song added"
         playlist = (
             db.query(PlaylistModel).filter(PlaylistModel.name == "New Playlist").first()
         )
@@ -482,8 +479,8 @@ class TestAddSongToPlaylist:
         playlist = make_playlist(db, "Mine", admin_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_song_to_playlist(
-                db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+            PlaylistSongService(db).add_song_to_playlist(
+                playlist_id_or_name=playlist.id, song=sample_song, user=test_user
             )
         assert exc_info.value.status_code == 403
 
@@ -492,13 +489,13 @@ class TestAddSongToPlaylist:
     ) -> None:
         playlist = make_playlist(db, "My Playlist", test_user)
 
-        PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+        PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=test_user
         )
-        result = PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+        result = PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=test_user
         )
-        assert result["message"] == "Song already in playlist"
+        assert result.message == "Song already in playlist"
 
 
 class TestRemoveSongFromPlaylist:
@@ -507,18 +504,18 @@ class TestRemoveSongFromPlaylist:
     ) -> None:
         playlist = make_playlist(db, "My Playlist", test_user)
 
-        PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+        PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=test_user
         )
-        result = PlaylistService.remove_song_from_playlist(
-            db, playlist_id=playlist.id, song_id=sample_song.id, user=test_user
+        result = PlaylistSongService(db).remove_song_from_playlist(
+            playlist_id=playlist.id, song_id=sample_song.id, user=test_user
         )
-        assert result["message"] == "Song removed from playlist"
+        assert result.message == "Song removed from playlist"
 
     def test_not_found_playlist_raises(self, db: Session, test_user: UserModel) -> None:
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.remove_song_from_playlist(
-                db, playlist_id="nonexistent", song_id="song-1", user=test_user
+            PlaylistSongService(db).remove_song_from_playlist(
+                playlist_id="nonexistent", song_id="song-1", user=test_user
             )
         assert exc_info.value.status_code == 404
 
@@ -568,16 +565,16 @@ class TestGetPlaylistPagination:
                 test_user,
             )
 
-        result = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, page=1, page_size=2
+        result = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, page=1, page_size=2
         )
-        assert result["total"] == 3
-        assert len(result["songs"]) == 2
+        assert result.total == 3
+        assert len(result.songs) == 2
 
-        second_page = PlaylistService.get_playlist_by_id(
-            db, playlist.id, test_user, page=2, page_size=2
+        second_page = PlaylistService(db).get_playlist_by_id(
+            playlist.id, test_user, page=2, page_size=2
         )
-        assert len(second_page["songs"]) == 1
+        assert len(second_page.songs) == 1
 
 
 class TestRelatedSongs:
@@ -604,13 +601,13 @@ class TestRelatedSongs:
         add_song(db, playlist.id, same_artist, test_user)
         add_song(db, playlist.id, different_artist, test_user)
 
-        related = SongService.get_related_songs(db, sample_song.id)
-        ids = [song["id"] for song in related]
+        related = SongService(db).library_related(sample_song.id)
+        ids = [song.id for song in related]
         assert "song-2" in ids
         assert "song-3" not in ids
 
     def test_unknown_song_returns_empty(self, db: Session) -> None:
-        assert SongService.get_related_songs(db, "nonexistent") == []
+        assert SongService(db).library_related("nonexistent") == []
 
     def test_endpoint_tops_up_with_ytmusic_when_db_is_short(
         self,
@@ -692,20 +689,20 @@ class TestToggleCollaborative:
         playlist = make_playlist(db, "Collab", test_user)
         assert playlist.is_collaborative is False
 
-        result = PlaylistService.toggle_collaborative(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistCollaboratorService(db).toggle_collaborative(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result["is_collaborative"] is True
+        assert result.is_collaborative is True
 
-        result = PlaylistService.toggle_collaborative(
-            db, playlist_id=playlist.id, user=test_user
+        result = PlaylistCollaboratorService(db).toggle_collaborative(
+            playlist_id=playlist.id, user=test_user
         )
-        assert result["is_collaborative"] is False
+        assert result.is_collaborative is False
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.toggle_collaborative(
-                db, playlist_id="missing", user=test_user
+            PlaylistCollaboratorService(db).toggle_collaborative(
+                playlist_id="missing", user=test_user
             )
         assert exc_info.value.status_code == 404
 
@@ -716,15 +713,15 @@ class TestToggleCollaborative:
         intruder = make_user(db, "intruder-id", "intruder")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.toggle_collaborative(
-                db, playlist_id=playlist.id, user=intruder
+            PlaylistCollaboratorService(db).toggle_collaborative(
+                playlist_id=playlist.id, user=intruder
             )
         assert exc_info.value.status_code == 403
 
-        result = PlaylistService.toggle_collaborative(
-            db, playlist_id=playlist.id, user=admin_user
+        result = PlaylistCollaboratorService(db).toggle_collaborative(
+            playlist_id=playlist.id, user=admin_user
         )
-        assert result["is_collaborative"] is True
+        assert result.is_collaborative is True
 
 
 class TestAddCollaborator:
@@ -732,52 +729,48 @@ class TestAddCollaborator:
         playlist = make_playlist(db, "Collab", test_user)
         other = make_user(db, "other-id", "other")
 
-        result = PlaylistService.add_collaborator(
-            db,
+        result = PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
-        assert result["message"] == "Collaborator added"
+        assert result.message == "Collaborator added"
 
-        collabs = PlaylistService.get_collaborators(
-            db, playlist_id=playlist.id, user=test_user
+        collabs = PlaylistCollaboratorService(db).get_collaborators(
+            playlist_id=playlist.id, user=test_user
         )
         assert len(collabs) == 1
-        assert collabs[0]["user_id"] == other.id
-        assert collabs[0]["role"] == "editor"
+        assert collabs[0].user_id == other.id
+        assert collabs[0].role == "editor"
 
     def test_upserts_existing_role(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Collab", test_user)
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
 
-        result = PlaylistService.add_collaborator(
-            db,
+        result = PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="viewer",
             user=test_user,
         )
-        assert result["message"] == "Collaborator updated"
-        collabs = PlaylistService.get_collaborators(
-            db, playlist_id=playlist.id, user=test_user
+        assert result.message == "Collaborator updated"
+        collabs = PlaylistCollaboratorService(db).get_collaborators(
+            playlist_id=playlist.id, user=test_user
         )
-        assert collabs[0]["role"] == "viewer"
+        assert collabs[0].role == "viewer"
 
     def test_owner_cannot_be_added(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Collab", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_collaborator(
-                db,
+            PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id=test_user.id,
                 role="editor",
@@ -789,8 +782,7 @@ class TestAddCollaborator:
         playlist = make_playlist(db, "Collab", test_user)
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_collaborator(
-                db,
+            PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id="missing-user",
                 role="editor",
@@ -804,8 +796,7 @@ class TestAddCollaborator:
         other = make_user(db, "other-id", "other")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_collaborator(
-                db,
+            PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id=other.id,
                 role="editor",
@@ -818,21 +809,20 @@ class TestRemoveCollaborator:
     def test_removes(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Collab", test_user)
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
 
-        result = PlaylistService.remove_collaborator(
-            db, playlist_id=playlist.id, user_id=other.id, user=test_user
+        result = PlaylistCollaboratorService(db).remove_collaborator(
+            playlist_id=playlist.id, user_id=other.id, user=test_user
         )
-        assert result["message"] == "Collaborator removed"
+        assert result.message == "Collaborator removed"
         assert (
-            PlaylistService.get_collaborators(
-                db, playlist_id=playlist.id, user=test_user
+            PlaylistCollaboratorService(db).get_collaborators(
+                playlist_id=playlist.id, user=test_user
             )
             == []
         )
@@ -844,8 +834,8 @@ class TestRemoveCollaborator:
         other = make_user(db, "other-id", "other")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.remove_collaborator(
-                db, playlist_id=playlist.id, user_id=other.id, user=test_user
+            PlaylistCollaboratorService(db).remove_collaborator(
+                playlist_id=playlist.id, user_id=other.id, user=test_user
             )
         assert exc_info.value.status_code == 404
 
@@ -855,8 +845,8 @@ class TestRemoveCollaborator:
         intruder = make_user(db, "intruder-id", "intruder")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.remove_collaborator(
-                db, playlist_id=playlist.id, user_id=other.id, user=intruder
+            PlaylistCollaboratorService(db).remove_collaborator(
+                playlist_id=playlist.id, user_id=other.id, user=intruder
             )
         assert exc_info.value.status_code == 403
 
@@ -869,7 +859,9 @@ class TestGetCollaborators:
         other = make_user(db, "other-id", "other")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.get_collaborators(db, playlist_id=playlist.id, user=other)
+            PlaylistCollaboratorService(db).get_collaborators(
+                playlist_id=playlist.id, user=other
+            )
         assert exc_info.value.status_code == 403
 
     def test_private_playlist_hidden_from_non_owner(
@@ -879,7 +871,9 @@ class TestGetCollaborators:
         other = make_user(db, "other-id", "other")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.get_collaborators(db, playlist_id=playlist.id, user=other)
+            PlaylistCollaboratorService(db).get_collaborators(
+                playlist_id=playlist.id, user=other
+            )
         assert exc_info.value.status_code in (403, 404)
 
     def test_editor_can_list(self, db: Session, test_user: UserModel) -> None:
@@ -887,16 +881,15 @@ class TestGetCollaborators:
         playlist.is_collaborative = True
         db.commit()
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
 
-        collabs = PlaylistService.get_collaborators(
-            db, playlist_id=playlist.id, user=other
+        collabs = PlaylistCollaboratorService(db).get_collaborators(
+            playlist_id=playlist.id, user=other
         )
         assert len(collabs) == 1
 
@@ -909,18 +902,17 @@ class TestCollaborativeEditing:
         playlist.is_collaborative = True
         db.commit()
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
 
-        result = PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=other
+        result = PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=other
         )
-        assert result["message"] == "Song added"
+        assert result.message == "Song added"
 
     def test_viewer_cannot_add_song(
         self, db: Session, test_user: UserModel, sample_song: Song
@@ -929,8 +921,7 @@ class TestCollaborativeEditing:
         playlist.is_collaborative = True
         db.commit()
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="viewer",
@@ -938,8 +929,8 @@ class TestCollaborativeEditing:
         )
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_song_to_playlist(
-                db, playlist_id_or_name=playlist.id, song=sample_song, user=other
+            PlaylistSongService(db).add_song_to_playlist(
+                playlist_id_or_name=playlist.id, song=sample_song, user=other
             )
         assert exc_info.value.status_code == 403
 
@@ -950,21 +941,20 @@ class TestCollaborativeEditing:
         playlist.is_collaborative = True
         db.commit()
         other = make_user(db, "other-id", "other")
-        PlaylistService.add_collaborator(
-            db,
+        PlaylistCollaboratorService(db).add_collaborator(
             playlist_id=playlist.id,
             user_id=other.id,
             role="editor",
             user=test_user,
         )
-        PlaylistService.add_song_to_playlist(
-            db, playlist_id_or_name=playlist.id, song=sample_song, user=test_user
+        PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name=playlist.id, song=sample_song, user=test_user
         )
 
-        result = PlaylistService.remove_song_from_playlist(
-            db, playlist_id=playlist.id, song_id=sample_song.id, user=other
+        result = PlaylistSongService(db).remove_song_from_playlist(
+            playlist_id=playlist.id, song_id=sample_song.id, user=other
         )
-        assert result["message"] == "Song removed from playlist"
+        assert result.message == "Song removed from playlist"
 
     def test_non_collaborator_raises(
         self, db: Session, test_user: UserModel, sample_song: Song
@@ -975,8 +965,8 @@ class TestCollaborativeEditing:
         other = make_user(db, "other-id", "other")
 
         with pytest.raises(Exception) as exc_info:
-            PlaylistService.add_song_to_playlist(
-                db, playlist_id_or_name=playlist.id, song=sample_song, user=other
+            PlaylistSongService(db).add_song_to_playlist(
+                playlist_id_or_name=playlist.id, song=sample_song, user=other
             )
         assert exc_info.value.status_code == 403
 
@@ -987,6 +977,6 @@ class TestCollaborativeEditing:
         playlist.is_collaborative = True
         db.commit()
 
-        result = PlaylistService.get_playlist_by_id(db, playlist.id, test_user)
-        assert result["is_collaborative"] is True
-        assert result["is_editor"] is True
+        result = PlaylistService(db).get_playlist_by_id(playlist.id, test_user)
+        assert result.is_collaborative is True
+        assert result.is_editor is True
