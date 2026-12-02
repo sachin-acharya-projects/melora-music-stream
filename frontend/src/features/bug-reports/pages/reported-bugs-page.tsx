@@ -1,22 +1,25 @@
-import { BugSeverityBadge, BugStatusBadge } from "@/features/bug-reports/components/bug-badges"
+import { BugReportDialog } from "@/features/bug-reports/components/bug-report-dialog"
+import { BugReportListItem } from "@/features/bug-reports/components/bug-report-list-item"
+import { QueryState } from "@/shared/ui/query-state"
 import { useTitle } from "@/shared/hooks/use-title"
 import { bugReportsService } from "@/features/bug-reports/api"
 import { useQuery } from "@tanstack/react-query"
-import { Bug, ChevronRight, Loader2 } from "lucide-react"
+import { Bug } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 
-export default function ReportedBugs() {
+export default function ReportedBugsPage() {
     useTitle("Reported Bugs")
 
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const navigate = useNavigate()
 
-    const { data: reports = [], isLoading } = useQuery({
+    const reportsQuery = useQuery({
         queryKey: ["bugs", "mine"],
         queryFn: () => bugReportsService.getMyReports(),
     })
 
+    const reports = reportsQuery.data ?? []
     const selected = reports.find((report) => report.id === selectedId)
 
     return (
@@ -35,11 +38,8 @@ export default function ReportedBugs() {
                 </div>
             </div>
 
-            {isLoading ? (
-                <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
-                </div>
-            ) : reports.length === 0 ? (
+            <QueryState query={reportsQuery}>
+            {reports.length === 0 ? (
                 <div className='dark:bg-card flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white py-16 text-center dark:border-white/10'>
                     <span className='flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
                         <Bug className='h-7 w-7 text-red-500' />
@@ -61,30 +61,11 @@ export default function ReportedBugs() {
                         </div>
                         <div className='divide-y divide-gray-100 dark:divide-white/5'>
                             {reports.map((report) => (
-                                <button
+                                <BugReportListItem
                                     key={report.id}
-                                    onClick={() => setSelectedId(report.id)}
-                                    className='flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5'
-                                >
-                                    <div className='min-w-0 flex-1'>
-                                        <div className='flex flex-wrap items-center gap-2'>
-                                            <p className='truncate font-semibold dark:text-white'>
-                                                {report.title}
-                                            </p>
-                                            <BugSeverityBadge severity={report.severity} />
-                                        </div>
-                                        <p className='mt-1 line-clamp-2 text-sm text-gray-500 dark:text-gray-400'>
-                                            {report.description || "No description provided."}
-                                        </p>
-                                        <p className='mt-1 text-xs text-gray-400 dark:text-gray-500'>
-                                            {new Date(report.created_at).toLocaleString()}
-                                        </p>
-                                    </div>
-                                    <div className='flex shrink-0 items-center gap-3'>
-                                        <BugStatusBadge status={report.status} />
-                                        <ChevronRight className='h-4 w-4 text-gray-400' />
-                                    </div>
-                                </button>
+                                    report={report}
+                                    onOpen={() => setSelectedId(report.id)}
+                                />
                             ))}
                         </div>
                     </div>
@@ -100,54 +81,9 @@ export default function ReportedBugs() {
                 </>
             )}
 
-            {selected && (
-                <div
-                    className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4'
-                    onClick={() => setSelectedId(null)}
-                >
-                    <div
-                        className='dark:bg-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10'
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className='mb-4 flex items-start justify-between gap-4'>
-                            <div>
-                                <h2 className='text-lg font-bold dark:text-white'>{selected.title}</h2>
-                                <div className='mt-2 flex flex-wrap items-center gap-2'>
-                                    <BugSeverityBadge severity={selected.severity} />
-                                    <BugStatusBadge status={selected.status} />
-                                </div>
-                            </div>
-                            <button
-                                onClick={() => setSelectedId(null)}
-                                className='flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-black/5 text-gray-500 transition-colors hover:bg-black/10 dark:bg-white/10 dark:text-gray-300'
-                                aria-label='Close'
-                            >
-                                ×
-                            </button>
-                        </div>
+            </QueryState>
 
-                        {selected.screenshot_url && (
-                            <div className='mb-4 overflow-hidden rounded-xl border border-gray-200 dark:border-white/10'>
-                                <img
-                                    src={selected.screenshot_url}
-                                    alt='Reported screenshot'
-                                    className='w-full'
-                                />
-                            </div>
-                        )}
-
-                        <p className='whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300'>
-                            {selected.description || "No description provided."}
-                        </p>
-
-                        <div className='mt-4 border-t border-gray-100 pt-3 text-xs text-gray-400 dark:border-white/5 dark:text-gray-500'>
-                            Submitted {new Date(selected.created_at).toLocaleString()}
-                            {selected.resolved_at &&
-                                ` · Resolved ${new Date(selected.resolved_at).toLocaleString()}`}
-                        </div>
-                    </div>
-                </div>
-            )}
+            <BugReportDialog report={selected} onClose={() => setSelectedId(null)} />
         </div>
     )
 }
