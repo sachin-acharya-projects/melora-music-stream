@@ -1,10 +1,9 @@
+import type { ViewMode } from "@/features/theme"
 import { cn } from "@/shared/lib/cn"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
 import { LayoutList, Search } from "lucide-react"
-import type { ComponentProps } from "react"
 
-type ViewMode = ComponentProps<typeof ViewToggle>["view"]
 
 const SONG_SORT_OPTIONS: SortSelectOption[] = [
     { value: "title:asc", label: "Title A–Z" },

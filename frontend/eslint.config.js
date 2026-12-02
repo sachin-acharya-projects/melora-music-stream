@@ -7,8 +7,7 @@ import { defineConfig, globalIgnores } from "eslint/config"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import { readdirSync } from "node:fs"
 
-// Temporarily "warn" while the codebase is migrated; flipped to "error" once clean.
-const A11Y_SEVERITY = "warn"
+const A11Y_SEVERITY = "error"
 
 function withSeverity(rules, severity) {
     return Object.fromEntries(

@@ -72,13 +72,13 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
             <Link
                 to='/'
-                className='fixed right-6 bottom-6 z-100 hidden h-13 w-13 cursor-pointer items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur transition-transform hover:scale-105 dark:bg-white/10 dark:text-white md:flex'
+                className='fixed right-6 bottom-6 z-nav hidden h-13 w-13 cursor-pointer items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur transition-transform hover:scale-105 dark:bg-white/10 dark:text-white md:flex'
                 title='Back to Melora'
             >
                 <BarChart3 className='h-5 w-5' />
             </Link>
 
-            <nav className='fixed inset-x-0 bottom-0 z-100 border-t border-gray-200 bg-white/95 pb-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
+            <nav className='fixed inset-x-0 bottom-0 z-nav border-t border-gray-200 bg-white/95 pb-safe backdrop-blur-md dark:border-white/10 dark:bg-black/95 md:hidden'>
                 <div className='flex items-stretch justify-around'>
                     {NAV_ITEMS.map((item) => {
                         const active = item.end
