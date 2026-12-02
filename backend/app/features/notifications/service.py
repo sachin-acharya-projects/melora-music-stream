@@ -6,21 +6,29 @@ import logging
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
-from app.features.notifications.models import NotificationModel
 from app.features.notifications.providers import (
     NotificationPayload,
+    NotificationProvider,
     get_active_providers,
+)
+from app.features.notifications.repository import NotificationRepository
+from app.features.notifications.schemas import (
+    NotificationInbox,
+    NotificationOut,
+    NotificationSettings,
 )
 
 if TYPE_CHECKING:
-    from app.features.users.models import UserModel
+    from collections.abc import Callable
 
-if TYPE_CHECKING:
     from sqlalchemy.orm import Session
+
+    from app.features.notifications.models import NotificationModel
+    from app.features.users.models import UserModel
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_EVENT_SETTINGS: dict[str, dict[str, bool]] = {
+DEFAULT_EVENT_SETTINGS: NotificationSettings = {
     "new_release": {
         "in_app": True,
         "email": False,
@@ -36,49 +44,61 @@ DEFAULT_EVENT_SETTINGS: dict[str, dict[str, bool]] = {
 CHANNEL_KEYS = ("in_app", "email", "push")
 
 
-def default_notification_settings() -> dict[str, dict[str, bool]]:
+def default_notification_settings() -> NotificationSettings:
     """Deep-copy the default per-event channel settings."""
     return {event: dict(channels) for event, channels in DEFAULT_EVENT_SETTINGS.items()}
 
 
-class NotificationService:
-    """Create and query user notifications."""
+def _merge_settings(target: NotificationSettings, updates: dict[str, Any]) -> None:
+    """Apply boolean channel toggles from ``updates``; ignore anything else."""
+    for event, channels in updates.items():
+        if not isinstance(channels, dict):
+            continue
+        target.setdefault(event, {})
+        for key in CHANNEL_KEYS:
+            if isinstance(channels.get(key), bool):
+                target[event][key] = channels[key]
 
-    @staticmethod
-    def get_settings(user: UserModel) -> dict[str, dict[str, bool]]:
-        """Return the user's per-event channel toggles, merged with defaults."""
-        stored = user.notification_settings or {}
+
+def _utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+class NotificationService:
+    """Create and query a user's notifications."""
+
+    def __init__(
+        self,
+        db: Session,
+        *,
+        repository: NotificationRepository | None = None,
+        providers: Callable[[], list[NotificationProvider]] = get_active_providers,
+    ) -> None:
+        self.db = db
+        self.notifications = repository or NotificationRepository(db)
+        self.providers = providers
+
+    # -- settings -----------------------------------------------------------
+    def get_settings(self, user: UserModel) -> NotificationSettings:
+        """The user's per-event channel toggles, merged with defaults."""
         merged = default_notification_settings()
-        for event, channels in stored.items():
-            if not isinstance(channels, dict):
-                continue
-            merged.setdefault(event, {})
-            for key in CHANNEL_KEYS:
-                if isinstance(channels.get(key), bool):
-                    merged[event][key] = channels[key]
+        _merge_settings(merged, user.notification_settings or {})
         return merged
 
-    @staticmethod
     def update_settings(
-        db: Session, *, user: UserModel, settings: dict[str, Any]
-    ) -> dict[str, dict[str, bool]]:
+        self, *, user: UserModel, settings: dict[str, Any]
+    ) -> NotificationSettings:
         """Apply a partial update of the user's notification settings."""
-        current = NotificationService.get_settings(user)
-        for event, channels in settings.items():
-            if not isinstance(channels, dict):
-                continue
-            current.setdefault(event, {})
-            for key in CHANNEL_KEYS:
-                if isinstance(channels.get(key), bool):
-                    current[event][key] = channels[key]
+        current = self.get_settings(user)
+        _merge_settings(current, settings)
         user.notification_settings = current
-        db.commit()
-        db.refresh(user)
-        return NotificationService.get_settings(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return self.get_settings(user)
 
-    @staticmethod
+    # -- dispatch -----------------------------------------------------------
     def dispatch(
-        db: Session,
+        self,
         *,
         user: UserModel,
         event_type: str,
@@ -92,7 +112,7 @@ class NotificationService:
         attempted when both the config flag and the user's per-channel toggle
         allow them. Failures are contained per provider.
         """
-        user_settings = NotificationService.get_settings(user).get(event_type, {})
+        user_settings = self.get_settings(user).get(event_type, {})
         payload = NotificationPayload(
             event_type=event_type,
             user_id=user.id,
@@ -100,15 +120,17 @@ class NotificationService:
             message=message,
             data=data,
         )
-        for provider in get_active_providers():
+        for provider in self.providers():
             channel_key = "push" if provider.channel == "fcm" else provider.channel
             if not user_settings.get(channel_key, False):
                 continue
             try:
-                provider.send(db, payload)
-                db.commit()
+                provider.send(self.db, payload)
+                self.db.commit()
+            # boundary: providers wrap arbitrary transports (DB, SMTP, FCM); one
+            # failing channel must never break the others or the caller.
             except Exception:
-                db.rollback()
+                self.db.rollback()
                 logger.warning(
                     "Notification %s/%s failed for user %s",
                     provider.channel,
@@ -117,79 +139,50 @@ class NotificationService:
                     exc_info=True,
                 )
 
-    @staticmethod
+    # -- inbox --------------------------------------------------------------
     def list_for_user(
-        db: Session,
-        *,
-        user_id: str,
-        limit: int = 20,
-        offset: int = 0,
+        self, *, user_id: str, limit: int = 20, offset: int = 0
     ) -> list[NotificationModel]:
-        """Return the user's in-app notifications, newest first."""
-        return (
-            db.query(NotificationModel)
-            .filter(NotificationModel.user_id == user_id)
-            .order_by(NotificationModel.created_at.desc())
-            .offset(offset)
-            .limit(limit)
-            .all()
+        """The user's in-app notifications, newest first."""
+        return self.notifications.list_for_user(user_id, limit=limit, offset=offset)
+
+    def inbox(self, *, user_id: str, limit: int, offset: int) -> NotificationInbox:
+        return NotificationInbox(
+            total=self.notifications.count_for_user(user_id),
+            unread_count=self.unread_count(user_id=user_id),
+            items=[
+                NotificationOut(
+                    id=n.id,
+                    channel=n.channel,
+                    type=n.type,
+                    title=n.title,
+                    message=n.message,
+                    data=n.data,
+                    is_read=n.is_read,
+                    created_at=n.created_at.isoformat() if n.created_at else None,
+                )
+                for n in self.list_for_user(user_id=user_id, limit=limit, offset=offset)
+            ],
         )
 
-    @staticmethod
-    def unread_count(db: Session, *, user_id: str) -> int:
-        """Number of unread in-app notifications."""
-        return (
-            db.query(NotificationModel)
-            .filter(
-                NotificationModel.user_id == user_id,
-                NotificationModel.is_read.is_(False),
-            )
-            .count()
-        )
+    def unread_count(self, *, user_id: str) -> int:
+        return self.notifications.unread_count(user_id)
 
-    @staticmethod
     def mark_read(
-        db: Session, *, user_id: str, notification_id: str
+        self, *, user_id: str, notification_id: str
     ) -> NotificationModel | None:
-        """Mark a single in-app notification read (scoped to the user)."""
-        notification = (
-            db.query(NotificationModel)
-            .filter(
-                NotificationModel.id == notification_id,
-                NotificationModel.user_id == user_id,
-            )
-            .first()
-        )
+        """Mark one notification read (scoped to the user); None if not theirs."""
+        notification = self.notifications.get_for_user(user_id, notification_id)
         if notification is None:
             return None
         notification.is_read = True
         notification.read_at = notification.read_at or _utcnow()
-        db.commit()
-        db.refresh(notification)
+        self.db.commit()
+        self.db.refresh(notification)
         return notification
 
-    @staticmethod
-    def mark_all_read(db: Session, *, user_id: str) -> int:
-        """Mark every unread in-app notification read; returns count updated."""
-        updated = (
-            db.query(NotificationModel)
-            .filter(
-                NotificationModel.user_id == user_id,
-                NotificationModel.is_read.is_(False),
-            )
-            .update(
-                {
-                    NotificationModel.is_read: True,
-                    NotificationModel.read_at: _utcnow(),
-                }
-            )
-        )
-        db.commit()
+    def mark_all_read(self, *, user_id: str) -> int:
+        """Mark every unread notification read; returns the count updated."""
+        updated = self.notifications.mark_all_read(user_id, read_at=_utcnow())
+        self.db.commit()
         return updated
-
-
-def _utcnow() -> datetime:
-    return datetime.now(UTC)
-
-
-notification_service = NotificationService()

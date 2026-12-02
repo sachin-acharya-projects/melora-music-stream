@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.core.config import settings
 from app.features.notifications.models import NotificationModel
+from app.features.notifications.repository import NotificationRepository
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -63,7 +64,7 @@ class InAppProvider(NotificationProvider):
     channel = "in_app"
 
     def send(self, db: Session, payload: NotificationPayload) -> None:
-        db.add(
+        NotificationRepository(db).add(
             NotificationModel(
                 user_id=payload.user_id,
                 channel=self.channel,

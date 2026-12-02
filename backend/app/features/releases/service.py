@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 from app.core.config import settings
 from app.db.base import utcnow_naive
-from app.features.notifications.service import notification_service
+from app.features.notifications.service import NotificationService
 from app.features.releases.models import ReleaseModel
 from app.features.releases.repository import ARTIST_PAGE_SIZE, ReleaseRepository
 from app.features.releases.schemas import ReleaseArtist, ReleaseItem, ReleasePage
@@ -199,13 +199,13 @@ class ReleaseService:
         page = self.get_followed_releases(
             user=user, limit=settings.RELEASES_PAGE_SIZE_MAX
         )
+        notifications = NotificationService(self.db)
         created = 0
         for release in page.items:
             if not release.is_new:
                 continue
             artist_name = release.artist.name
-            notification_service.dispatch(
-                self.db,
+            notifications.dispatch(
                 user=user,
                 event_type="new_release",
                 title=f"New from {artist_name}",

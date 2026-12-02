@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.features.notifications.models import NotificationModel
-from app.features.notifications.service import notification_service
+from app.features.notifications.service import NotificationService
 from app.features.users.models import UserModel
 
 BASE = "/api/v1/notifications"
@@ -102,7 +102,7 @@ class TestMarkAllRead:
         response = client.post(f"{BASE}/read-all", headers=auth_headers)
         assert response.status_code == 200
         assert response.json()["updated"] == 3
-        assert notification_service.unread_count(db, user_id=test_user.id) == 0
+        assert NotificationService(db).unread_count(user_id=test_user.id) == 0
 
 
 class TestNotificationSettings:

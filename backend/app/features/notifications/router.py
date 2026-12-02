@@ -1,93 +1,82 @@
+"""In-app notification inbox and per-event channel settings."""
+
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import CurrentUser, SessionDep
-from app.features.notifications.models import NotificationModel
-from app.features.notifications.service import notification_service
+from app.features.notifications.schemas import (
+    MarkAllReadResult,
+    MarkReadResult,
+    NotificationInbox,
+    NotificationSettings,
+    UnreadCount,
+)
+from app.features.notifications.service import NotificationService
 
 router = APIRouter()
 
 
+def get_notification_service(db: SessionDep) -> NotificationService:
+    return NotificationService(db)
+
+
+NotificationServiceDep = Annotated[
+    NotificationService, Depends(get_notification_service)
+]
+
+
 @router.get("/")
 def list_notifications(
-    db: SessionDep,
+    service: NotificationServiceDep,
     current_user: CurrentUser,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
-) -> dict[str, Any]:
+) -> NotificationInbox:
     """Return the user's in-app notifications, newest first."""
-    notifications = notification_service.list_for_user(
-        db, user_id=current_user.id, limit=limit, offset=offset
-    )
-    total = (
-        db.query(NotificationModel)
-        .filter(NotificationModel.user_id == current_user.id)
-        .count()
-    )
-    return {
-        "total": total,
-        "unread_count": notification_service.unread_count(db, user_id=current_user.id),
-        "items": [
-            {
-                "id": n.id,
-                "channel": n.channel,
-                "type": n.type,
-                "title": n.title,
-                "message": n.message,
-                "data": n.data,
-                "is_read": n.is_read,
-                "created_at": n.created_at.isoformat() if n.created_at else None,
-            }
-            for n in notifications
-        ],
-    }
+    return service.inbox(user_id=current_user.id, limit=limit, offset=offset)
 
 
 @router.get("/unread-count")
-def get_unread_count(db: SessionDep, current_user: CurrentUser) -> dict[str, int]:
+def get_unread_count(
+    service: NotificationServiceDep, current_user: CurrentUser
+) -> UnreadCount:
     """Return how many in-app notifications are unread."""
-    return {
-        "unread_count": notification_service.unread_count(db, user_id=current_user.id)
-    }
+    return UnreadCount(unread_count=service.unread_count(user_id=current_user.id))
 
 
 @router.post("/{notification_id}/read")
 def mark_notification_read(
     notification_id: str,
-    db: SessionDep,
+    service: NotificationServiceDep,
     current_user: CurrentUser,
-) -> dict[str, Any]:
-    notification = notification_service.mark_read(
-        db, user_id=current_user.id, notification_id=notification_id
+) -> MarkReadResult:
+    notification = service.mark_read(
+        user_id=current_user.id, notification_id=notification_id
     )
-    if notification is None:
-        return {"ok": False}
-    return {"ok": True}
+    return MarkReadResult(ok=notification is not None)
 
 
 @router.post("/read-all")
 def mark_all_notifications_read(
-    db: SessionDep,
-    current_user: CurrentUser,
-) -> dict[str, Any]:
-    count = notification_service.mark_all_read(db, user_id=current_user.id)
-    return {"updated": count}
+    service: NotificationServiceDep, current_user: CurrentUser
+) -> MarkAllReadResult:
+    return MarkAllReadResult(updated=service.mark_all_read(user_id=current_user.id))
 
 
 @router.get("/settings")
 def get_notification_settings(
-    current_user: CurrentUser,
-) -> dict[str, Any]:
+    service: NotificationServiceDep, current_user: CurrentUser
+) -> NotificationSettings:
     """Return the user's per-event notification channel toggles."""
-    return notification_service.get_settings(current_user)
+    return service.get_settings(current_user)
 
 
 @router.patch("/settings")
 def update_notification_settings(
     payload: dict[str, Any],
-    db: SessionDep,
+    service: NotificationServiceDep,
     current_user: CurrentUser,
-) -> dict[str, Any]:
+) -> NotificationSettings:
     """Partially update the user's per-event notification channel toggles."""
-    return notification_service.update_settings(db, user=current_user, settings=payload)
+    return service.update_settings(user=current_user, settings=payload)

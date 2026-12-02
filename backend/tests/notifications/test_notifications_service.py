@@ -8,11 +8,12 @@ from app.features.notifications.models import NotificationModel
 from app.features.notifications.providers import (
     InAppProvider,
     NotificationPayload,
+    NotificationProvider,
     get_active_providers,
 )
 from app.features.notifications.service import (
+    NotificationService,
     default_notification_settings,
-    notification_service,
 )
 from app.features.releases.models import ReleaseModel
 from app.features.releases.service import ReleaseService
@@ -54,15 +55,14 @@ def add_release(db: Session, artist: ArtistModel, title: str) -> ReleaseModel:
 
 class TestNotificationSettings:
     def test_defaults(self, db: Session, test_user: UserModel) -> None:
-        settings = notification_service.get_settings(test_user)
+        settings = NotificationService(db).get_settings(test_user)
         assert settings == default_notification_settings()
         assert settings["new_release"]["in_app"] is True
 
     def test_update_settings_merges_partial(
         self, db: Session, test_user: UserModel
     ) -> None:
-        updated = notification_service.update_settings(
-            db,
+        updated = NotificationService(db).update_settings(
             user=test_user,
             settings={"new_release": {"email": True}},
         )
@@ -73,8 +73,7 @@ class TestNotificationSettings:
     def test_update_settings_ignores_non_boolean(
         self, db: Session, test_user: UserModel
     ) -> None:
-        updated = notification_service.update_settings(
-            db,
+        updated = NotificationService(db).update_settings(
             user=test_user,
             settings={"new_release": {"email": "yes", "push": 1}},
         )
@@ -82,12 +81,13 @@ class TestNotificationSettings:
         assert updated["new_release"]["push"] is False
 
     def test_settings_are_persisted(self, db: Session, test_user: UserModel) -> None:
-        notification_service.update_settings(
-            db, user=test_user, settings={"new_release": {"push": True}}
+        NotificationService(db).update_settings(
+            user=test_user, settings={"new_release": {"push": True}}
         )
         db.refresh(test_user)
         assert (
-            notification_service.get_settings(test_user)["new_release"]["push"] is True
+            NotificationService(db).get_settings(test_user)["new_release"]["push"]
+            is True
         )
 
 
@@ -95,8 +95,7 @@ class TestDispatch:
     def test_dispatch_persists_in_app_notification(
         self, db: Session, test_user: UserModel
     ) -> None:
-        notification_service.dispatch(
-            db,
+        NotificationService(db).dispatch(
             user=test_user,
             event_type="new_release",
             title="New from Artist",
@@ -116,11 +115,10 @@ class TestDispatch:
     def test_dispatch_respects_disabled_channel(
         self, db: Session, test_user: UserModel
     ) -> None:
-        notification_service.update_settings(
-            db, user=test_user, settings={"new_release": {"in_app": False}}
+        NotificationService(db).update_settings(
+            user=test_user, settings={"new_release": {"in_app": False}}
         )
-        notification_service.dispatch(
-            db,
+        NotificationService(db).dispatch(
             user=test_user,
             event_type="new_release",
             title="New from Artist",
@@ -131,13 +129,12 @@ class TestDispatch:
 class TestInbox:
     def test_list_newest_first(self, db: Session, test_user: UserModel) -> None:
         for i in range(3):
-            notification_service.dispatch(
-                db,
+            NotificationService(db).dispatch(
                 user=test_user,
                 event_type="new_release",
                 title=f"Notification {i}",
             )
-        notifications = notification_service.list_for_user(db, user_id=test_user.id)
+        notifications = NotificationService(db).list_for_user(user_id=test_user.id)
         titles = [n.title for n in notifications]
         assert titles == ["Notification 2", "Notification 1", "Notification 0"]
 
@@ -151,27 +148,27 @@ class TestInbox:
         )
         db.add(other)
         db.commit()
-        notification_service.dispatch(
-            db, user=other, event_type="new_release", title="Other's"
+        NotificationService(db).dispatch(
+            user=other, event_type="new_release", title="Other's"
         )
-        notification_service.dispatch(
-            db, user=test_user, event_type="new_release", title="Mine"
+        NotificationService(db).dispatch(
+            user=test_user, event_type="new_release", title="Mine"
         )
 
-        notifications = notification_service.list_for_user(db, user_id=test_user.id)
+        notifications = NotificationService(db).list_for_user(user_id=test_user.id)
         assert [n.title for n in notifications] == ["Mine"]
 
     def test_unread_count(self, db: Session, test_user: UserModel) -> None:
-        notification_service.dispatch(
-            db, user=test_user, event_type="new_release", title="A"
+        NotificationService(db).dispatch(
+            user=test_user, event_type="new_release", title="A"
         )
-        notification_service.dispatch(
-            db, user=test_user, event_type="new_release", title="B"
+        NotificationService(db).dispatch(
+            user=test_user, event_type="new_release", title="B"
         )
         row = db.query(NotificationModel).order_by(NotificationModel.created_at).first()
-        assert notification_service.unread_count(db, user_id=test_user.id) == 2
-        notification_service.mark_read(db, user_id=test_user.id, notification_id=row.id)
-        assert notification_service.unread_count(db, user_id=test_user.id) == 1
+        assert NotificationService(db).unread_count(user_id=test_user.id) == 2
+        NotificationService(db).mark_read(user_id=test_user.id, notification_id=row.id)
+        assert NotificationService(db).unread_count(user_id=test_user.id) == 1
 
     def test_mark_read_returns_none_for_other_users_notification(
         self, db: Session, test_user: UserModel
@@ -185,13 +182,13 @@ class TestInbox:
         )
         db.add(other)
         db.commit()
-        notification_service.dispatch(
-            db, user=other, event_type="new_release", title="A"
+        NotificationService(db).dispatch(
+            user=other, event_type="new_release", title="A"
         )
         row = db.query(NotificationModel).first()
         assert (
-            notification_service.mark_read(
-                db, user_id=test_user.id, notification_id=row.id
+            NotificationService(db).mark_read(
+                user_id=test_user.id, notification_id=row.id
             )
             is None
         )
@@ -199,11 +196,11 @@ class TestInbox:
 
     def test_mark_all_read(self, db: Session, test_user: UserModel) -> None:
         for i in range(3):
-            notification_service.dispatch(
-                db, user=test_user, event_type="new_release", title=f"N{i}"
+            NotificationService(db).dispatch(
+                user=test_user, event_type="new_release", title=f"N{i}"
             )
-        assert notification_service.mark_all_read(db, user_id=test_user.id) == 3
-        assert notification_service.unread_count(db, user_id=test_user.id) == 0
+        assert NotificationService(db).mark_all_read(user_id=test_user.id) == 3
+        assert NotificationService(db).unread_count(user_id=test_user.id) == 0
 
 
 class TestProviders:
@@ -280,3 +277,24 @@ class TestReleaseNotifications:
         created = ReleaseService(db).notify_new_releases(user=test_user)
         assert created == 0
         assert db.query(NotificationModel).count() == 0
+
+
+class _BrokenProvider(NotificationProvider):
+    channel = "email"
+
+    def send(self, db: Session, payload: NotificationPayload) -> None:
+        msg = "smtp down"
+        raise OSError(msg)
+
+
+def test_failing_provider_does_not_block_other_channels(
+    db: Session, test_user: UserModel
+) -> None:
+    NotificationService(db).update_settings(
+        user=test_user, settings={"new_release": {"email": True}}
+    )
+    service = NotificationService(
+        db, providers=lambda: [_BrokenProvider(), InAppProvider()]
+    )
+    service.dispatch(user=test_user, event_type="new_release", title="Hi")
+    assert db.query(NotificationModel).count() == 1
