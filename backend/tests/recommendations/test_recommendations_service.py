@@ -1,9 +1,10 @@
 from typing import Any
 
 import pytest
-from fastapi import HTTPException
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import DomainError
 from app.features.artists.catalog import ArtistCatalogService
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
@@ -93,7 +94,7 @@ def mock_youtube_search(monkeypatch: pytest.MonkeyPatch) -> None:
 
 class TestGetMoods:
     def test_returns_curated_moods(self) -> None:
-        moods = RecommendationsService.get_moods()
+        moods = _plain(RecommendationsService.get_moods())
         assert len(moods) == 8
         for mood in moods:
             assert mood["id"]
@@ -117,7 +118,7 @@ class TestGetUserSeeds:
         ArtistCatalogService(db).sync_song_artists(db_song)
         record(db, test_user.id, "vid1", "Radiohead", 60)
 
-        seeds = RecommendationsService.get_user_seeds(db, test_user)
+        seeds = _plain(RecommendationsService(db).get_user_seeds(test_user))
 
         assert "Rock" in seeds["genres"]
         assert "jazz" in seeds["genres"]
@@ -130,7 +131,7 @@ class TestGetUserSeeds:
     ) -> None:
         test_user.favorite_genres = ["pop", "jazz"]
         db.commit()
-        seeds = RecommendationsService.get_user_seeds(db, test_user)
+        seeds = _plain(RecommendationsService(db).get_user_seeds(test_user))
         assert seeds["genres"] == ["pop", "jazz"]
 
 
@@ -140,7 +141,9 @@ class TestGetForUser:
     ) -> None:
         record(db, test_user.id, "vid1", "Radiohead", 60)
 
-        result = RecommendationsService.get_for_user(db, user_id=test_user.id, limit=20)
+        result = _plain(
+            RecommendationsService(db).get_for_user(user_id=test_user.id, limit=20)
+        )
 
         assert result
         assert "vid1" not in {s["id"] for s in result}
@@ -149,13 +152,19 @@ class TestGetForUser:
 
     def test_respects_limit(self, db: Session, test_user: UserModel) -> None:
         record(db, test_user.id, "vid1", "Radiohead", 60)
-        result = RecommendationsService.get_for_user(db, user_id=test_user.id, limit=1)
+        result = _plain(
+            RecommendationsService(db).get_for_user(user_id=test_user.id, limit=1)
+        )
         assert len(result) == 1
 
     def test_serves_cached_batch(self, db: Session, test_user: UserModel) -> None:
         record(db, test_user.id, "vid1", "Radiohead", 60)
-        first = RecommendationsService.get_for_user(db, user_id=test_user.id, limit=20)
-        second = RecommendationsService.get_for_user(db, user_id=test_user.id, limit=20)
+        first = _plain(
+            RecommendationsService(db).get_for_user(user_id=test_user.id, limit=20)
+        )
+        second = _plain(
+            RecommendationsService(db).get_for_user(user_id=test_user.id, limit=20)
+        )
         assert [s["id"] for s in first] == [s["id"] for s in second]
 
 
@@ -173,7 +182,7 @@ class TestGetGenres:
                 {"playlistId": "", "title": "Untitled"},
             ],
         )
-        genres = RecommendationsService.get_genres()
+        genres = _plain(RecommendationsService.get_genres())
         by_name = {g["name"]: g for g in genres}
         assert set(by_name) == {"Pop", "Rock"}
         assert [p["id"] for p in by_name["Pop"]["playlists"]] == [
@@ -185,8 +194,10 @@ class TestGetGenres:
 
 class TestGetRadioSongs:
     def test_mood_seed(self, db: Session, test_user: UserModel) -> None:
-        result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="mood", seed_value="energetic", count=25
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id, seed_type="mood", seed_value="energetic", count=25
+            )
         )
         assert result["seed_type"] == "mood"
         assert result["seed_value"] == "energetic"
@@ -195,8 +206,10 @@ class TestGetRadioSongs:
     def test_genre_seed_falls_back_to_search(
         self, db: Session, test_user: UserModel
     ) -> None:
-        result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="genre", seed_value="dance", count=25
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id, seed_type="genre", seed_value="dance", count=25
+            )
         )
         assert result["seed_type"] == "genre"
         assert len(result["songs"]) == 1
@@ -205,20 +218,23 @@ class TestGetRadioSongs:
     def test_genre_seed_mixes_multiple_genres(
         self, db: Session, test_user: UserModel
     ) -> None:
-        result = RecommendationsService.get_radio_songs(
-            db,
-            user_id=test_user.id,
-            seed_type="genre",
-            seed_value="dance,jazz",
-            count=25,
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id,
+                seed_type="genre",
+                seed_value="dance,jazz",
+                count=25,
+            )
         )
         assert {s["id"] for s in result["songs"]} == {"dance-1", "jazz-1"}
 
     def test_genre_seed_dedupes_repeated_genres(
         self, db: Session, test_user: UserModel
     ) -> None:
-        result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="genre", seed_value="pop,pop", count=25
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id, seed_type="genre", seed_value="pop,pop", count=25
+            )
         )
         assert len(result["songs"]) == 1
 
@@ -250,8 +266,10 @@ class TestGetRadioSongs:
                 else []
             ),
         )
-        result = RecommendationsService.get_radio_songs(
-            db, user_id=test_user.id, seed_type="genre", seed_value="pop", count=25
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id, seed_type="genre", seed_value="pop", count=25
+            )
         )
         ids = {s["id"] for s in result["songs"]}
         assert ids == {"pop-1", "curated-1"}
@@ -259,12 +277,13 @@ class TestGetRadioSongs:
     def test_artist_seed(self, db: Session, test_user: UserModel) -> None:
         ArtistCatalogService(db).get_or_create_artist("Radiohead")
 
-        result = RecommendationsService.get_radio_songs(
-            db,
-            user_id=test_user.id,
-            seed_type="artist",
-            seed_value="Radiohead",
-            count=25,
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id,
+                seed_type="artist",
+                seed_value="Radiohead",
+                count=25,
+            )
         )
         assert result["seed_type"] == "artist"
         assert len(result["songs"]) == 3
@@ -273,20 +292,20 @@ class TestGetRadioSongs:
         ArtistCatalogService(db).get_or_create_artist("Radiohead")
         record(db, test_user.id, "vid2", "Radiohead", 60)
 
-        result = RecommendationsService.get_radio_songs(
-            db,
-            user_id=test_user.id,
-            seed_type="artist",
-            seed_value="Radiohead",
-            count=25,
+        result = _plain(
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id,
+                seed_type="artist",
+                seed_value="Radiohead",
+                count=25,
+            )
         )
         ids = {s["id"] for s in result["songs"]}
         assert "vid2" not in ids
 
     def test_unknown_mood_rejected(self, db: Session, test_user: UserModel) -> None:
-        with pytest.raises(HTTPException) as exc:
-            RecommendationsService.get_radio_songs(
-                db,
+        with pytest.raises(DomainError) as exc:
+            RecommendationsService(db).get_radio_songs(
                 user_id=test_user.id,
                 seed_type="mood",
                 seed_value="nonexistent",
@@ -297,12 +316,21 @@ class TestGetRadioSongs:
     def test_invalid_seed_type_rejected(
         self, db: Session, test_user: UserModel
     ) -> None:
-        with pytest.raises(HTTPException) as exc:
-            RecommendationsService.get_radio_songs(
-                db, user_id=test_user.id, seed_type="foo", seed_value="x", count=25
+        with pytest.raises(DomainError) as exc:
+            RecommendationsService(db).get_radio_songs(
+                user_id=test_user.id, seed_type="foo", seed_value="x", count=25
             )
         assert exc.value.status_code == 400
 
 
 def test_moods_catalog_matches_service() -> None:
-    assert RecommendationsService.get_moods() == MOODS
+    assert _plain(RecommendationsService.get_moods()) == MOODS
+
+
+def _plain(value):
+    """Service results are pydantic models; compare them as plain JSON data."""
+    if isinstance(value, list):
+        return [_plain(item) for item in value]
+    if isinstance(value, BaseModel):
+        return value.model_dump()
+    return value

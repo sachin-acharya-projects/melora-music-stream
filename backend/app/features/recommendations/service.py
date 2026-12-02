@@ -14,27 +14,37 @@ the end of the queue stays cheap.
 
 from __future__ import annotations
 
+import logging
 import random
 import time
 from typing import TYPE_CHECKING, Any
 
-from fastapi import HTTPException
-from sqlalchemy import func
+from app.core.config import settings
+from app.core.exceptions import BadRequestError
+from app.core.messages import Messages
+from app.features.artists.catalog import ArtistCatalogService
+from app.features.recommendations.moods import MOODS
+from app.features.recommendations.repository import RecommendationRepository
+from app.features.recommendations.schemas import (
+    Mood,
+    RadioGenre,
+    RadioStation,
+    UserSeeds,
+)
+from app.features.songs.schemas import SongOut
+from app.features.songs.service import SongService
+from app.features.stats.service import StatsService
+from app.features.users.repository import UserRepository
+from app.integrations.youtube.ytdlp import YouTubeError, youtube_service
+from app.integrations.ytmusic.client import ytmusic_service
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.messages import Messages
-from app.features.artists.catalog import ArtistCatalogService
-from app.features.artists.models import ArtistModel
-from app.features.history.models import ListeningHistoryModel
-from app.features.recommendations.moods import MOODS
-from app.features.songs.service import SongService
-from app.features.stats.service import StatsService
-from app.features.users.models import UserModel
-from app.integrations.youtube.ytdlp import youtube_service
-from app.integrations.ytmusic.client import ytmusic_service
+    from app.features.artists.models import ArtistModel
+    from app.features.users.models import UserModel
+
+logger = logging.getLogger(__name__)
 
 RADIO_DEFAULT_COUNT = 25
 RADIO_MAX_COUNT = 50
@@ -50,20 +60,25 @@ _rec_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 class RecommendationsService:
     """Recommendation and radio generation."""
 
-    @staticmethod
-    def get_moods() -> list[dict[str, Any]]:
-        return MOODS
+    def __init__(
+        self, db: Session, *, repository: RecommendationRepository | None = None
+    ) -> None:
+        self.db = db
+        self.repo = repository or RecommendationRepository(db)
 
     @staticmethod
-    def get_genres() -> list[dict[str, Any]]:
+    def get_moods() -> list[Mood]:
+        return [Mood.model_validate(mood) for mood in MOODS]
+
+    @staticmethod
+    def get_genres() -> list[RadioGenre]:
         """Global genre picker built from YTMusic's curated mood/genre catalog.
 
         Each genre groups a few playlists so the UI can preview (and seed)
         it independently of the user's listening history.
         """
-        playlists = ytmusic_service.mood_catalog()
         by_name: dict[str, dict[str, Any]] = {}
-        for playlist in playlists:
+        for playlist in ytmusic_service.mood_catalog():
             name = (playlist.get("title") or "").strip()
             if not name or not playlist.get("playlistId"):
                 continue
@@ -79,23 +94,17 @@ class RecommendationsService:
         for entry in genres:
             entry["playlists"] = entry["playlists"][:4]
         genres.sort(key=lambda entry: entry["name"].casefold())
-        return genres
+        return [RadioGenre.model_validate(entry) for entry in genres]
 
-    @staticmethod
-    def get_user_seeds(db: Session, user: UserModel) -> dict[str, Any]:
+    def get_user_seeds(self, user: UserModel) -> UserSeeds:
         """Genres and artists the UI can offer as radio seeds.
 
         Explicit ``favorite_genres`` come first, followed by genres inferred
         from listening history (deduplicated case-insensitively).
         """
+        stats = StatsService(self.db)
         explicit = [g for g in (user.favorite_genres or []) if isinstance(g, str)]
-        listened = [
-            entry["name"]
-            for entry in (
-                g.model_dump()
-                for g in StatsService(db).get_genres(user_id=user.id, limit=8)
-            )
-        ]
+        listened = [g.name for g in stats.get_genres(user_id=user.id, limit=8)]
         merged: list[str] = []
         seen: set[str] = set()
         for raw in [*explicit, *listened]:
@@ -103,55 +112,43 @@ class RecommendationsService:
             if key and key not in seen:
                 seen.add(key)
                 merged.append(raw.strip())
-        return {
-            "genres": merged,
-            "top_artists": [
-                a.model_dump()
-                for a in StatsService(db).get_top_artists(user_id=user.id, limit=6)
-            ],
-        }
+        return UserSeeds(
+            genres=merged, top_artists=stats.get_top_artists(user_id=user.id, limit=6)
+        )
 
-    @staticmethod
-    def get_for_user(db: Session, *, user_id: str, limit: int) -> list[dict[str, Any]]:
+    def get_for_user(self, *, user_id: str, limit: int) -> list[SongOut]:
         """Suggest songs based on listening history and followed artists."""
         cache_key = f"rec:user:{user_id}"
         cached = _get_cached(cache_key)
         if cached is not None:
-            return cached[:limit]
+            return _songs(cached[:limit])
 
-        seen = _recent_played_ids(db, user_id, limit=200)
-        stats = StatsService(db).get_stats(user_id=user_id).model_dump()
+        seen = self.repo.recent_song_ids(user_id, limit=200)
+        stats = StatsService(self.db).get_stats(user_id=user_id).model_dump()
 
         songs: list[dict[str, Any]] = []
-        for name in _user_suggestion_seeds(db, user_id, stats):
+        for name in self._suggestion_seeds(user_id, stats):
             for song in _search_track_songs(name):
                 if _track_unseen(song, seen):
                     songs.append(song)
             if len(songs) >= limit * 3:
                 break
 
+        song_service = SongService(self.db)
         for song_id in _top_song_ids(stats, count=3):
-            for related in (
-                s.model_dump()
-                for s in SongService(db).library_related(song_id, limit=6)
-            ):
-                if _track_unseen(related, seen):
-                    songs.append(related)
+            for related in song_service.library_related(song_id, limit=6):
+                song = related.model_dump()
+                if _track_unseen(song, seen):
+                    songs.append(song)
 
         random.shuffle(songs)
         result = songs[:limit]
         _set_cached(cache_key, result)
-        return result
+        return _songs(result)
 
-    @staticmethod
     def get_radio_songs(
-        db: Session,
-        *,
-        user_id: str,
-        seed_type: str,
-        seed_value: str,
-        count: int,
-    ) -> dict[str, Any]:
+        self, *, user_id: str, seed_type: str, seed_value: str, count: int
+    ) -> RadioStation:
         """Generate a shuffled batch of songs from a genre/artist/mood seed."""
         seed_type = seed_type.strip().lower()
         seed_value = seed_value.strip()
@@ -160,72 +157,98 @@ class RecommendationsService:
         if cached is not None:
             return _radio_response(seed_type, seed_value, cached[:count])
 
-        seen = _recent_played_ids(db, user_id, limit=100)
+        seen = self.repo.recent_song_ids(user_id, limit=100)
         candidates: list[dict[str, Any]] = []
 
         if seed_type == "mood":
             mood = next((m for m in MOODS if m["id"] == seed_value.lower()), None)
             if mood is None:
-                raise HTTPException(status_code=400, detail=Messages.MOOD_NOT_FOUND)
+                raise BadRequestError(Messages.MOOD_NOT_FOUND)
             for genre in mood["genres"]:
-                _collect_genre_songs(db, genre, candidates, seen)
+                self._collect_genre_songs(genre, candidates, seen)
             _enrich_mood_playlist(mood, candidates, seen)
         elif seed_type == "genre":
             for genre in _split_genre_seed(seed_value):
-                _collect_genre_songs(db, genre, candidates, seen)
+                self._collect_genre_songs(genre, candidates, seen)
                 _enrich_genre_playlists(genre, candidates, seen)
         elif seed_type == "artist":
-            artist = _resolve_artist(db, seed_value)
+            artist = self.repo.published_artist(seed_value)
             if artist is not None:
                 for song in _search_track_songs(artist.name):
-                    if song["id"] not in seen:
-                        seen.add(song["id"])
+                    if _track_unseen(song, seen):
                         candidates.append(song)
         else:
-            raise HTTPException(status_code=400, detail=Messages.INVALID_SEED_TYPE)
+            raise BadRequestError(Messages.INVALID_SEED_TYPE)
 
         random.shuffle(candidates)
         result = candidates[:count]
         _set_cached(cache_key, result)
         return _radio_response(seed_type, seed_value, result)
 
+    def _suggestion_seeds(self, user_id: str, stats: dict[str, Any]) -> list[str]:
+        """Seed artist names: top listened artists plus a couple followed artists."""
+        seeds: list[str] = []
+        for entry in stats.get("top_artists", [])[:3]:
+            name = entry.get("name")
+            if name and name not in seeds:
+                seeds.append(name)
+        user = UserRepository(self.db).get(user_id)
+        if user is not None:
+            for artist in ArtistCatalogService(self.db).get_following_artists(user)[:2]:
+                if artist.name and artist.name not in seeds:
+                    seeds.append(artist.name)
+        return seeds
+
+    def _artists_for_genre(
+        self, genre: str, *, limit: int = settings.ARTIST_SUGGESTIONS_TOP_ARTISTS
+    ) -> list[ArtistModel]:
+        """Popular artists whose enriched genres contain ``genre``."""
+        target = genre.strip().lower()
+        if not target:
+            return []
+        matches: list[ArtistModel] = []
+        for artist in self.repo.popular_artists_with_genres():
+            if any(
+                isinstance(value, str) and value.strip().lower() == target
+                for value in artist.genres or []
+            ):
+                matches.append(artist)
+                if len(matches) >= limit:
+                    break
+        return matches
+
+    def _collect_genre_songs(
+        self, genre: str, candidates: list[dict[str, Any]], seen: set[str]
+    ) -> None:
+        """Append songs matching ``genre`` (artist-first, direct search fallback)."""
+        artists = self._artists_for_genre(genre)
+        queries = [artist.name for artist in artists] or [f"{genre} songs"]
+        for query in queries:
+            for song in _search_track_songs(query):
+                if _track_unseen(song, seen):
+                    candidates.append(song)
+
+
+def _songs(items: list[dict[str, Any]]) -> list[SongOut]:
+    return [SongOut.model_validate(item) for item in items]
+
 
 def _radio_response(
     seed_type: str, seed_value: str, songs: list[dict[str, Any]]
-) -> dict[str, Any]:
-    return {
-        "seed_type": seed_type,
-        "seed_value": seed_value,
-        "count": len(songs),
-        "songs": songs,
-    }
-
-
-def _user_suggestion_seeds(
-    db: Session, user_id: str, stats: dict[str, Any]
-) -> list[str]:
-    """Seed artist names: top listened artists plus a couple followed artists."""
-    seeds: list[str] = []
-    for entry in stats.get("top_artists", [])[:3]:
-        name = entry.get("name")
-        if name and name not in seeds:
-            seeds.append(name)
-
-    user = db.query(UserModel).filter(UserModel.id == user_id).first()
-    if user is not None:
-        for artist in ArtistCatalogService(db).get_following_artists(user)[:2]:
-            name = artist.name
-            if name and name not in seeds:
-                seeds.append(name)
-    return seeds
+) -> RadioStation:
+    return RadioStation(
+        seed_type=seed_type,
+        seed_value=seed_value,
+        count=len(songs),
+        songs=_songs(songs),
+    )
 
 
 def _top_song_ids(stats: dict[str, Any], *, count: int) -> list[str]:
     """Ids of the user's most-played songs."""
     song_ids: list[str] = []
     for entry in stats.get("top_songs", [])[:count]:
-        song = entry.get("song") or {}
-        song_id = song.get("id")
+        song_id = (entry.get("song") or {}).get("id")
         if song_id:
             song_ids.append(song_id)
     return song_ids
@@ -233,103 +256,26 @@ def _top_song_ids(stats: dict[str, Any], *, count: int) -> list[str]:
 
 def _track_unseen(song: dict[str, Any], seen: set[str]) -> bool:
     """Add ``song`` to ``seen``; return True if it wasn't already there."""
-    if song["id"] not in seen:
-        seen.add(song["id"])
+    song_id = song.get("id")
+    if song_id and song_id not in seen:
+        seen.add(song_id)
         return True
     return False
 
 
 def _search_songs(query: str) -> list[dict[str, Any]]:
     """Run a cached YouTube search and return just the songs."""
-    return youtube_service.search_songs(query)[0]
+    try:
+        return youtube_service.search_songs(query)[0]
+    except YouTubeError:
+        logger.info("YouTube search failed for %r", query)
+        return []
 
 
 def _search_track_songs(query: str) -> list[dict[str, Any]]:
     """Prefer YTMusic song-filtered results; fall back to generic YouTube search."""
     songs = ytmusic_service.search_songs(query)
     return songs if songs else _search_songs(query)
-
-
-def _recent_played_ids(db: Session, user_id: str, *, limit: int) -> set[str]:
-    rows = (
-        db.query(ListeningHistoryModel.song_id)
-        .filter(ListeningHistoryModel.user_id == user_id)
-        .order_by(ListeningHistoryModel.played_at.desc())
-        .limit(limit)
-        .all()
-    )
-    return {row[0] for row in rows if row[0]}
-
-
-def _resolve_artist(db: Session, seed_value: str) -> ArtistModel | None:
-    """Resolve an artist by slug, id, or case-insensitive name."""
-    artist = (
-        db.query(ArtistModel)
-        .filter(ArtistModel.slug == seed_value, ArtistModel.is_published.is_(True))
-        .first()
-        or db.query(ArtistModel)
-        .filter(ArtistModel.id == seed_value, ArtistModel.is_published.is_(True))
-        .first()
-    )
-    if artist is None:
-        artist = (
-            db.query(ArtistModel)
-            .filter(
-                func.lower(ArtistModel.name) == seed_value.lower(),
-                ArtistModel.is_published.is_(True),
-            )
-            .first()
-        )
-    return artist
-
-
-def _artists_for_genre(
-    db: Session, genre: str, *, limit: int = settings.ARTIST_SUGGESTIONS_TOP_ARTISTS
-) -> list[ArtistModel]:
-    """Popular artists whose enriched genres contain ``genre``."""
-    target = genre.strip().lower()
-    if not target:
-        return []
-    artists = (
-        db.query(ArtistModel)
-        .filter(
-            ArtistModel.genres.isnot(None),
-            ArtistModel.is_published.is_(True),
-        )
-        .order_by(ArtistModel.follower_count.desc())
-        .limit(200)
-        .all()
-    )
-    matches: list[ArtistModel] = []
-    for artist in artists:
-        for value in artist.genres or []:
-            if isinstance(value, str) and value.strip().lower() == target:
-                matches.append(artist)
-                break
-        if len(matches) >= limit:
-            break
-    return matches
-
-
-def _collect_genre_songs(
-    db: Session,
-    genre: str,
-    candidates: list[dict[str, Any]],
-    seen: set[str],
-) -> None:
-    """Append songs matching ``genre`` (artist-first, direct search fallback)."""
-    artists = _artists_for_genre(db, genre)
-    for artist in artists:
-        for song in _search_track_songs(artist.name):
-            if song["id"] not in seen:
-                seen.add(song["id"])
-                candidates.append(song)
-
-    if not artists:
-        for song in _search_track_songs(f"{genre} songs"):
-            if song["id"] not in seen:
-                seen.add(song["id"])
-                candidates.append(song)
 
 
 def _split_genre_seed(seed_value: str) -> list[str]:
