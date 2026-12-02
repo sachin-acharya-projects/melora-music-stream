@@ -17,7 +17,7 @@ export function LibrarySeeds({
             <div className='flex flex-col gap-5'>
                 {genres.length > 0 && (
                     <div className='flex flex-wrap items-center gap-2'>
-                        <span className='text-xs font-medium text-fg-muted'>Genres</span>
+                        <span className='text-fg-muted text-xs font-medium'>Genres</span>
                         {genres.map((genre) => (
                             <SeedChip
                                 key={genre}
@@ -31,7 +31,7 @@ export function LibrarySeeds({
                 )}
                 {artists.length > 0 && (
                     <div className='flex flex-wrap items-center gap-2'>
-                        <span className='text-xs font-medium text-fg-muted'>Top artists</span>
+                        <span className='text-fg-muted text-xs font-medium'>Top artists</span>
                         {artists.map((artist) => (
                             <SeedChip
                                 key={artist.name}
@@ -44,7 +44,7 @@ export function LibrarySeeds({
                     </div>
                 )}
                 {genres.length === 0 && artists.length === 0 && (
-                    <p className='text-sm text-fg-muted'>
+                    <p className='text-fg-muted text-sm'>
                         Add favorite genres in your profile or play a few songs to get personal
                         seeds.
                     </p>

@@ -41,7 +41,11 @@ export function useAdminSongsPage() {
         },
         busy: { feature: actions.featureSong.isPending, publish: actions.publishSong.isPending },
         openOnYouTube: (song: AdminSong) =>
-            window.open(`https://www.youtube.com/watch?v=${song.id}`, "_blank", "noopener,noreferrer"),
+            window.open(
+                `https://www.youtube.com/watch?v=${song.id}`,
+                "_blank",
+                "noopener,noreferrer",
+            ),
         toggleFeature: (song: AdminSong) =>
             actions.featureSong.mutate({ id: song.id, featured: !song.is_featured }),
         togglePublished: (song: AdminSong) =>

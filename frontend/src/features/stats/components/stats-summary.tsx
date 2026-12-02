@@ -7,7 +7,11 @@ export function StatsSummary({ stats }: { stats: StatsData }) {
     const last30 = stats.plays_last_30_days ?? []
     return (
         <div className='mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3'>
-            <StatsCard icon={Activity} label='Total Plays' value={stats.total_plays.toLocaleString()} />
+            <StatsCard
+                icon={Activity}
+                label='Total Plays'
+                value={stats.total_plays.toLocaleString()}
+            />
             <StatsCard
                 icon={Clock}
                 label='Play Time'

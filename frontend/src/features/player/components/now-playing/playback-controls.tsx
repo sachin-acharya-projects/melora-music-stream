@@ -4,7 +4,8 @@ import { usePlayerStore } from "@/features/player/store"
 import { cn } from "@/shared/lib/cn"
 import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react"
 
-const TOGGLE = "cursor-pointer rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+const TOGGLE =
+    "cursor-pointer rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 const TOGGLE_ON = "bg-primary-soft text-primary-hover dark:bg-primary/10"
 const TOGGLE_OFF = "text-ink-400 hover:bg-ink-100 dark:hover:bg-white/5"
 const SKIP =
@@ -57,7 +58,7 @@ export function PlaybackControls() {
                     type='button'
                     onClick={togglePlay}
                     aria-label={isPlaying ? "Pause" : "Play"}
-                    className='flex h-20 w-20 cursor-pointer items-center justify-center rounded-full bg-primary-hover text-white shadow-xl shadow-primary-hover/20 transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
+                    className='bg-primary-hover shadow-primary-hover/20 focus-visible:ring-ring flex h-20 w-20 cursor-pointer items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
                 >
                     {isPlaying ? (
                         <Pause className='h-10 w-10 fill-current' />

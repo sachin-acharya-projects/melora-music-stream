@@ -22,7 +22,7 @@ export function GenreBrowser({ query, genreCount, picker, radio }: GenreBrowserP
             <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
                 <div>
                     <h2 className='text-lg font-bold dark:text-white'>Browse genres</h2>
-                    <p className='mt-0.5 text-xs text-fg-muted'>
+                    <p className='text-fg-muted mt-0.5 text-xs'>
                         Pick one or several genres to mix into a single station
                     </p>
                 </div>
@@ -38,21 +38,23 @@ export function GenreBrowser({ query, genreCount, picker, radio }: GenreBrowserP
                     </div>
                 }
                 isEmpty={genreCount === 0}
-                empty={<p className='text-sm text-fg-muted'>Genre catalog unavailable right now.</p>}
+                empty={
+                    <p className='text-fg-muted text-sm'>Genre catalog unavailable right now.</p>
+                }
             >
                 <div className='relative mb-4'>
-                    <Search className='pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400' />
+                    <Search className='text-ink-400 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                     <input
                         type='text'
                         aria-label='Filter genres'
                         value={picker.query}
                         onChange={(e) => picker.setQuery(e.target.value)}
                         placeholder='Filter genres…'
-                        className='h-9 w-full max-w-64 cursor-text rounded-xl border bg-surface pr-3 pl-9 text-sm transition-all focus:border-brand-400 focus:outline-none dark:border-white/10 dark:text-white'
+                        className='bg-surface focus:border-brand-400 h-9 w-full max-w-64 cursor-text rounded-xl border pr-3 pl-9 text-sm transition-all focus:outline-none dark:border-white/10 dark:text-white'
                     />
                 </div>
                 {picker.filtered.length === 0 ? (
-                    <p className='text-sm text-fg-muted'>No genres match "{picker.query}".</p>
+                    <p className='text-fg-muted text-sm'>No genres match "{picker.query}".</p>
                 ) : (
                     <>
                         <div className='flex flex-wrap items-center gap-2'>
@@ -84,7 +86,7 @@ export function GenreBrowser({ query, genreCount, picker, radio }: GenreBrowserP
                     disabled={genreCount === 0}
                     className={`mt-4 ${OUTLINE_BUTTON}`}
                 >
-                    <Sparkles className='h-4 w-4 text-primary' />
+                    <Sparkles className='text-primary h-4 w-4' />
                     Surprise me
                 </button>
             </QueryState>

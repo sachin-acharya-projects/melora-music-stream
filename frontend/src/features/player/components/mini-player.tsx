@@ -38,7 +38,7 @@ export function MiniPlayer({
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className='fixed right-3 bottom-mini-player-offset left-3 z-mini-player flex flex-col overflow-hidden rounded-2xl border bg-white/95 p-4 shadow-2xl backdrop-blur-md md:right-6 md:bottom-mini-player-offset-md md:left-auto md:w-80 dark:border-white/10 dark:bg-black/95'
+            className='bottom-mini-player-offset z-mini-player md:bottom-mini-player-offset-md fixed right-3 left-3 flex flex-col overflow-hidden rounded-2xl border bg-white/95 p-4 shadow-2xl backdrop-blur-md md:right-6 md:left-auto md:w-80 dark:border-white/10 dark:bg-black/95'
         >
             <div className='flex items-start justify-between gap-4'>
                 <div className='group relative flex flex-1 gap-3 overflow-hidden'>
@@ -54,7 +54,7 @@ export function MiniPlayer({
                                 )}
                             />
                         ) : (
-                            <div className='flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 via-purple-500/20 to-blue-500/20' />
+                            <div className='from-primary/20 flex h-full w-full items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20' />
                         )}
                         {isLoading && (
                             <div className='absolute inset-0 flex items-center justify-center'>
@@ -66,7 +66,7 @@ export function MiniPlayer({
                         {/* Stretched link: the whole artwork/title area opens Now Playing. */}
                         <Link
                             to='/now-playing'
-                            className='block truncate text-sm font-semibold transition-colors group-hover:text-primary after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring dark:text-white'
+                            className='group-hover:text-primary focus-visible:after:ring-ring block truncate text-sm font-semibold transition-colors after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 dark:text-white'
                             title='Open Now Playing'
                         >
                             {currentSong.title}
@@ -74,7 +74,7 @@ export function MiniPlayer({
                         <Link
                             to={`/artists/${slugify(currentSong.uploader)}`}
                             className={cn(
-                                "relative z-10 block max-w-full truncate text-xs text-fg-muted transition-colors hover:text-primary",
+                                "text-fg-muted hover:text-primary relative z-10 block max-w-full truncate text-xs transition-colors",
                                 RING,
                             )}
                             title={`View ${currentSong.uploader}`}
@@ -88,7 +88,7 @@ export function MiniPlayer({
                     onClick={stop}
                     aria-label='Close player'
                     className={cn(
-                        "cursor-pointer rounded-full p-1 text-ink-400 hover:bg-ink-100 dark:hover:bg-white/5",
+                        "text-ink-400 hover:bg-ink-100 cursor-pointer rounded-full p-1 dark:hover:bg-white/5",
                         RING,
                     )}
                 >
@@ -109,7 +109,11 @@ export function MiniPlayer({
                             : "text-ink-400 hover:text-ink-600 dark:hover:text-ink-200",
                     )}
                 >
-                    {repeatMode === "one" ? <Repeat1 className='h-4 w-4' /> : <Repeat className='h-4 w-4' />}
+                    {repeatMode === "one" ? (
+                        <Repeat1 className='h-4 w-4' />
+                    ) : (
+                        <Repeat className='h-4 w-4' />
+                    )}
                 </button>
 
                 <button type='button' onClick={playPrevious} aria-label='Previous' className={SKIP}>
@@ -122,7 +126,7 @@ export function MiniPlayer({
                     disabled={isLoading}
                     aria-label={isPlaying ? "Pause" : "Play"}
                     className={cn(
-                        "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary-hover text-white transition-transform hover:bg-primary-active active:scale-90 disabled:opacity-50",
+                        "bg-primary-hover hover:bg-primary-active flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform active:scale-90 disabled:opacity-50",
                         RING,
                     )}
                 >
@@ -149,9 +153,9 @@ export function MiniPlayer({
                     aria-label='Seek'
                     aria-valuetext={`${formatDuration(progress)} of ${formatDuration(duration)}`}
                     onChange={(e) => onSeek(parseFloat(e.target.value))}
-                    className='h-1 w-full cursor-pointer appearance-none rounded-full bg-ink-200 accent-primary-hover dark:bg-white/10'
+                    className='bg-ink-200 accent-primary-hover h-1 w-full cursor-pointer appearance-none rounded-full dark:bg-white/10'
                 />
-                <div className='mt-2 flex justify-between text-[10px] font-medium text-ink-500'>
+                <div className='text-ink-500 mt-2 flex justify-between text-[10px] font-medium'>
                     <span>{formatDuration(progress)}</span>
                     <span>{formatDuration(duration)}</span>
                 </div>

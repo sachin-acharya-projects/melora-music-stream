@@ -44,8 +44,14 @@ export function ImportUrlDialog({
             submitLabel={submitLabel}
             isPending={isPending}
         >
-            <p className='mb-3 text-sm text-fg-muted'>{description}</p>
-            <AdminField label='YouTube URL' hideLabel value={url} onChange={setUrl} placeholder={placeholder} />
+            <p className='text-fg-muted mb-3 text-sm'>{description}</p>
+            <AdminField
+                label='YouTube URL'
+                hideLabel
+                value={url}
+                onChange={setUrl}
+                placeholder={placeholder}
+            />
         </AdminFormDialog>
     )
 }

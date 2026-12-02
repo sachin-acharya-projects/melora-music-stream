@@ -51,11 +51,11 @@ export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
                         <Spinner size='lg' />
                     </div>
                 ) : !debounced ? (
-                    <p className='py-8 text-center text-sm text-fg-muted'>
+                    <p className='text-fg-muted py-8 text-center text-sm'>
                         Search to find artists and import their channels
                     </p>
                 ) : items.length === 0 ? (
-                    <p className='py-8 text-center text-sm text-fg-muted'>
+                    <p className='text-fg-muted py-8 text-center text-sm'>
                         No artists found for "{debounced}"
                     </p>
                 ) : (
@@ -63,12 +63,18 @@ export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
                         {items.map((artist) => (
                             <li
                                 key={artist.channel_id}
-                                className='flex items-center gap-3 rounded-xl border border-ink-200 p-2.5 dark:border-white/10'
+                                className='border-ink-200 flex items-center gap-3 rounded-xl border p-2.5 dark:border-white/10'
                             >
-                                <AdminThumb src={artist.thumbnail} alt={artist.name} className='h-11 w-11 rounded-lg' />
+                                <AdminThumb
+                                    src={artist.thumbnail}
+                                    alt={artist.name}
+                                    className='h-11 w-11 rounded-lg'
+                                />
                                 <div className='min-w-0 flex-1'>
-                                    <p className='truncate text-sm font-semibold dark:text-white'>{artist.name}</p>
-                                    <p className='text-xs text-fg-muted'>
+                                    <p className='truncate text-sm font-semibold dark:text-white'>
+                                        {artist.name}
+                                    </p>
+                                    <p className='text-fg-muted text-xs'>
                                         {artist.is_in_library
                                             ? "Already in library"
                                             : `${artist.subscribers?.toLocaleString() ?? "?"} subscribers`}
@@ -79,7 +85,7 @@ export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
                                     onClick={() => void handleImport(artist)}
                                     disabled={importingId === artist.channel_id}
                                     aria-label={`Import ${artist.name}`}
-                                    className='flex cursor-pointer items-center gap-1 rounded-lg bg-primary-hover px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50'
+                                    className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50'
                                 >
                                     {importingId === artist.channel_id && (
                                         <Spinner size='sm' className='h-3 w-3 text-white' />

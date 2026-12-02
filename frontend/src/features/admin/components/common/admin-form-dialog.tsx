@@ -39,14 +39,14 @@ export function AdminFormDialog({
                     <button
                         type='button'
                         onClick={onClose}
-                        className='cursor-pointer rounded-xl px-4 py-2 text-sm font-medium text-ink-600 transition-colors hover:bg-ink-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:text-ink-400 dark:hover:bg-white/5'
+                        className='text-ink-600 hover:bg-ink-100 focus-visible:ring-ring dark:text-ink-400 cursor-pointer rounded-xl px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5'
                     >
                         Cancel
                     </button>
                     <button
                         type='submit'
                         disabled={isPending}
-                        className='flex cursor-pointer items-center gap-2 rounded-xl bg-primary-hover px-6 py-2 text-sm font-bold text-white shadow-lg transition-all hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:cursor-wait disabled:opacity-60'
+                        className='bg-primary-hover focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-xl px-6 py-2 text-sm font-bold text-white shadow-lg transition-all hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:cursor-wait disabled:opacity-60'
                     >
                         {isPending && <Spinner size='sm' className='text-white' label='Saving' />}
                         {submitLabel}

@@ -19,7 +19,7 @@ export function Spinner({ size = "md", className, label = "Loading" }: SpinnerPr
         <Loader2
             role='status'
             aria-label={label}
-            className={cn("animate-spin text-primary", SIZES[size], className)}
+            className={cn("text-primary animate-spin", SIZES[size], className)}
         />
     )
 }

@@ -25,62 +25,59 @@ export default function ReportedBugsPage() {
     return (
         <div className='mx-auto max-w-3xl px-4 pt-4 pb-40'>
             <div className='mb-8 flex items-center gap-4'>
-                <span className='flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white'>
+                <span className='bg-primary flex h-14 w-14 items-center justify-center rounded-2xl text-white'>
                     <Bug className='h-7 w-7' />
                 </span>
                 <div>
                     <h1 className='text-3xl font-bold dark:text-white'>
                         Reported <span className='text-primary'>Bugs</span>
                     </h1>
-                    <p className='mt-1 text-sm text-fg-muted'>
+                    <p className='text-fg-muted mt-1 text-sm'>
                         Track the bug reports you submitted and their status
                     </p>
                 </div>
             </div>
 
             <QueryState query={reportsQuery}>
-            {reports.length === 0 ? (
-                <div className='flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface py-16 text-center'>
-                    <span className='flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-950'>
-                        <Bug className='h-7 w-7 text-primary' />
-                    </span>
-                    <p className='text-sm text-fg-muted'>
-                        You haven't reported any bugs yet
-                    </p>
-                    <p className='text-xs text-fg-subtle'>
-                        Use the red "Report a bug" button at the bottom-right of any page.
-                    </p>
-                </div>
-            ) : (
-                <>
-                    <div className='overflow-hidden rounded-2xl border border-line bg-surface'>
-                        <div className='flex items-center justify-between border-b border-line px-4 py-3'>
-                            <span className='text-sm text-fg-muted'>
-                                {reports.length} report{reports.length === 1 ? "" : "s"}
-                            </span>
-                        </div>
-                        <div className='divide-y divide-ink-100 dark:divide-white/5'>
-                            {reports.map((report) => (
-                                <BugReportListItem
-                                    key={report.id}
-                                    report={report}
-                                    onOpen={() => setSelectedId(report.id)}
-                                />
-                            ))}
-                        </div>
+                {reports.length === 0 ? (
+                    <div className='border-line bg-surface flex flex-col items-center gap-4 rounded-2xl border py-16 text-center'>
+                        <span className='bg-brand-100 dark:bg-brand-950 flex h-16 w-16 items-center justify-center rounded-full'>
+                            <Bug className='text-primary h-7 w-7' />
+                        </span>
+                        <p className='text-fg-muted text-sm'>You haven't reported any bugs yet</p>
+                        <p className='text-fg-subtle text-xs'>
+                            Use the red "Report a bug" button at the bottom-right of any page.
+                        </p>
                     </div>
+                ) : (
+                    <>
+                        <div className='border-line bg-surface overflow-hidden rounded-2xl border'>
+                            <div className='border-line flex items-center justify-between border-b px-4 py-3'>
+                                <span className='text-fg-muted text-sm'>
+                                    {reports.length} report{reports.length === 1 ? "" : "s"}
+                                </span>
+                            </div>
+                            <div className='divide-ink-100 divide-y dark:divide-white/5'>
+                                {reports.map((report) => (
+                                    <BugReportListItem
+                                        key={report.id}
+                                        report={report}
+                                        onOpen={() => setSelectedId(report.id)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
 
-                    <div className='mt-6 flex justify-center'>
-                        <button
-                            onClick={() => navigate("/")}
-                            className='cursor-pointer rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-medium text-fg-soft transition-colors hover:border-brand-300 dark:bg-black'
-                        >
-                            Back to browsing
-                        </button>
-                    </div>
-                </>
-            )}
-
+                        <div className='mt-6 flex justify-center'>
+                            <button
+                                onClick={() => navigate("/")}
+                                className='border-line text-fg-soft hover:border-brand-300 cursor-pointer rounded-xl border bg-white px-5 py-2.5 text-sm font-medium transition-colors dark:bg-black'
+                            >
+                                Back to browsing
+                            </button>
+                        </div>
+                    </>
+                )}
             </QueryState>
 
             <BugReportDialog report={selected} onClose={() => setSelectedId(null)} />

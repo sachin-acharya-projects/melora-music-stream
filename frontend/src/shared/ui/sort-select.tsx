@@ -16,7 +16,13 @@ interface SortSelectProps {
     disabled?: boolean
 }
 
-export function SortSelect({ value, onChange, options, className, disabled = false }: SortSelectProps) {
+export function SortSelect({
+    value,
+    onChange,
+    options,
+    className,
+    disabled = false,
+}: SortSelectProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [openUpward, setOpenUpward] = useState(false)
     const [rect, setRect] = useState<DOMRect | null>(null)
@@ -60,7 +66,7 @@ export function SortSelect({ value, onChange, options, className, disabled = fal
                 aria-expanded={isOpen}
                 layout
                 transition={{ layout: { duration: 0.2, ease: "easeOut" } }}
-                className='flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-surface px-3 text-sm font-medium shadow-sm transition-colors hover:border-brand-200 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                className='bg-surface hover:border-brand-200 flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm font-medium shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
             >
                 <span className='truncate'>
                     <AnimatePresence mode='popLayout' initial={false}>
@@ -77,7 +83,7 @@ export function SortSelect({ value, onChange, options, className, disabled = fal
                     </AnimatePresence>
                 </span>
                 <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-ink-400 transition-transform ${
+                    className={`text-ink-400 h-4 w-4 shrink-0 transition-transform ${
                         isOpen ? "rotate-180" : ""
                     }`}
                 />

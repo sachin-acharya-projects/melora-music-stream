@@ -58,7 +58,7 @@ export function LibraryArtistsPanel({ page }: { page: ArtistsPageController }) {
                         empty={empty}
                     >
                         {url.hasActiveSort && browse.data?.pages[0] && (
-                            <p className='mb-3 text-sm text-fg-muted'>
+                            <p className='text-fg-muted mb-3 text-sm'>
                                 {browse.data.pages[0].total.toLocaleString()} artists
                             </p>
                         )}

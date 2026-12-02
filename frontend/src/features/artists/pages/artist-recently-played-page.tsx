@@ -29,10 +29,10 @@ export default function ArtistRecentlyPlayed() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-375 px-4 pt-4'>
             <Link
                 to={`/artists/${slug}`}
-                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-ink-500 transition-colors hover:text-primary'
+                className='text-ink-500 hover:text-primary mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm transition-colors'
             >
                 <Clock className='h-4 w-4' /> {artist?.name ?? "Artist"}
             </Link>
@@ -41,7 +41,7 @@ export default function ArtistRecentlyPlayed() {
                 <h1 className='text-2xl font-bold dark:text-white'>
                     Recently played <span className='text-primary'>by you</span>
                 </h1>
-                <p className='mt-1 text-sm text-fg-muted'>
+                <p className='text-fg-muted mt-1 text-sm'>
                     {songs.length} {songs.length === 1 ? "song" : "songs"} from {artist?.name}
                 </p>
             </div>

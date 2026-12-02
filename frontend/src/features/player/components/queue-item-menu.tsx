@@ -31,8 +31,8 @@ export function QueueItemMenu({
                         aria-label={`More actions for ${title}`}
                         title='More actions'
                         className={cn(
-                            "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-black/5 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5",
-                            open && "bg-black/5 text-primary dark:bg-white/5",
+                            "text-ink-400 hover:text-primary focus-visible:ring-ring flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5",
+                            open && "text-primary bg-black/5 dark:bg-white/5",
                         )}
                     >
                         <MoreHorizontal className='h-4 w-4' />
@@ -49,7 +49,11 @@ export function QueueItemMenu({
                     <Download className='h-4 w-4' /> Download
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={onRemove} destructive className='gap-2.5 rounded-lg py-2'>
+                <DropdownMenuItem
+                    onSelect={onRemove}
+                    destructive
+                    className='gap-2.5 rounded-lg py-2'
+                >
                     <Trash2 className='h-4 w-4' /> Remove from queue
                 </DropdownMenuItem>
             </DropdownMenu>

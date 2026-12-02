@@ -70,7 +70,7 @@ export function PlaylistSelector({
                     <button
                         type='button'
                         onClick={() => setIsOpen(!isOpen)}
-                        className='absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 text-ink-400 hover:text-ink-600 dark:hover:text-white'
+                        className='text-ink-400 hover:text-ink-600 absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 dark:hover:text-white'
                     >
                         <ChevronDown
                             className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}

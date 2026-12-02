@@ -20,7 +20,7 @@ export function SidePanelTabs({
             <div
                 role='tablist'
                 aria-label='Now playing panel'
-                className='flex items-center gap-1 rounded-xl bg-ink-100 p-1 dark:bg-white/10'
+                className='bg-ink-100 flex items-center gap-1 rounded-xl p-1 dark:bg-white/10'
             >
                 {TABS.map(({ id, label, icon: Icon }) => (
                     <button
@@ -30,7 +30,7 @@ export function SidePanelTabs({
                         aria-selected={value === id}
                         onClick={() => onChange(id)}
                         className={cn(
-                            "flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                            "focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all focus-visible:ring-2 focus-visible:outline-none",
                             value === id
                                 ? "bg-primary-hover text-white shadow-sm"
                                 : "text-fg-muted hover:text-ink-800 dark:hover:text-white",

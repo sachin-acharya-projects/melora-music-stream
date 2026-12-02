@@ -12,7 +12,7 @@ export function ViewToggle({ view, onChange }: ViewToggleProps) {
                 onClick={() => onChange("grid")}
                 className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold transition-all ${
                     view === "grid"
-                        ? "bg-white text-primary-hover shadow-sm dark:bg-white/10 dark:text-primary"
+                        ? "text-primary-hover dark:text-primary bg-white shadow-sm dark:bg-white/10"
                         : "text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
                 }`}
             >
@@ -23,7 +23,7 @@ export function ViewToggle({ view, onChange }: ViewToggleProps) {
                 onClick={() => onChange("list")}
                 className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-3 text-sm font-bold transition-all ${
                     view === "list"
-                        ? "bg-white text-primary-hover shadow-sm dark:bg-white/10 dark:text-primary"
+                        ? "text-primary-hover dark:text-primary bg-white shadow-sm dark:bg-white/10"
                         : "text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
                 }`}
             >

@@ -19,12 +19,12 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
     return (
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
             <div className='flex items-center gap-3'>
-                <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
+                <span aria-hidden='true' className='bg-primary h-9 w-1 shrink-0 rounded-full' />
                 <div>
                     <h1 className='text-3xl font-bold tracking-tight dark:text-white'>
                         {TAB_LABELS[tab].title} <span className='text-primary'>Artists</span>
                     </h1>
-                    <p className='mt-1 text-sm text-fg-muted'>{TAB_LABELS[tab].subtitle}</p>
+                    <p className='text-fg-muted mt-1 text-sm'>{TAB_LABELS[tab].subtitle}</p>
                 </div>
             </div>
             <div className='flex w-full flex-nowrap items-center justify-end gap-2 lg:w-auto'>
@@ -33,7 +33,7 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                     transition={LAYOUT_TRANSITION}
                     role='tablist'
                     aria-label='Artist views'
-                    className='flex items-center gap-1 rounded-xl border border-ink-200 bg-surface p-1 dark:border-white/10'
+                    className='border-ink-200 bg-surface flex items-center gap-1 rounded-xl border p-1 dark:border-white/10'
                 >
                     {ARTISTS_TABS.map((t) => (
                         <button
@@ -53,15 +53,21 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                         </button>
                     ))}
                 </motion.div>
-                <motion.div layout transition={LAYOUT_TRANSITION} className='relative w-56 shrink-0'>
-                    <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-400' />
+                <motion.div
+                    layout
+                    transition={LAYOUT_TRANSITION}
+                    className='relative w-56 shrink-0'
+                >
+                    <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
                     <input
                         type='text'
                         aria-label='Search artists'
                         value={page.query}
                         onChange={(e) => page.setQuery(e.target.value)}
-                        placeholder={tab === "youtube" ? "Search YouTube artists..." : "Search artists..."}
-                        className='h-11 w-full rounded-xl border bg-surface pr-4 pl-10 text-sm shadow-sm transition-all focus:border-primary focus:outline-none dark:border-white/10 dark:text-white'
+                        placeholder={
+                            tab === "youtube" ? "Search YouTube artists..." : "Search artists..."
+                        }
+                        className='bg-surface focus:border-primary h-11 w-full rounded-xl border pr-4 pl-10 text-sm shadow-sm transition-all focus:outline-none dark:border-white/10 dark:text-white'
                     />
                 </motion.div>
                 <motion.div
@@ -80,7 +86,7 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                         onClick={toggleViewAll}
                         layout
                         transition={LAYOUT_TRANSITION}
-                        className='flex h-11 cursor-pointer items-center gap-2 rounded-xl border bg-surface px-3 text-sm font-medium shadow-sm transition-colors hover:border-brand-200 dark:border-white/10 dark:text-white'
+                        className='bg-surface hover:border-brand-200 flex h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm font-medium shadow-sm transition-colors dark:border-white/10 dark:text-white'
                     >
                         <AnimatePresence mode='popLayout' initial={false}>
                             <motion.span
@@ -92,9 +98,9 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                                 transition={{ duration: 0.15 }}
                             >
                                 {hasActiveSort ? (
-                                    <LayoutGrid className='h-4 w-4 text-primary' />
+                                    <LayoutGrid className='text-primary h-4 w-4' />
                                 ) : (
-                                    <List className='h-4 w-4 text-primary' />
+                                    <List className='text-primary h-4 w-4' />
                                 )}
                                 {hasActiveSort ? "Featured" : "View All Artists"}
                             </motion.span>
@@ -103,7 +109,10 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                     <SortSelect
                         value={`${sortBy}:${order}`}
                         onChange={(value) => {
-                            const [nextSortBy, nextOrder] = value.split(":") as [ArtistSortField, SortOrder]
+                            const [nextSortBy, nextOrder] = value.split(":") as [
+                                ArtistSortField,
+                                SortOrder,
+                            ]
                             setSort(nextSortBy, nextOrder)
                         }}
                         options={ARTIST_SORT_OPTIONS}

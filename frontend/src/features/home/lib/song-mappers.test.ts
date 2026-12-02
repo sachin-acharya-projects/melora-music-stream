@@ -17,6 +17,11 @@ describe("home song mappers", () => {
             song: { id: "x", title: "T" },
             played_at: "2024-01-01",
         } as unknown as HistoryItem)
-        expect(mapped).toMatchObject({ id: "x", title: "T", uploader: "", created_at: "2024-01-01" })
+        expect(mapped).toMatchObject({
+            id: "x",
+            title: "T",
+            uploader: "",
+            created_at: "2024-01-01",
+        })
     })
 })

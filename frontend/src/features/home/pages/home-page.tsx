@@ -21,7 +21,7 @@ export default function HomePage() {
                 <h1 className='text-center text-3xl font-bold text-shadow-md md:text-4xl dark:text-white'>
                     <span className='text-primary'>Melora</span> Music
                 </h1>
-                <p className='text-center text-fg-muted'>
+                <p className='text-fg-muted text-center'>
                     Search, discover, and stream your favorite music
                 </p>
                 <SearchForm
@@ -40,7 +40,7 @@ export default function HomePage() {
                 />
             </div>
 
-            <div className='w-full px-4 pb-page-end'>
+            <div className='pb-page-end w-full px-4'>
                 {isBrowsing ? (
                     <HomeFeed playSongs={playback.playSongs} />
                 ) : (

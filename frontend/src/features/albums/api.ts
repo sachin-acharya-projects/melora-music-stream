@@ -16,10 +16,7 @@ export const albumService = {
         browseId: string,
         payload: AlbumFavoritePayload = {},
     ): Promise<AlbumDetail> => {
-        const { data } = await http.post<AlbumDetail>(
-            ENDPOINTS.ALBUMS.FAVORITE(browseId),
-            payload,
-        )
+        const { data } = await http.post<AlbumDetail>(ENDPOINTS.ALBUMS.FAVORITE(browseId), payload)
         return data
     },
 
@@ -33,9 +30,7 @@ export const albumService = {
     },
 
     getDetail: async (browseId: string): Promise<AlbumDetailResponse> => {
-        const { data } = await http.get<AlbumDetailResponse>(
-            ENDPOINTS.ALBUMS.BY_ID(browseId),
-        )
+        const { data } = await http.get<AlbumDetailResponse>(ENDPOINTS.ALBUMS.BY_ID(browseId))
         return data
     },
 }

@@ -58,7 +58,11 @@ describe("AudioPlayer", () => {
     })
 
     it("refetches the stream URL once on a media error, then reports the error", async () => {
-        getStreamUrl.mockResolvedValue({ url: "https://media.test/a.mp3", title: "", thumbnail: "" })
+        getStreamUrl.mockResolvedValue({
+            url: "https://media.test/a.mp3",
+            title: "",
+            thumbnail: "",
+        })
         act(() => usePlayerStore.getState().setPlaylist([song], 0))
         const { container } = renderPlayer()
         const audio = container.querySelector("audio")!
@@ -76,7 +80,11 @@ describe("AudioPlayer", () => {
     })
 
     it("does not throw when a repeat-one replay is rejected by the browser", async () => {
-        getStreamUrl.mockResolvedValue({ url: "https://media.test/a.mp3", title: "", thumbnail: "" })
+        getStreamUrl.mockResolvedValue({
+            url: "https://media.test/a.mp3",
+            title: "",
+            thumbnail: "",
+        })
         act(() => {
             usePlayerStore.getState().setPlaylist([song], 0)
             usePlayerStore.getState().setRepeatMode("one")

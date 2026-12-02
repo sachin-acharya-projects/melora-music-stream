@@ -47,22 +47,22 @@ export function NowPlayingProgress() {
                     aria-valuenow={Math.round(progress)}
                     aria-valuetext={`${formatDuration(progress)} of ${formatDuration(duration)}`}
                     onKeyDown={onKeyDown}
-                    className='group/scrub relative h-6 flex-1 cursor-pointer touch-none rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                    className='group/scrub focus-visible:ring-ring relative h-6 flex-1 cursor-pointer touch-none rounded-full focus-visible:ring-2 focus-visible:outline-none'
                     {...handlers}
                 >
-                    <div className='absolute top-1/2 h-2 w-full -translate-y-1/2 overflow-hidden rounded-full bg-ink-200 dark:bg-white/10'>
+                    <div className='bg-ink-200 absolute top-1/2 h-2 w-full -translate-y-1/2 overflow-hidden rounded-full dark:bg-white/10'>
                         <div
-                            className='h-full rounded-full bg-primary-hover'
+                            className='bg-primary-hover h-full rounded-full'
                             style={{ width: `${progressRatio * 100}%` }}
                         />
                     </div>
                     <div
-                        className='absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-hover shadow-md transition-transform group-hover/scrub:scale-125'
+                        className='bg-primary-hover absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-md transition-transform group-hover/scrub:scale-125'
                         style={{ left: `${progressRatio * 100}%` }}
                     />
                     {previewTime !== null && (
                         <div
-                            className='pointer-events-none absolute -top-8 z-10 -translate-x-1/2 rounded-md bg-ink-900 px-2 py-1 text-xs font-medium text-white shadow-lg dark:bg-white dark:text-ink-900'
+                            className='bg-ink-900 dark:text-ink-900 pointer-events-none absolute -top-8 z-10 -translate-x-1/2 rounded-md px-2 py-1 text-xs font-medium text-white shadow-lg dark:bg-white'
                             style={{
                                 left: `${((previewTime / (duration || 1)) * 100).toFixed(2)}%`,
                             }}
@@ -83,7 +83,7 @@ export function NowPlayingProgress() {
                 </button>
             </div>
 
-            <div className='flex justify-between text-sm font-medium text-ink-500'>
+            <div className='text-ink-500 flex justify-between text-sm font-medium'>
                 <span>{formatDuration(progress)}</span>
                 <span>{formatDuration(duration)}</span>
             </div>

@@ -27,8 +27,17 @@ export default function AdminSongsPage() {
                 description='Import, curate and edit the song catalog'
                 actions={
                     <>
-                        <AdminHeaderButton label='Import playlist' icon={ListMusic} onClick={() => dialogs.setPlaylistImportOpen(true)} />
-                        <AdminHeaderButton primary label='Import song' icon={Plus} onClick={() => dialogs.setImportOpen(true)} />
+                        <AdminHeaderButton
+                            label='Import playlist'
+                            icon={ListMusic}
+                            onClick={() => dialogs.setPlaylistImportOpen(true)}
+                        />
+                        <AdminHeaderButton
+                            primary
+                            label='Import song'
+                            icon={Plus}
+                            onClick={() => dialogs.setImportOpen(true)}
+                        />
                     </>
                 }
             />
@@ -77,11 +86,15 @@ export default function AdminSongsPage() {
                 ))}
             </AdminListPanel>
 
-            {dialogs.importOpen && <ImportSongDialog onClose={() => dialogs.setImportOpen(false)} />}
+            {dialogs.importOpen && (
+                <ImportSongDialog onClose={() => dialogs.setImportOpen(false)} />
+            )}
             {dialogs.playlistImportOpen && (
                 <ImportPlaylistDialog onClose={() => dialogs.setPlaylistImportOpen(false)} />
             )}
-            {dialogs.editing && <EditSongDialog song={dialogs.editing} onClose={() => dialogs.setEditing(null)} />}
+            {dialogs.editing && (
+                <EditSongDialog song={dialogs.editing} onClose={() => dialogs.setEditing(null)} />
+            )}
             <ConfirmDialog
                 isOpen={!!dialogs.deleting}
                 title={`Delete "${dialogs.deleting?.title}"?`}

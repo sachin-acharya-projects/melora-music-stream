@@ -1,5 +1,8 @@
 import { AdminSearchInput } from "@/features/admin/components/common/admin-search-input"
-import { AdminSegmentedTabs, type AdminTab } from "@/features/admin/components/common/admin-segmented-tabs"
+import {
+    AdminSegmentedTabs,
+    type AdminTab,
+} from "@/features/admin/components/common/admin-segmented-tabs"
 import type { ArtistSourceFilter } from "@/features/admin/hooks/use-admin-artists-page"
 import { PUBLISHED_TABS, type PublishedFilter } from "@/features/admin/lib/filters"
 import { SortSelect } from "@/shared/ui/sort-select"
@@ -39,7 +42,12 @@ export function AdminArtistsToolbar(props: AdminArtistsToolbarProps) {
                 placeholder='Search artists...'
                 className='w-64'
             />
-            <AdminSegmentedTabs label='Source' tabs={SOURCE_TABS} value={props.source} onChange={props.onSourceChange} />
+            <AdminSegmentedTabs
+                label='Source'
+                tabs={SOURCE_TABS}
+                value={props.source}
+                onChange={props.onSourceChange}
+            />
             <AdminSegmentedTabs
                 label='Visibility'
                 tabs={PUBLISHED_TABS}

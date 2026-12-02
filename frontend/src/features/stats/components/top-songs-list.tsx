@@ -22,16 +22,21 @@ export function TopSongsList({ songs, onPlay }: TopSongsListProps) {
         <section>
             <h2 className='mb-4 text-lg font-bold dark:text-white'>Top Songs</h2>
             {songs.length === 0 ? (
-                <p className='py-10 text-center text-sm text-ink-400'>No data yet.</p>
+                <p className='text-ink-400 py-10 text-center text-sm'>No data yet.</p>
             ) : (
-                <div className='flex max-h-[560px] flex-col overflow-hidden rounded-2xl border border-ink-200 bg-surface shadow-sm dark:border-white/10'>
+                <div className='border-ink-200 bg-surface flex max-h-[560px] flex-col overflow-hidden rounded-2xl border shadow-sm dark:border-white/10'>
                     <div className='flex flex-col gap-2 overflow-y-auto p-2'>
                         {paged.map((entry, offset) => (
                             <button
                                 type='button'
                                 key={entry.song.id}
-                                onClick={() => onPlay(songs.map((e) => statSongToSong(e.song)), start + offset)}
-                                className='group flex cursor-pointer items-center gap-3 rounded-xl border border-ink-100 bg-surface p-2 text-left transition-all hover:border-brand-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border-white/10'
+                                onClick={() =>
+                                    onPlay(
+                                        songs.map((e) => statSongToSong(e.song)),
+                                        start + offset,
+                                    )
+                                }
+                                className='group border-ink-100 bg-surface hover:border-brand-200 focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-xl border p-2 text-left transition-all focus-visible:ring-2 focus-visible:outline-none dark:border-white/10'
                             >
                                 {entry.song.thumbnail ? (
                                     <img
@@ -43,7 +48,7 @@ export function TopSongsList({ songs, onPlay }: TopSongsListProps) {
                                         className='h-10 w-10 shrink-0 rounded-lg object-cover'
                                     />
                                 ) : (
-                                    <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600'>
+                                    <span className='from-brand-400 to-brand-600 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br'>
                                         <Music2 className='h-5 w-5 text-white' aria-hidden />
                                     </span>
                                 )}
@@ -51,11 +56,11 @@ export function TopSongsList({ songs, onPlay }: TopSongsListProps) {
                                     <span className='block truncate text-sm font-semibold dark:text-white'>
                                         {entry.song.title || "Unknown Title"}
                                     </span>
-                                    <span className='block truncate text-xs text-fg-muted'>
+                                    <span className='text-fg-muted block truncate text-xs'>
                                         {entry.song.uploader || "Unknown Artist"}
                                     </span>
                                 </span>
-                                <span className='shrink-0 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-primary-hover dark:bg-brand-950 dark:text-brand-400'>
+                                <span className='bg-brand-100 text-primary-hover dark:bg-brand-950 dark:text-brand-400 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium'>
                                     {entry.count}
                                 </span>
                             </button>
@@ -65,7 +70,7 @@ export function TopSongsList({ songs, onPlay }: TopSongsListProps) {
                         page={safePage}
                         totalPages={totalPages}
                         onPageChange={setPage}
-                        className='mt-0 border-t border-ink-100 px-3 py-2.5 dark:border-white/10'
+                        className='border-ink-100 mt-0 border-t px-3 py-2.5 dark:border-white/10'
                     />
                 </div>
             )}

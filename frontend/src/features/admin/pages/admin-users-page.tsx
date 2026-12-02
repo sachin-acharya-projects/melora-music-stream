@@ -43,7 +43,11 @@ export default function AdminUsersPage() {
                 noun='user'
                 isEmpty={items.length === 0}
                 emptyIcon={UserIcon}
-                emptyText={list.debouncedQuery ? `Nothing matched "${list.debouncedQuery}"` : "No users yet"}
+                emptyText={
+                    list.debouncedQuery
+                        ? `Nothing matched "${list.debouncedQuery}"`
+                        : "No users yet"
+                }
                 page={list.page}
                 totalPages={list.totalPages(users.data?.total)}
                 onPageChange={list.setPage}

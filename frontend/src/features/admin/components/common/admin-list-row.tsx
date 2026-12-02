@@ -17,7 +17,7 @@ export function AdminListRow({ media, title, badges, subtitle, actions }: AdminL
                     <p className='truncate font-semibold dark:text-white'>{title}</p>
                     {badges}
                 </div>
-                <p className='truncate text-sm text-fg-muted'>{subtitle}</p>
+                <p className='text-fg-muted truncate text-sm'>{subtitle}</p>
             </div>
             {actions ? <div className='flex items-center gap-1'>{actions}</div> : null}
         </li>

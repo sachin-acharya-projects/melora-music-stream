@@ -22,7 +22,7 @@ export default function ArtistProfilePage() {
     useTitle(artist ? artist.name : "Artist")
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-375 px-4 pt-4'>
             <BackToArtists />
             <QueryState
                 query={{ ...artistQuery, isLoading: artistQuery.isLoading && !artist }}

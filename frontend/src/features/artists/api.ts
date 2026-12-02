@@ -1,5 +1,12 @@
 import type { Artist, ArtistSong } from "@/shared/types"
-import type { ArtistAlbumsResponse, ArtistDetail, ArtistFeaturedResponse, ArtistListResponse, ArtistSuggestedResponse, YouTubeArtistSearchResponse } from "@/features/artists/types"
+import type {
+    ArtistAlbumsResponse,
+    ArtistDetail,
+    ArtistFeaturedResponse,
+    ArtistListResponse,
+    ArtistSuggestedResponse,
+    YouTubeArtistSearchResponse,
+} from "@/features/artists/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
@@ -45,10 +52,9 @@ export const artistService = {
         page: number
         page_size: number
     }): Promise<ArtistSuggestedResponse> => {
-        const { data } = await http.get<ArtistSuggestedResponse>(
-            ENDPOINTS.ARTISTS.SUGGESTED,
-            { params: options },
-        )
+        const { data } = await http.get<ArtistSuggestedResponse>(ENDPOINTS.ARTISTS.SUGGESTED, {
+            params: options,
+        })
         return data
     },
 

@@ -45,7 +45,7 @@ export default function AdminBugsPage() {
                     onChange={(value) => page.setSeverityFilter(value as BugReportSeverity | "")}
                     options={SEVERITY_OPTIONS}
                 />
-                <span className='text-sm text-fg-muted'>
+                <span className='text-fg-muted text-sm'>
                     {page.total} report{page.total === 1 ? "" : "s"}
                 </span>
             </div>
@@ -61,16 +61,25 @@ export default function AdminBugsPage() {
                                 ? "No reports match the filters"
                                 : "No bug reports yet"
                         }
-                        className='rounded-2xl border border-ink-200 bg-surface py-16 dark:border-white/10'
+                        className='border-ink-200 bg-surface rounded-2xl border py-16 dark:border-white/10'
                     />
                 }
             >
-                <ul className='divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-surface dark:divide-white/5 dark:border-white/10'>
+                <ul className='divide-ink-100 border-ink-200 bg-surface divide-y overflow-hidden rounded-2xl border dark:divide-white/5 dark:border-white/10'>
                     {page.items.map((report) => (
-                        <AdminBugRow key={report.id} report={report} onOpen={() => page.setDetail(report)} />
+                        <AdminBugRow
+                            key={report.id}
+                            report={report}
+                            onOpen={() => page.setDetail(report)}
+                        />
                     ))}
                 </ul>
-                <Pagination page={page.page} totalPages={page.totalPages} onPageChange={page.setPage} className='mt-6' />
+                <Pagination
+                    page={page.page}
+                    totalPages={page.totalPages}
+                    onPageChange={page.setPage}
+                    className='mt-6'
+                />
             </QueryState>
 
             <AdminBugDialog

@@ -14,7 +14,10 @@ export function useActiveQueueItem(deps: readonly unknown[]) {
         const item = activeItemRef.current
         if (!container || !item) return
         const top =
-            item.offsetTop - container.offsetTop - container.clientHeight / 2 + item.clientHeight / 2
+            item.offsetTop -
+            container.offsetTop -
+            container.clientHeight / 2 +
+            item.clientHeight / 2
         container.scrollTo({ top, behavior: "smooth" })
     }, [])
 

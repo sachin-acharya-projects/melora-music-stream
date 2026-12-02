@@ -13,11 +13,11 @@ const TABS: ArtistTab[] = ["songs", "albums"]
 
 export function ArtistTabBar({ tab, onTabChange, songCount, totalDuration }: ArtistTabBarProps) {
     return (
-        <div className='sticky top-22 z-40 -mx-4 mb-4 border-y border-ink-100 bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-white/5 dark:bg-black/90'>
+        <div className='border-ink-100 sticky top-22 z-40 -mx-4 mb-4 border-y bg-white/90 px-4 py-3 backdrop-blur-sm dark:border-white/5 dark:bg-black/90'>
             <div
                 role='tablist'
                 aria-label='Artist content'
-                className='inline-flex items-center gap-1 rounded-xl border border-ink-200 bg-surface p-1 dark:border-white/10'
+                className='border-ink-200 bg-surface inline-flex items-center gap-1 rounded-xl border p-1 dark:border-white/10'
             >
                 {TABS.map((t) => (
                     <button
@@ -37,7 +37,7 @@ export function ArtistTabBar({ tab, onTabChange, songCount, totalDuration }: Art
                     </button>
                 ))}
             </div>
-            <p className='mt-2 text-xs text-ink-400'>
+            <p className='text-ink-400 mt-2 text-xs'>
                 {songCount} {songCount === 1 ? "song" : "songs"} · {formatDuration(totalDuration)}
             </p>
         </div>

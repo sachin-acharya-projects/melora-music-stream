@@ -1,5 +1,9 @@
 import { bugReportsService } from "@/features/bug-reports"
-import type { BugReport, BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+import type {
+    BugReport,
+    BugReportSeverity,
+    BugReportStatus,
+} from "@sachin-acharya-projects/bug-reporter"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "react-toastify"

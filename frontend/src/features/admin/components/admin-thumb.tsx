@@ -8,12 +8,7 @@ interface AdminThumbProps {
     className?: string
 }
 
-export function AdminThumb({
-    src,
-    alt,
-    variant = "square",
-    className = "",
-}: AdminThumbProps) {
+export function AdminThumb({ src, alt, variant = "square", className = "" }: AdminThumbProps) {
     const [failed, setFailed] = useState(false)
     const showPlaceholder = !src || failed
 
@@ -21,9 +16,9 @@ export function AdminThumb({
         const Icon = variant === "song" ? Music2 : Mic2
         return (
             <div
-                className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-primary/20 via-purple-500/20 to-blue-500/20 ${className}`}
+                className={`from-primary/20 flex shrink-0 items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20 ${className}`}
             >
-                <Icon className='h-1/3 w-1/3 text-ink-400' />
+                <Icon className='text-ink-400 h-1/3 w-1/3' />
             </div>
         )
     }

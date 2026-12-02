@@ -16,8 +16,7 @@ export function useGenrePicker(genreNames: string[]) {
         return genreNames.filter((name) => name.toLowerCase().includes(needle))
     }, [genreNames, query])
 
-    const visible =
-        query.trim() || showAll ? filtered : filtered.slice(0, GENRE_PREVIEW_LIMIT)
+    const visible = query.trim() || showAll ? filtered : filtered.slice(0, GENRE_PREVIEW_LIMIT)
 
     return {
         selected,

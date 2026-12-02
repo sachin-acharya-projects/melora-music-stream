@@ -12,10 +12,16 @@ interface HistoryDayGroupProps {
     onDownload: (songId: string) => void
 }
 
-export function HistoryDayGroup({ day, items, onPlay, onAddToQueue, onDownload }: HistoryDayGroupProps) {
+export function HistoryDayGroup({
+    day,
+    items,
+    onPlay,
+    onAddToQueue,
+    onDownload,
+}: HistoryDayGroupProps) {
     return (
         <section aria-label={day}>
-            <h2 className='mb-2 text-sm font-bold text-fg-muted uppercase'>{day}</h2>
+            <h2 className='text-fg-muted mb-2 text-sm font-bold uppercase'>{day}</h2>
             <div className='flex flex-col gap-2'>
                 {items.map((item) => {
                     const song = historyItemToSong(item)
@@ -26,11 +32,19 @@ export function HistoryDayGroup({ day, items, onPlay, onAddToQueue, onDownload }
                             song={song}
                             onPlay={() => onPlay(item)}
                             actions={[
-                                { label: "Add to Queue", icon: ListMusic, onClick: () => onAddToQueue(song) },
-                                { label: "Download", icon: Download, onClick: () => onDownload(song.id) },
+                                {
+                                    label: "Add to Queue",
+                                    icon: ListMusic,
+                                    onClick: () => onAddToQueue(song),
+                                },
+                                {
+                                    label: "Download",
+                                    icon: Download,
+                                    onClick: () => onDownload(song.id),
+                                },
                             ]}
                             trailing={
-                                <span className='order-first text-xs text-ink-400'>
+                                <span className='text-ink-400 order-first text-xs'>
                                     {formatHistoryTime(item.played_at)}
                                 </span>
                             }

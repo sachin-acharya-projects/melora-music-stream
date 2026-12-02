@@ -15,16 +15,16 @@ export function BugReportListItem({ report, onOpen }: { report: BugReport; onOpe
                     <p className='truncate font-semibold dark:text-white'>{report.title}</p>
                     <BugSeverityBadge severity={report.severity} />
                 </div>
-                <p className='mt-1 line-clamp-2 text-sm text-fg-muted'>
+                <p className='text-fg-muted mt-1 line-clamp-2 text-sm'>
                     {report.description || "No description provided."}
                 </p>
-                <p className='mt-1 text-xs text-ink-400 dark:text-ink-500'>
+                <p className='text-ink-400 dark:text-ink-500 mt-1 text-xs'>
                     {new Date(report.created_at).toLocaleString()}
                 </p>
             </div>
             <div className='flex shrink-0 items-center gap-3'>
                 <BugStatusBadge status={report.status} />
-                <ChevronRight className='h-4 w-4 text-ink-400' aria-hidden />
+                <ChevronRight className='text-ink-400 h-4 w-4' aria-hidden />
             </div>
         </button>
     )

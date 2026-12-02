@@ -22,7 +22,12 @@ export function UserMenu() {
     const links: MenuLink[] = [
         { to: "/admin", label: "Admin dashboard", icon: Shield, show: user?.role === "admin" },
         { to: "/profile", label: "Profile", icon: User, show: true },
-        { to: "/notifications/settings", label: "Notification settings", icon: Settings, show: true },
+        {
+            to: "/notifications/settings",
+            label: "Notification settings",
+            icon: Settings,
+            show: true,
+        },
         { to: "/report-bugs", label: "Reported bugs", icon: Bug, show: BUG_REPORTER_ENABLED },
     ]
 
@@ -35,7 +40,7 @@ export function UserMenu() {
                     type='button'
                     aria-label='User menu'
                     title='User menu'
-                    className='flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-neutral-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:bg-neutral-700'
+                    className='focus-visible:ring-ring flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-neutral-200 focus-visible:ring-2 focus-visible:outline-none dark:bg-neutral-700'
                 >
                     <Avatar
                         src={user?.avatar_url}
@@ -62,7 +67,7 @@ export function UserMenu() {
                     ))}
                 <DropdownMenuItem
                     destructive
-                    className='gap-2 rounded-none px-4 py-2 font-normal text-primary-hover data-[highlighted]:bg-primary-soft dark:text-brand-400 dark:data-[highlighted]:bg-brand-900/20'
+                    className='text-primary-hover data-[highlighted]:bg-primary-soft dark:text-brand-400 dark:data-[highlighted]:bg-brand-900/20 gap-2 rounded-none px-4 py-2 font-normal'
                     onSelect={() => void logout()}
                 >
                     <LogOut className='h-4 w-4' />

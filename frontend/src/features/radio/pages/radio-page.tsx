@@ -27,14 +27,14 @@ export default function RadioPage() {
     const picker = useGenrePicker(genreNames)
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-none px-4 pt-4'>
             <div className='mb-8 flex items-center gap-3'>
-                <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
+                <span aria-hidden='true' className='bg-primary h-9 w-1 shrink-0 rounded-full' />
                 <div>
                     <h1 className='text-3xl font-bold tracking-tight dark:text-white'>
                         Melora <span className='text-primary'>Radio</span>
                     </h1>
-                    <p className='mt-1 text-sm text-fg-muted'>
+                    <p className='text-fg-muted mt-1 text-sm'>
                         Pick a mood, a genre (or a few), or a seed from your library to start a
                         station
                     </p>
@@ -45,7 +45,7 @@ export default function RadioPage() {
                 query={moodsQuery}
                 loading={
                     <div className='flex justify-center py-20'>
-                        <Spinner size='xl' className='h-10 w-10 text-primary-hover' />
+                        <Spinner size='xl' className='text-primary-hover h-10 w-10' />
                     </div>
                 }
             >

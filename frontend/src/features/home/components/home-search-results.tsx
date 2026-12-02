@@ -28,7 +28,7 @@ export function HomeSearchResults({ search, playback, selection }: HomeSearchRes
     if (query.isLoading) {
         return (
             <div className='flex justify-center py-20'>
-                <Spinner className='h-10 w-10 text-primary-hover' />
+                <Spinner className='text-primary-hover h-10 w-10' />
             </div>
         )
     }

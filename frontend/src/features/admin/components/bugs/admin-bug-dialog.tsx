@@ -40,19 +40,23 @@ export function AdminBugDialog({
                     </div>
                 )
             }
-            className='dark:bg-card max-h-[90vh] max-w-lg overflow-y-auto border-ink-200 shadow-none dark:border-white/10'
+            className='dark:bg-card border-ink-200 max-h-[90vh] max-w-lg overflow-y-auto shadow-none dark:border-white/10'
         >
             {report && (
                 <>
                     {report.screenshot_url && (
-                        <div className='mb-4 overflow-hidden rounded-xl border border-ink-200 dark:border-white/10'>
+                        <div className='border-ink-200 mb-4 overflow-hidden rounded-xl border dark:border-white/10'>
                             <button
                                 type='button'
                                 onClick={() => onViewScreenshot(report.screenshot_url as string)}
                                 className='group relative block w-full cursor-zoom-in'
                                 title='View full size'
                             >
-                                <img src={report.screenshot_url} alt='Reported screenshot' className='w-full' />
+                                <img
+                                    src={report.screenshot_url}
+                                    alt='Reported screenshot'
+                                    className='w-full'
+                                />
                                 <span className='absolute right-2 bottom-2 rounded-md bg-black/60 px-2 py-1 text-[11px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100'>
                                     View full size
                                 </span>
@@ -60,16 +64,17 @@ export function AdminBugDialog({
                         </div>
                     )}
 
-                    <p className='text-sm whitespace-pre-wrap text-ink-700 dark:text-ink-300'>
+                    <p className='text-ink-700 dark:text-ink-300 text-sm whitespace-pre-wrap'>
                         {report.description || "No description provided."}
                     </p>
 
                     {requests.length > 0 && (
                         <div className='mt-4'>
-                            <h3 className='mb-2 text-sm font-bold text-ink-700 dark:text-ink-300'>
+                            <h3 className='text-ink-700 dark:text-ink-300 mb-2 text-sm font-bold'>
                                 Network context
-                                <span className='ml-2 font-normal text-ink-400'>
-                                    {requests.length} failed request{requests.length === 1 ? "" : "s"}
+                                <span className='text-ink-400 ml-2 font-normal'>
+                                    {requests.length} failed request
+                                    {requests.length === 1 ? "" : "s"}
                                 </span>
                             </h3>
                             <ul className='space-y-3'>
@@ -80,9 +85,10 @@ export function AdminBugDialog({
                         </div>
                     )}
 
-                    <div className='mt-4 border-t border-ink-100 pt-3 text-xs text-ink-400 dark:border-white/5 dark:text-ink-500'>
+                    <div className='border-ink-100 text-ink-400 dark:text-ink-500 mt-4 border-t pt-3 text-xs dark:border-white/5'>
                         Submitted {new Date(report.created_at).toLocaleString()}
-                        {report.resolved_at && ` · Resolved ${new Date(report.resolved_at).toLocaleString()}`}
+                        {report.resolved_at &&
+                            ` · Resolved ${new Date(report.resolved_at).toLocaleString()}`}
                     </div>
 
                     <div className='mt-4 flex flex-wrap items-center justify-between gap-3'>
@@ -96,7 +102,7 @@ export function AdminBugDialog({
                             type='button'
                             onClick={onDelete}
                             disabled={isDeleting}
-                            className='flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-brand-200 bg-white px-4 text-sm font-medium text-primary-hover transition-colors hover:bg-primary-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 dark:border-brand-900 dark:bg-black dark:hover:bg-brand-950'
+                            className='border-brand-200 text-primary-hover hover:bg-primary-soft focus-visible:ring-ring dark:border-brand-900 dark:hover:bg-brand-950 flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border bg-white px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 dark:bg-black'
                         >
                             <Trash2 className='h-4 w-4' aria-hidden />
                             Delete

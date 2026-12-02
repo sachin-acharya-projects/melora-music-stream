@@ -38,20 +38,25 @@ export function AdminListPanel({
                 <EmptyState
                     icon={emptyIcon}
                     title={emptyText}
-                    className='rounded-2xl border border-ink-200 bg-surface py-16 dark:border-white/10'
+                    className='border-ink-200 bg-surface rounded-2xl border py-16 dark:border-white/10'
                 />
             }
         >
-            <div className='overflow-hidden rounded-2xl border border-ink-200 bg-surface dark:border-white/10'>
-                <div className='flex items-center justify-between border-b border-ink-200 px-4 py-3 dark:border-white/10'>
-                    <span className='text-sm text-fg-muted'>
+            <div className='border-ink-200 bg-surface overflow-hidden rounded-2xl border dark:border-white/10'>
+                <div className='border-ink-200 flex items-center justify-between border-b px-4 py-3 dark:border-white/10'>
+                    <span className='text-fg-muted text-sm'>
                         {total} {noun}
                         {total === 1 ? "" : "s"}
                     </span>
                 </div>
-                <ul className='divide-y divide-ink-100 dark:divide-white/5'>{children}</ul>
+                <ul className='divide-ink-100 divide-y dark:divide-white/5'>{children}</ul>
             </div>
-            <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} className='mt-6' />
+            <Pagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+                className='mt-6'
+            />
         </QueryState>
     )
 }

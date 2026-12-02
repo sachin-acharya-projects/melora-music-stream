@@ -25,8 +25,17 @@ export default function AdminArtistsPage() {
                 description='Import, curate and edit the artist catalog'
                 actions={
                     <>
-                        <AdminHeaderButton primary label='Import artist' icon={Plus} onClick={() => dialogs.setImportOpen(true)} />
-                        <AdminHeaderButton label='Batch import' icon={Import} onClick={() => dialogs.setBatchOpen(true)} />
+                        <AdminHeaderButton
+                            primary
+                            label='Import artist'
+                            icon={Plus}
+                            onClick={() => dialogs.setImportOpen(true)}
+                        />
+                        <AdminHeaderButton
+                            label='Batch import'
+                            icon={Import}
+                            onClick={() => dialogs.setBatchOpen(true)}
+                        />
                     </>
                 }
             />
@@ -70,7 +79,9 @@ export default function AdminArtistsPage() {
                 ))}
             </AdminListPanel>
 
-            {dialogs.importOpen && <ImportArtistDialog onClose={() => dialogs.setImportOpen(false)} />}
+            {dialogs.importOpen && (
+                <ImportArtistDialog onClose={() => dialogs.setImportOpen(false)} />
+            )}
             {dialogs.batchOpen && (
                 <BatchImportArtistsDialog
                     onClose={() => dialogs.setBatchOpen(false)}
@@ -78,7 +89,10 @@ export default function AdminArtistsPage() {
                 />
             )}
             {dialogs.editing && (
-                <EditArtistDialog artist={dialogs.editing} onClose={() => dialogs.setEditing(null)} />
+                <EditArtistDialog
+                    artist={dialogs.editing}
+                    onClose={() => dialogs.setEditing(null)}
+                />
             )}
             <ConfirmDialog
                 isOpen={!!dialogs.deleting}

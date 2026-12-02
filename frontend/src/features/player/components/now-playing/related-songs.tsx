@@ -39,25 +39,22 @@ export function RelatedSongs({ songId }: { songId: string }) {
         >
             <section
                 aria-labelledby='related-songs-heading'
-                className='flex flex-col gap-3 border-t border-line pt-6'
+                className='border-line flex flex-col gap-3 border-t pt-6'
             >
                 <div className='flex items-center justify-between gap-3'>
                     <div className='flex items-center gap-2'>
-                        <Sparkles className='h-4 w-4 shrink-0 text-primary' />
+                        <Sparkles className='text-primary h-4 w-4 shrink-0' />
                         <div className='flex flex-col gap-0.5'>
-                            <h3
-                                id='related-songs-heading'
-                                className='text-sm font-bold text-fg'
-                            >
+                            <h3 id='related-songs-heading' className='text-fg text-sm font-bold'>
                                 Play something similar
                             </h3>
-                            <p className='text-xs text-fg-muted'>Similar songs picked for you</p>
+                            <p className='text-fg-muted text-xs'>Similar songs picked for you</p>
                         </div>
                     </div>
                     <button
                         type='button'
                         onClick={() => playRelated(songs, 0)}
-                        className='flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-primary-hover px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                        className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none'
                         title='Play all similar songs'
                     >
                         <Play className='h-3.5 w-3.5 fill-current' /> Play all
@@ -67,7 +64,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                     {songs.map((song, index) => (
                         <li
                             key={song.id}
-                            className='group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-ink-50 dark:hover:bg-white/5'
+                            className='group hover:bg-ink-50 flex items-center gap-3 rounded-xl p-2 transition-colors dark:hover:bg-white/5'
                         >
                             <div className='h-10 w-10 shrink-0 overflow-hidden rounded-lg'>
                                 <SongThumb song={song} />
@@ -76,9 +73,9 @@ export function RelatedSongs({ songId }: { songId: string }) {
                                 <p className='truncate text-sm font-medium dark:text-white'>
                                     {song.title}
                                 </p>
-                                <p className='truncate text-xs text-fg-muted'>{song.uploader}</p>
+                                <p className='text-fg-muted truncate text-xs'>{song.uploader}</p>
                             </div>
-                            <span className='text-xs text-ink-400'>
+                            <span className='text-ink-400 text-xs'>
                                 {formatDuration(song.duration)}
                             </span>
                             <button

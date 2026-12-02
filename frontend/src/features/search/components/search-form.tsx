@@ -71,7 +71,7 @@ export function SearchForm({
                     <button
                         type='submit'
                         disabled={isLoading}
-                        className='bg-secondary flex text-neutral-900 dark:text-neutral-300 h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
+                        className='bg-secondary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
                         title='Search'
                         aria-label='Search'
                     >
@@ -85,7 +85,7 @@ export function SearchForm({
                             type='button'
                             onClick={onRefresh}
                             disabled={isRefreshing}
-                            className='bg-secondary flex text-neutral-900 dark:text-neutral-300 h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
+                            className='bg-secondary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
                             title='Refresh results'
                             aria-label='Refresh results'
                         >
@@ -98,11 +98,11 @@ export function SearchForm({
                     <div
                         id='search-form-suggestions'
                         role='listbox'
-                        className='absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-line bg-surface py-2 shadow-xl'
+                        className='border-line bg-surface absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border py-2 shadow-xl'
                     >
                         {showRecent && (
                             <>
-                                <div className='px-4 pb-2 pt-1 text-xs font-medium text-fg-muted'>
+                                <div className='text-fg-muted px-4 pt-1 pb-2 text-xs font-medium'>
                                     Recent searches
                                 </div>
                                 {uniqueRecentSearches.map((query) => (
@@ -113,9 +113,9 @@ export function SearchForm({
                                         aria-selected='false'
                                         onMouseDown={(e) => e.preventDefault()}
                                         onClick={() => selectSearch(query)}
-                                        className='flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm text-ink-800 transition-colors hover:bg-ink-100 dark:text-ink-100 dark:hover:bg-white/10'
+                                        className='text-ink-800 hover:bg-ink-100 dark:text-ink-100 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors dark:hover:bg-white/10'
                                     >
-                                        <History className='h-4 w-4 shrink-0 text-fg-muted' />
+                                        <History className='text-fg-muted h-4 w-4 shrink-0' />
                                         <span className='min-w-0 flex-1 truncate'>{query}</span>
                                     </button>
                                 ))}
@@ -131,9 +131,9 @@ export function SearchForm({
                                     aria-selected='false'
                                     onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => selectSearch(suggestion)}
-                                    className='flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm text-ink-800 transition-colors hover:bg-ink-100 dark:text-ink-100 dark:hover:bg-white/10'
+                                    className='text-ink-800 hover:bg-ink-100 dark:text-ink-100 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors dark:hover:bg-white/10'
                                 >
-                                    <Search className='h-4 w-4 shrink-0 text-fg-muted' />
+                                    <Search className='text-fg-muted h-4 w-4 shrink-0' />
                                     <span className='min-w-0 flex-1 truncate'>{suggestion}</span>
                                 </button>
                             ))}

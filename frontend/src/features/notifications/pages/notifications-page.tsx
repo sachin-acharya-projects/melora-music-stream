@@ -35,7 +35,9 @@ export default function NotificationsPage() {
         markAll.mutate(undefined, {
             onSuccess: (updated) => {
                 if (updated > 0)
-                    toast.success(`Marked ${updated} notification${updated === 1 ? "" : "s"} as read`)
+                    toast.success(
+                        `Marked ${updated} notification${updated === 1 ? "" : "s"} as read`,
+                    )
             },
         })
     }
@@ -47,7 +49,7 @@ export default function NotificationsPage() {
                     <h1 className='text-3xl font-bold dark:text-white'>
                         <span className='text-primary'>Notifications</span>
                     </h1>
-                    <p className='mt-1 text-sm text-fg-muted'>
+                    <p className='text-fg-muted mt-1 text-sm'>
                         New releases from the artists you follow
                     </p>
                 </div>
@@ -55,9 +57,9 @@ export default function NotificationsPage() {
                     type='button'
                     onClick={handleMarkAll}
                     disabled={markAll.isPending || (data?.unread_count ?? 0) === 0}
-                    className='flex h-10 cursor-pointer items-center gap-2 rounded-xl border bg-surface px-4 text-sm font-medium transition-all hover:border-brand-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
+                    className='bg-surface hover:border-brand-200 focus-visible:ring-ring flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
                 >
-                    <CheckCheck className='h-4 w-4 text-primary' aria-hidden />
+                    <CheckCheck className='text-primary h-4 w-4' aria-hidden />
                     Mark all as read
                 </button>
             </div>
@@ -67,9 +69,12 @@ export default function NotificationsPage() {
             >
                 <div className='flex flex-col gap-2'>
                     {items.length === 0 ? (
-                        <div className='flex flex-col items-center gap-3 rounded-2xl border border-ink-200 bg-surface px-6 py-16 shadow-sm dark:border-white/10'>
-                            <Bell className='h-10 w-10 text-ink-300 dark:text-neutral-600' aria-hidden />
-                            <p className='text-sm text-fg-muted'>
+                        <div className='border-ink-200 bg-surface flex flex-col items-center gap-3 rounded-2xl border px-6 py-16 shadow-sm dark:border-white/10'>
+                            <Bell
+                                className='text-ink-300 h-10 w-10 dark:text-neutral-600'
+                                aria-hidden
+                            />
+                            <p className='text-fg-muted text-sm'>
                                 No notifications yet. Follow artists to get notified about their
                                 releases.
                             </p>

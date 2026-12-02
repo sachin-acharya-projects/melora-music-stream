@@ -9,7 +9,12 @@ import { Link } from "react-router-dom"
 
 interface ArtistAlbumsGridProps {
     slug: string
-    query: { isLoading: boolean; isError: boolean; refetch: () => unknown; data?: { albums: ArtistAlbum[] } | null }
+    query: {
+        isLoading: boolean
+        isError: boolean
+        refetch: () => unknown
+        data?: { albums: ArtistAlbum[] } | null
+    }
 }
 
 export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
@@ -19,7 +24,7 @@ export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
             query={query}
             loading={
                 <div className='flex justify-center pt-12'>
-                    <Spinner size='xl' className='h-10 w-10 text-primary-hover' />
+                    <Spinner size='xl' className='text-primary-hover h-10 w-10' />
                 </div>
             }
             isEmpty={albums.length === 0}
@@ -39,7 +44,7 @@ export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
                         <Link
                             key={album.id ?? album.name}
                             to={`/artists/${slug}/album/${albumKey(album)}`}
-                            className='group cursor-pointer rounded-2xl border border-ink-200 bg-surface p-3 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:border-white/10'
+                            className='group border-ink-200 bg-surface hover:border-brand-300 focus-visible:ring-ring cursor-pointer rounded-2xl border p-3 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:outline-none dark:border-white/10'
                         >
                             <div className='relative aspect-square w-full overflow-hidden rounded-xl'>
                                 <ImageWithFallback
@@ -52,7 +57,7 @@ export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
                             <h3 className='mt-3 truncate text-sm font-semibold dark:text-white'>
                                 {album.name}
                             </h3>
-                            <p className='mt-0.5 text-xs text-fg-muted'>
+                            <p className='text-fg-muted mt-0.5 text-xs'>
                                 {album.songs.length} {album.songs.length === 1 ? "song" : "songs"}
                             </p>
                         </Link>

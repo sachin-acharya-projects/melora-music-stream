@@ -28,7 +28,7 @@ export function Pagination({ page, totalPages, onPageChange, className }: Pagina
             >
                 <ChevronLeft className='h-5 w-5' aria-hidden />
             </button>
-            <span className='text-sm font-medium text-ink-500' aria-live='polite'>
+            <span className='text-ink-500 text-sm font-medium' aria-live='polite'>
                 Page {page} of {totalPages}
             </span>
             <button

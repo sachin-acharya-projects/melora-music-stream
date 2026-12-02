@@ -7,7 +7,13 @@ import { toast } from "react-toastify"
 
 const MAX_BATCH = 50
 
-export function BatchImportArtistsDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function BatchImportArtistsDialog({
+    onClose,
+    onDone,
+}: {
+    onClose: () => void
+    onDone: () => void
+}) {
     const [items, setItems] = useState("")
     const [thumbnail, setThumbnail] = useState("")
     const [result, setResult] = useState<string | null>(null)
@@ -39,7 +45,7 @@ export function BatchImportArtistsDialog({ onClose, onDone }: { onClose: () => v
             submitLabel='Import batch'
             isPending={batchImport.isPending}
         >
-            <p className='mb-3 text-sm text-fg-muted'>
+            <p className='text-fg-muted mb-3 text-sm'>
                 One per line — an artist name, a YouTube channel ID, or a channel URL (e.g.{" "}
                 <code className='rounded bg-black/5 px-1 dark:bg-white/10'>@dafpunk</code>).
             </p>

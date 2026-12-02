@@ -11,7 +11,12 @@ interface ArtistMoreInfoDialogProps {
     onClose: () => void
 }
 
-export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: ArtistMoreInfoDialogProps) {
+export function ArtistMoreInfoDialog({
+    open,
+    artistName,
+    info,
+    onClose,
+}: ArtistMoreInfoDialogProps) {
     const [descriptionExpanded, setDescriptionExpanded] = useState(false)
 
     const stats: { label: string; value: string }[] = []
@@ -38,77 +43,77 @@ export function ArtistMoreInfoDialog({ open, artistName, info, onClose }: Artist
                 ) : null
             }
         >
-                {info.description && (
-                    <section className='mt-2'>
-                        <h4 className='mb-2 text-sm font-semibold text-ink-800 dark:text-ink-100'>
-                            About {artistName}
-                        </h4>
-                        <p
-                            className='text-sm leading-6 whitespace-pre-line text-ink-600 dark:text-ink-300'
-                            style={
-                                descriptionExpanded
-                                    ? undefined
-                                    : {
-                                          display: "-webkit-box",
-                                          WebkitBoxOrient: "vertical",
-                                          WebkitLineClamp: 3,
-                                          overflow: "hidden",
-                                      }
-                            }
+            {info.description && (
+                <section className='mt-2'>
+                    <h4 className='text-ink-800 dark:text-ink-100 mb-2 text-sm font-semibold'>
+                        About {artistName}
+                    </h4>
+                    <p
+                        className='text-ink-600 dark:text-ink-300 text-sm leading-6 whitespace-pre-line'
+                        style={
+                            descriptionExpanded
+                                ? undefined
+                                : {
+                                      display: "-webkit-box",
+                                      WebkitBoxOrient: "vertical",
+                                      WebkitLineClamp: 3,
+                                      overflow: "hidden",
+                                  }
+                        }
+                    >
+                        {info.description}
+                    </p>
+                    {info.description.length > 220 && (
+                        <button
+                            type='button'
+                            onClick={() => setDescriptionExpanded((expanded) => !expanded)}
+                            className='text-primary-hover hover:text-primary-active dark:text-brand-400 mt-2 cursor-pointer text-sm font-semibold transition-colors'
                         >
-                            {info.description}
-                        </p>
-                        {info.description.length > 220 && (
-                            <button
-                                type='button'
-                                onClick={() => setDescriptionExpanded((expanded) => !expanded)}
-                                className='mt-2 cursor-pointer text-sm font-semibold text-primary-hover transition-colors hover:text-primary-active dark:text-brand-400'
-                            >
-                                {descriptionExpanded ? "Show less" : "Show more"}
-                            </button>
-                        )}
-                    </section>
-                )}
-
-                {stats.length > 0 && (
-                    <div className='mt-4 grid grid-cols-2 gap-2'>
-                        {stats.map((stat) => (
-                            <ArtistStat key={stat.label} label={stat.label} value={stat.value} />
-                        ))}
-                    </div>
-                )}
-
-                <div className='mt-4 flex flex-col gap-2'>
-                    {info.channel_url && (
-                        <a
-                            href={info.channel_url}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            className='flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-200 hover:text-primary-hover dark:text-ink-200'
-                        >
-                            <span className='flex items-center gap-2'>
-                                <Globe className='h-4 w-4 text-ink-400' />
-                                {artistName}
-                                {info.handle && (
-                                    <span className='text-xs text-ink-400'>{info.handle}</span>
-                                )}
-                            </span>
-                            <ExternalLink className='h-4 w-4 shrink-0' />
-                        </a>
+                            {descriptionExpanded ? "Show less" : "Show more"}
+                        </button>
                     )}
-                    {info.links.map((link) => (
-                        <a
-                            key={link}
-                            href={link}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            className='flex items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-brand-200 hover:text-primary-hover dark:text-ink-200'
-                        >
-                            <span className='truncate'>{link}</span>
-                            <ExternalLink className='h-4 w-4 shrink-0' />
-                        </a>
+                </section>
+            )}
+
+            {stats.length > 0 && (
+                <div className='mt-4 grid grid-cols-2 gap-2'>
+                    {stats.map((stat) => (
+                        <ArtistStat key={stat.label} label={stat.label} value={stat.value} />
                     ))}
                 </div>
+            )}
+
+            <div className='mt-4 flex flex-col gap-2'>
+                {info.channel_url && (
+                    <a
+                        href={info.channel_url}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='border-line text-ink-700 hover:border-brand-200 hover:text-primary-hover dark:text-ink-200 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors'
+                    >
+                        <span className='flex items-center gap-2'>
+                            <Globe className='text-ink-400 h-4 w-4' />
+                            {artistName}
+                            {info.handle && (
+                                <span className='text-ink-400 text-xs'>{info.handle}</span>
+                            )}
+                        </span>
+                        <ExternalLink className='h-4 w-4 shrink-0' />
+                    </a>
+                )}
+                {info.links.map((link) => (
+                    <a
+                        key={link}
+                        href={link}
+                        target='_blank'
+                        rel='noopener noreferrer'
+                        className='border-line text-ink-700 hover:border-brand-200 hover:text-primary-hover dark:text-ink-200 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors'
+                    >
+                        <span className='truncate'>{link}</span>
+                        <ExternalLink className='h-4 w-4 shrink-0' />
+                    </a>
+                ))}
+            </div>
         </Dialog>
     )
 }

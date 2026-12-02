@@ -52,7 +52,7 @@ export default function RecentlyPlayed() {
                 <h1 className='text-3xl font-bold dark:text-white'>
                     Recently played <span className='text-primary'>by you</span>
                 </h1>
-                <p className='mt-1 text-sm text-fg-muted'>
+                <p className='text-fg-muted mt-1 text-sm'>
                     {total} unique {total === 1 ? "song" : "songs"} you've listened to
                 </p>
             </div>

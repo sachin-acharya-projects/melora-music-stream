@@ -34,11 +34,11 @@ export function SongResults({
                     <button
                         type='button'
                         onClick={() => onToggleSelectAll(songs.map((s) => s.id))}
-                        className='cursor-pointer rounded-lg bg-primary-hover px-4 py-2 text-sm font-bold text-white transition hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
+                        className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring cursor-pointer rounded-lg px-4 py-2 text-sm font-bold text-white transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
                     >
                         {selectedSongIds.length === songs.length ? "Deselect All" : "Select All"}
                     </button>
-                    <p className='text-sm text-ink-600 dark:text-ink-400' aria-live='polite'>
+                    <p className='text-ink-600 dark:text-ink-400 text-sm' aria-live='polite'>
                         {selectedSongIds.length} selected
                     </p>
                 </div>

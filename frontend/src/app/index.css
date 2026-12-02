@@ -280,7 +280,6 @@
     padding-bottom: calc(env(safe-area-inset-bottom) + 7rem);
 }
 
-
 /* Theme-matched application scrollbars */
 * {
     scrollbar-width: thin;

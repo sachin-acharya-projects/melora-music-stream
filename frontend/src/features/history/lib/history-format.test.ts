@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { formatHistoryDay, groupHistoryByDay, historyItemToSong } from "@/features/history/lib/history-format"
+import {
+    formatHistoryDay,
+    groupHistoryByDay,
+    historyItemToSong,
+} from "@/features/history/lib/history-format"
 import type { HistoryItem } from "@/features/history/types"
 
 const now = new Date("2026-03-10T12:00:00")
@@ -8,7 +12,13 @@ const item = (id: string, title: string, playedAt: string): HistoryItem => ({
     played_at: playedAt,
     play_duration: 10,
     context_playlist_id: null,
-    song: { id: `s-${id}`, title, uploader: "Band", thumbnail: "", duration: 100 } as HistoryItem["song"],
+    song: {
+        id: `s-${id}`,
+        title,
+        uploader: "Band",
+        thumbnail: "",
+        duration: 100,
+    } as HistoryItem["song"],
 })
 
 describe("history format", () => {

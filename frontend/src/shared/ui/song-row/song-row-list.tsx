@@ -38,7 +38,7 @@ export function SongRowList({
                         aria-label={`Play ${song.title || "song"}`}
                         onClick={onPlay}
                         className={cn(
-                            "cursor-pointer rounded-full bg-primary-hover p-1.5 text-white shadow-lg",
+                            "bg-primary-hover cursor-pointer rounded-full p-1.5 text-white shadow-lg",
                             FOCUS_RING,
                         )}
                     >
@@ -51,16 +51,18 @@ export function SongRowList({
                 ref={activeRef}
                 onClick={(event) => (onActivate ? onActivate(event) : onPlay())}
                 aria-pressed={onActivate ? selected : undefined}
-                className='min-w-0 flex-1 cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring'
+                className='focus-visible:after:ring-ring min-w-0 flex-1 cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2'
             >
                 <h3 className='truncate text-sm font-semibold dark:text-white'>
                     {song.title || "Unknown Title"}
                 </h3>
-                <p className='truncate text-xs text-fg-muted'>{song.uploader || "Unknown Artist"}</p>
+                <p className='text-fg-muted truncate text-xs'>
+                    {song.uploader || "Unknown Artist"}
+                </p>
                 {meta}
             </button>
             <div className='relative z-10 flex items-center gap-2 pr-2'>
-                <span className='mr-2 text-xs font-medium text-ink-400'>
+                <span className='text-ink-400 mr-2 text-xs font-medium'>
                     {formatDuration(song.duration)}
                 </span>
                 {actions.map(({ label, icon: Icon, onClick }) => (
@@ -71,7 +73,7 @@ export function SongRowList({
                         title={label}
                         onClick={onClick}
                         className={cn(
-                            "flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-ink-400 transition-colors hover:bg-black/5 hover:text-primary dark:hover:bg-white/5",
+                            "text-ink-400 hover:text-primary flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/5",
                             FOCUS_RING,
                         )}
                     >

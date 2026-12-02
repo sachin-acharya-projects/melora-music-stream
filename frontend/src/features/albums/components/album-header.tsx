@@ -41,11 +41,11 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                     src={album.thumbnail_url}
                     alt={album.title}
                     className='aspect-square w-full rounded-lg'
-                    fallback={<Music2 className='h-12 w-12 text-ink-400' />}
+                    fallback={<Music2 className='text-ink-400 h-12 w-12' />}
                 />
             </div>
             <div className='flex flex-col justify-end gap-3'>
-                <span className='text-xs tracking-wide text-ink-400 uppercase'>Album</span>
+                <span className='text-ink-400 text-xs tracking-wide uppercase'>Album</span>
                 <h1 className='text-3xl font-bold dark:text-white'>{album.title}</h1>
                 {album.artist_name && <p className='text-fg-muted'>{album.artist_name}</p>}
                 <div className='mt-2 flex items-center gap-3'>
@@ -53,7 +53,7 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                         type='button'
                         onClick={onPlayAll}
                         disabled={!canPlay}
-                        className='flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50'
+                        className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 font-medium text-white transition-colors disabled:opacity-50'
                     >
                         <Play className='h-4 w-4 fill-current' />
                         Play all
@@ -64,7 +64,9 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                         aria-pressed={isFavorite}
                         className='flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/10'
                     >
-                        <Heart className={cn("h-4 w-4", isFavorite && "fill-current text-primary")} />
+                        <Heart
+                            className={cn("h-4 w-4", isFavorite && "text-primary fill-current")}
+                        />
                         {isFavorite ? "Favorited" : "Favorite"}
                     </button>
                 </div>

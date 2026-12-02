@@ -25,12 +25,12 @@ export function ImageWithFallback({
                 role='img'
                 aria-label={alt}
                 className={cn(
-                    "flex items-center justify-center bg-gradient-to-br from-primary/20 via-purple-500/20 to-blue-500/20",
+                    "from-primary/20 flex items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20",
                     className,
                     fallbackClassName,
                 )}
             >
-                {fallback ?? <Music2 className='h-1/3 w-1/3 text-ink-400' />}
+                {fallback ?? <Music2 className='text-ink-400 h-1/3 w-1/3' />}
             </div>
         )
     }

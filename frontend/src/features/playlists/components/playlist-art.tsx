@@ -23,7 +23,7 @@ export function PlaylistArt({
         .filter((thumbnail): thumbnail is string => Boolean(thumbnail))
         .slice(0, 4)
 
-    const fallback = <FallbackIcon className={iconClassName ?? "h-10 w-10 text-primary"} />
+    const fallback = <FallbackIcon className={iconClassName ?? "text-primary h-10 w-10"} />
 
     return (
         <div className={`relative overflow-hidden ${className ?? ""}`}>
@@ -38,7 +38,7 @@ export function PlaylistArt({
                 <div
                     role='img'
                     aria-label={playlist.name}
-                    className='flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary-hover/40'
+                    className='from-primary/20 to-primary-hover/40 flex h-full w-full items-center justify-center bg-gradient-to-br'
                 >
                     {fallback}
                 </div>
@@ -61,7 +61,7 @@ export function PlaylistArt({
                                     : playlist.name
                             }
                             className='h-full w-full object-cover'
-                            fallback={<FallbackIcon className='h-6 w-6 text-primary' />}
+                            fallback={<FallbackIcon className='text-primary h-6 w-6' />}
                         />
                     ))}
                 </div>

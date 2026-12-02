@@ -21,7 +21,7 @@ export function SongRowGrid({
             className={cn(
                 "group relative overflow-hidden rounded-xl border transition-all hover:-translate-y-1 hover:shadow-md",
                 selected
-                    ? "border-primary bg-primary-soft ring-2 ring-primary/50 dark:bg-brand-950"
+                    ? "border-primary bg-primary-soft ring-primary/50 dark:bg-brand-950 ring-2"
                     : "border-ink-200 bg-surface hover:border-brand-300 dark:border-white/10",
                 className,
             )}
@@ -35,7 +35,7 @@ export function SongRowGrid({
                         title='Play Now'
                         onClick={onPlay}
                         className={cn(
-                            "flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-primary-hover text-white shadow-lg transition-transform hover:scale-110",
+                            "bg-primary-hover flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-transform hover:scale-110",
                             FOCUS_RING,
                         )}
                     >
@@ -68,12 +68,12 @@ export function SongRowGrid({
                 type='button'
                 onClick={(event) => (onActivate ? onActivate(event) : onPlay())}
                 aria-pressed={onActivate ? selected : undefined}
-                className='flex w-full cursor-pointer flex-col gap-1 p-3 text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring'
+                className='focus-visible:after:ring-ring flex w-full cursor-pointer flex-col gap-1 p-3 text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2'
             >
                 <span className='line-clamp-2 text-sm font-semibold dark:text-white'>
                     {song.title || "Unknown Title"}
                 </span>
-                <span className='text-xs text-fg-muted'>{song.uploader || "Unknown Artist"}</span>
+                <span className='text-fg-muted text-xs'>{song.uploader || "Unknown Artist"}</span>
                 {meta}
             </button>
             {trailing ? <div className='relative z-10 px-3 pb-3'>{trailing}</div> : null}

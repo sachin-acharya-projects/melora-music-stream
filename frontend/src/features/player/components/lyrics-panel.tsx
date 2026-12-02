@@ -71,7 +71,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
             accumulated += word.length + 1
             const isWordActive = progress >= wordStart
             return (
-                <span key={index} className={cn(isWordActive && "font-bold text-primary")}>
+                <span key={index} className={cn(isWordActive && "text-primary font-bold")}>
                     {word}
                     {index < words.length - 1 ? " " : ""}
                 </span>
@@ -82,8 +82,8 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isLoading) {
         return (
             <div className='flex flex-col items-center gap-3 py-16'>
-                <Loader2 className='h-8 w-8 animate-spin text-primary-hover' />
-                <p className='text-sm text-fg-muted'>Loading lyrics...</p>
+                <Loader2 className='text-primary-hover h-8 w-8 animate-spin' />
+                <p className='text-fg-muted text-sm'>Loading lyrics...</p>
             </div>
         )
     }
@@ -91,11 +91,9 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isError || lines.length === 0) {
         return (
             <div className='flex flex-col items-center gap-2 py-16 text-center'>
-                <Music2 className='h-8 w-8 text-ink-400' />
-                <p className='text-sm font-medium text-fg-muted'>
-                    No lyrics found
-                </p>
-                <p className='text-xs text-ink-400'>Lyrics couldn't be found for this track.</p>
+                <Music2 className='text-ink-400 h-8 w-8' />
+                <p className='text-fg-muted text-sm font-medium'>No lyrics found</p>
+                <p className='text-ink-400 text-xs'>Lyrics couldn't be found for this track.</p>
             </div>
         )
     }
@@ -111,16 +109,16 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                         <Captions className='h-3 w-3' /> Auto-generated captions
                     </span>
                 ) : (
-                    <p className='text-xs font-medium text-fg-muted'>
+                    <p className='text-fg-muted text-xs font-medium'>
                         {synced ? "Synced lyrics" : "Lyrics · approximate sync"}
                     </p>
                 )}
-                <p className='text-xs text-ink-400'>{song.uploader}</p>
+                <p className='text-ink-400 text-xs'>{song.uploader}</p>
             </div>
 
             <div
                 ref={containerRef}
-                className='flex max-h-[55vh] scrollbar-thin scrollbar-thumb-ink-200 flex-col gap-3 overflow-y-auto px-1 py-2 dark:scrollbar-thumb-white/10'
+                className='scrollbar-thumb-ink-200 flex max-h-[55vh] scrollbar-thin flex-col gap-3 overflow-y-auto px-1 py-2 dark:scrollbar-thumb-white/10'
             >
                 {timedLines.map((line, index) => {
                     const isActive = index === activeIndex
@@ -140,11 +138,11 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                                     if (line.time !== null) seekTo(line.time)
                                 }}
                                 className={cn(
-                                    "w-full text-left text-base leading-relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-text",
+                                    "focus-visible:ring-ring w-full text-left text-base leading-relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-text",
                                     isActive
-                                        ? "font-medium text-ink-700 dark:text-ink-100"
+                                        ? "text-ink-700 dark:text-ink-100 font-medium"
                                         : seekable
-                                          ? "cursor-pointer text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
+                                          ? "text-fg-muted hover:text-ink-700 dark:hover:text-ink-200 cursor-pointer"
                                           : "text-fg-muted",
                                 )}
                             >

@@ -43,12 +43,12 @@ export default function HistoryPage() {
         <Container>
             <div className='mb-8 flex flex-wrap items-end justify-between gap-4'>
                 <div className='flex items-center gap-3'>
-                    <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
+                    <span aria-hidden='true' className='bg-primary h-9 w-1 shrink-0 rounded-full' />
                     <div>
                         <h1 className='text-3xl font-bold tracking-tight dark:text-white'>
                             Listening <span className='text-primary'>History</span>
                         </h1>
-                        <p className='mt-1 text-sm text-fg-muted'>
+                        <p className='text-fg-muted mt-1 text-sm'>
                             Every song you've listened to, in one place
                         </p>
                     </div>
@@ -63,7 +63,7 @@ export default function HistoryPage() {
                             setPage(1)
                         }}
                         placeholder='Search history...'
-                        className='h-11 w-56 rounded-xl border bg-surface px-4 text-sm shadow-sm transition-all focus:border-primary focus:outline-none dark:border-white/10 dark:text-white'
+                        className='bg-surface focus:border-primary h-11 w-56 rounded-xl border px-4 text-sm shadow-sm transition-all focus:outline-none dark:border-white/10 dark:text-white'
                     />
                 </div>
             </div>
@@ -80,7 +80,7 @@ export default function HistoryPage() {
                 }
             >
                 {grouped.length === 0 ? (
-                    <p className='py-12 text-center text-sm text-ink-400'>
+                    <p className='text-ink-400 py-12 text-center text-sm'>
                         Nothing matched "{filter}".
                     </p>
                 ) : (

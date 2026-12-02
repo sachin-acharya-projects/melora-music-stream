@@ -32,7 +32,7 @@ export function DropdownMenu({
                     sideOffset={8}
                     collisionPadding={8}
                     className={cn(
-                        "z-modal w-56 overflow-hidden rounded-2xl border bg-white p-1.5 shadow-xl data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 dark:border-white/10 dark:bg-black",
+                        "z-modal data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 w-56 overflow-hidden rounded-2xl border bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-black",
                         className,
                     )}
                 >
@@ -76,5 +76,5 @@ export function DropdownMenuItem({
 }
 
 export function DropdownMenuSeparator() {
-    return <Menu.Separator className='my-1 h-px bg-ink-100 dark:bg-white/10' />
+    return <Menu.Separator className='bg-ink-100 my-1 h-px dark:bg-white/10' />
 }

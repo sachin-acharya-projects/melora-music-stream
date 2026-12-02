@@ -13,7 +13,7 @@ export default function ArtistsPage() {
     useTitle(artistsPageTitle(tab, hasActiveSort, sortBy, order))
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-none px-4 pt-4'>
             <ArtistsPageHeader page={page} />
             <AnimatePresence mode='wait'>
                 <motion.div key={tab} {...CONTENT_MOTION}>

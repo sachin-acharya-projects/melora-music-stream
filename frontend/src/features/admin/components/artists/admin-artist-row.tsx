@@ -25,7 +25,11 @@ export function AdminArtistRow({
     return (
         <AdminListRow
             media={
-                <AdminThumb src={artist.thumbnail_url} alt={artist.name} className='h-12 w-12 rounded-xl' />
+                <AdminThumb
+                    src={artist.thumbnail_url}
+                    alt={artist.name}
+                    className='h-12 w-12 rounded-xl'
+                />
             }
             title={artist.name}
             badges={

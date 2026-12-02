@@ -28,7 +28,12 @@ export function AdminSongRow({
     return (
         <AdminListRow
             media={
-                <AdminThumb src={song.thumbnail} alt={song.title} variant='song' className='h-12 w-20 rounded-xl' />
+                <AdminThumb
+                    src={song.thumbnail}
+                    alt={song.title}
+                    variant='song'
+                    className='h-12 w-20 rounded-xl'
+                />
             }
             title={song.title}
             badges={

@@ -1,4 +1,9 @@
-import { adminService, type AdminArtistQuery, type AdminSongQuery, type AdminUserQuery } from "@/features/admin/api"
+import {
+    adminService,
+    type AdminArtistQuery,
+    type AdminSongQuery,
+    type AdminUserQuery,
+} from "@/features/admin/api"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 
@@ -41,8 +46,13 @@ export function useAdminArtistActions() {
     }
 
     const updateArtist = useMutation({
-        mutationFn: ({ id, update }: { id: string; update: Parameters<typeof adminService.updateArtist>[1] }) =>
-            adminService.updateArtist(id, update),
+        mutationFn: ({
+            id,
+            update,
+        }: {
+            id: string
+            update: Parameters<typeof adminService.updateArtist>[1]
+        }) => adminService.updateArtist(id, update),
         onSuccess: () => {
             invalidate()
             toast.success("Artist updated")
@@ -93,8 +103,13 @@ export function useAdminSongActions() {
     }
 
     const updateSong = useMutation({
-        mutationFn: ({ id, update }: { id: string; update: Parameters<typeof adminService.updateSong>[1] }) =>
-            adminService.updateSong(id, update),
+        mutationFn: ({
+            id,
+            update,
+        }: {
+            id: string
+            update: Parameters<typeof adminService.updateSong>[1]
+        }) => adminService.updateSong(id, update),
         onSuccess: () => {
             invalidate()
             toast.success("Song updated")
@@ -138,8 +153,13 @@ export function useAdminUserActions() {
     const queryClient = useQueryClient()
 
     const updateUser = useMutation({
-        mutationFn: ({ id, update }: { id: string; update: Parameters<typeof adminService.updateUser>[1] }) =>
-            adminService.updateUser(id, update),
+        mutationFn: ({
+            id,
+            update,
+        }: {
+            id: string
+            update: Parameters<typeof adminService.updateUser>[1]
+        }) => adminService.updateUser(id, update),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["admin", "users"] })
             queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })

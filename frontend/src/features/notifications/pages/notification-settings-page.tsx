@@ -45,17 +45,20 @@ export default function NotificationSettingsPage() {
                 <h1 className='text-3xl font-bold dark:text-white'>
                     Notification <span className='text-primary'>Settings</span>
                 </h1>
-                <p className='mt-1 text-sm text-fg-muted'>
+                <p className='text-fg-muted mt-1 text-sm'>
                     Choose which channels you want for each type of notification
                 </p>
             </div>
 
             <QueryState
-                query={{ ...settingsQuery, isLoading: settingsQuery.isLoading && !settingsQuery.data }}
+                query={{
+                    ...settingsQuery,
+                    isLoading: settingsQuery.isLoading && !settingsQuery.data,
+                }}
             >
                 <div className='flex flex-col gap-4'>
                     {events.length === 0 ? (
-                        <p className='py-10 text-center text-sm text-ink-400'>
+                        <p className='text-ink-400 py-10 text-center text-sm'>
                             No settings available.
                         </p>
                     ) : (
@@ -63,14 +66,14 @@ export default function NotificationSettingsPage() {
                             <section
                                 key={event}
                                 aria-label={EVENT_LABELS[event] ?? event}
-                                className='rounded-2xl border border-ink-200 bg-surface p-5 shadow-sm dark:border-white/10'
+                                className='border-ink-200 bg-surface rounded-2xl border p-5 shadow-sm dark:border-white/10'
                             >
                                 <div className='mb-4'>
                                     <h2 className='text-base font-semibold dark:text-white'>
                                         {EVENT_LABELS[event] ?? event}
                                     </h2>
                                     {EVENT_DESCRIPTIONS[event] && (
-                                        <p className='mt-0.5 text-sm text-fg-muted'>
+                                        <p className='text-fg-muted mt-0.5 text-sm'>
                                             {EVENT_DESCRIPTIONS[event]}
                                         </p>
                                     )}

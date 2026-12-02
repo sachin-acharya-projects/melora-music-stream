@@ -23,15 +23,13 @@ export default function Recommendations() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-375 px-4 pt-4'>
             <div className='mb-6'>
                 <h1 className='flex items-center gap-2 text-2xl font-bold dark:text-white'>
-                    <Sparkles className='h-5 w-5 text-primary' />
+                    <Sparkles className='text-primary h-5 w-5' />
                     Made for <span className='text-primary'>you</span>
                 </h1>
-                <p className='mt-1 text-sm text-fg-muted'>
-                    Suggested from your listening history
-                </p>
+                <p className='text-fg-muted mt-1 text-sm'>Suggested from your listening history</p>
             </div>
 
             <QueryState query={{ ...recommendationsQuery, isLoading: false }}>

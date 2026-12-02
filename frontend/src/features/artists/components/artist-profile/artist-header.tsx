@@ -46,12 +46,12 @@ export function ArtistHeader({
                         {artist.name}
                     </h1>
                     {artist.is_from_youtube && (
-                        <span className='inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-medium text-primary-hover dark:bg-brand-950 dark:text-brand-400'>
+                        <span className='bg-brand-100 text-primary-hover dark:bg-brand-950 dark:text-brand-400 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium'>
                             <Youtube className='h-3.5 w-3.5' /> YouTube
                         </span>
                     )}
                 </div>
-                <p className='mt-1 text-sm text-fg-muted'>
+                <p className='text-fg-muted mt-1 text-sm'>
                     {artist.follower_count.toLocaleString()}{" "}
                     {artist.follower_count === 1 ? "follower" : "followers"}
                     {artist.monthly_listeners != null &&
@@ -63,7 +63,7 @@ export function ArtistHeader({
                         {artist.genres.map((genre) => (
                             <span
                                 key={genre}
-                                className='rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-600 dark:bg-white/10 dark:text-ink-300'
+                                className='bg-ink-100 text-ink-600 dark:text-ink-300 rounded-full px-2.5 py-0.5 text-xs font-medium dark:bg-white/10'
                             >
                                 {genre}
                             </span>
@@ -72,7 +72,7 @@ export function ArtistHeader({
                 )}
 
                 {artist.bio && (
-                    <p className='mt-3 line-clamp-2 max-w-xl text-sm text-fg-muted'>{artist.bio}</p>
+                    <p className='text-fg-muted mt-3 line-clamp-2 max-w-xl text-sm'>{artist.bio}</p>
                 )}
 
                 <div className='mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start'>
@@ -80,11 +80,16 @@ export function ArtistHeader({
                         type='button'
                         onClick={onPlay}
                         disabled={!canPlay}
-                        className='flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-primary-hover px-4 text-sm font-medium text-white transition-colors hover:bg-primary-active disabled:cursor-not-allowed disabled:opacity-50'
+                        className='bg-primary-hover hover:bg-primary-active flex h-10 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                     >
                         <Play className='h-4 w-4 translate-x-0.5 fill-current' /> Play
                     </button>
-                    <button type='button' onClick={onShuffle} disabled={!canPlay} className={OUTLINE_BUTTON}>
+                    <button
+                        type='button'
+                        onClick={onShuffle}
+                        disabled={!canPlay}
+                        className={OUTLINE_BUTTON}
+                    >
                         <Shuffle className='h-4 w-4' /> Shuffle
                     </button>
                     <button

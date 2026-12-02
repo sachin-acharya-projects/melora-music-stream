@@ -17,7 +17,7 @@ export function useAdminListState() {
 
     /** Wraps a filter setter so changing the filter goes back to page 1. */
     const resetting =
-        <T,>(setter: (value: T) => void) =>
+        <T>(setter: (value: T) => void) =>
         (value: T) => {
             setter(value)
             setPage(1)

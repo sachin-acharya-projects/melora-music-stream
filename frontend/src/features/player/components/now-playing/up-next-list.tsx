@@ -10,7 +10,12 @@ import { Target } from "lucide-react"
 import { toast } from "react-toastify"
 
 function playQueueItem(item: PlaylistItem, index: number) {
-    usePlayerStore.setState({ currentIndex: index, currentSong: item, isPlaying: true, progress: 0 })
+    usePlayerStore.setState({
+        currentIndex: index,
+        currentSong: item,
+        isPlaying: true,
+        progress: 0,
+    })
 }
 
 export function UpNextList({ onAddToPlaylist }: { onAddToPlaylist: (item: PlaylistItem) => void }) {
@@ -32,7 +37,7 @@ export function UpNextList({ onAddToPlaylist }: { onAddToPlaylist: (item: Playli
                     type='button'
                     onClick={scrollToActive}
                     className={cn(
-                        "flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        "focus-visible:ring-ring flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none",
                         isCurrentOffscreen
                             ? "border-brand-200 bg-primary-soft text-primary-hover hover:bg-brand-100 dark:border-primary/20 dark:bg-primary/10 dark:hover:bg-primary/20"
                             : "border-line text-fg-muted hover:border-brand-200 hover:text-primary dark:hover:text-primary",
@@ -42,7 +47,7 @@ export function UpNextList({ onAddToPlaylist }: { onAddToPlaylist: (item: Playli
                     <Target className={cn("h-4 w-4", isCurrentOffscreen && "animate-pulse")} />
                     Now playing
                 </button>
-                <span className='ml-auto text-sm text-ink-500'>{playlist.length} songs</span>
+                <span className='text-ink-500 ml-auto text-sm'>{playlist.length} songs</span>
             </div>
 
             <div

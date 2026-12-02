@@ -1,7 +1,4 @@
-import type {
-    BugReportSeverity,
-    BugReportStatus,
-} from "@sachin-acharya-projects/bug-reporter"
+import type { BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
 
 export const STATUS_LABELS: Record<BugReportStatus, string> = {
     pending: "Pending",

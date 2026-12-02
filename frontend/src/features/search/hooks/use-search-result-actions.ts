@@ -23,7 +23,7 @@ export function useSearchResultActions({
     const [playingKey, setPlayingKey] = useState<string | null>(null)
     const [playlistTarget, setPlaylistTarget] = useState<Song[] | null>(null)
 
-    const withKey = async <T,>(key: string, run: () => Promise<T>): Promise<T> => {
+    const withKey = async <T>(key: string, run: () => Promise<T>): Promise<T> => {
         setPlayingKey(key)
         try {
             return await run()

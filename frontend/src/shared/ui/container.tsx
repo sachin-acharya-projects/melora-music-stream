@@ -16,7 +16,7 @@ interface ContainerProps {
 /** Page container: centered column with the standard gutters and player clearance. */
 export function Container({ width = "full", className, children }: ContainerProps) {
     return (
-        <div className={cn("mx-auto w-full px-4 pt-4 pb-page-end", WIDTHS[width], className)}>
+        <div className={cn("pb-page-end mx-auto w-full px-4 pt-4", WIDTHS[width], className)}>
             {children}
         </div>
     )

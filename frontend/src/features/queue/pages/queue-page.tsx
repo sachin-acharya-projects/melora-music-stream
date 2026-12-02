@@ -61,8 +61,8 @@ export default function QueuePage() {
     if (queue.length === 0) {
         return (
             <div className='flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center'>
-                <div className='rounded-full bg-ink-100 p-6 dark:bg-white/5'>
-                    <Trash2 className='h-12 w-12 text-ink-400' />
+                <div className='bg-ink-100 rounded-full p-6 dark:bg-white/5'>
+                    <Trash2 className='text-ink-400 h-12 w-12' />
                 </div>
                 <div>
                     <h2 className='text-2xl font-bold dark:text-white'>Your queue is empty</h2>
@@ -85,7 +85,7 @@ export default function QueuePage() {
                     <button
                         type='button'
                         onClick={handlePlayAll}
-                        className='flex cursor-pointer items-center gap-2 rounded-lg bg-primary-hover px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-active focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+                        className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none'
                     >
                         <Play className='h-4 w-4 fill-current' />
                         Play All
@@ -116,7 +116,7 @@ export default function QueuePage() {
                     <button
                         type='button'
                         onClick={() => setIsClearDialogOpen(true)}
-                        className='cursor-pointer text-sm font-medium text-primary hover:text-primary-hover'
+                        className='text-primary hover:text-primary-hover cursor-pointer text-sm font-medium'
                     >
                         Clear All
                     </button>

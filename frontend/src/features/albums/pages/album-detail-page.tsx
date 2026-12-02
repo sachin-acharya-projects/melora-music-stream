@@ -25,7 +25,7 @@ export default function AlbumDetailPage() {
         <div className='p-6'>
             <Link
                 to='/'
-                className='mb-6 inline-flex items-center gap-2 text-sm text-fg-muted hover:text-primary'
+                className='text-fg-muted hover:text-primary mb-6 inline-flex items-center gap-2 text-sm'
             >
                 <ArrowLeft className='h-4 w-4' />
                 Back to search

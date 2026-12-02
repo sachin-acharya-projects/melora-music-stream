@@ -35,15 +35,13 @@ export function SongSection({
             <div className='mb-4 flex items-center justify-between'>
                 <div>
                     <h2 className='text-lg font-bold dark:text-white'>{title}</h2>
-                    {subtitle && (
-                        <p className='mt-0.5 text-xs text-fg-muted'>{subtitle}</p>
-                    )}
+                    {subtitle && <p className='text-fg-muted mt-0.5 text-xs'>{subtitle}</p>}
                 </div>
                 <div className='flex items-center gap-4'>
                     {viewAllHref && (
                         <Link
                             to={viewAllHref}
-                            className='flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-primary-hover transition-colors hover:text-primary-active dark:text-brand-400'
+                            className='text-primary-hover hover:text-primary-active dark:text-brand-400 flex h-8 cursor-pointer items-center text-sm leading-none font-medium transition-colors'
                         >
                             View All
                         </Link>
@@ -51,7 +49,7 @@ export function SongSection({
                     <div className='flex items-center gap-2'>
                         <button
                             onClick={() => scrollBy(-1)}
-                            className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-surface shadow-sm transition-colors hover:border-brand-200 dark:border-white/10 dark:text-white'
+                            className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                             title='Scroll left'
                             aria-label='Scroll left'
                         >
@@ -59,7 +57,7 @@ export function SongSection({
                         </button>
                         <button
                             onClick={() => scrollBy(1)}
-                            className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border bg-surface shadow-sm transition-colors hover:border-brand-200 dark:border-white/10 dark:text-white'
+                            className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                             title='Scroll right'
                             aria-label='Scroll right'
                         >

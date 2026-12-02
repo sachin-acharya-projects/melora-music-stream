@@ -20,7 +20,7 @@ export function VolumeControl() {
             <button
                 type='button'
                 onClick={toggleMute}
-                className='cursor-pointer rounded-full p-2 text-ink-400 transition-colors hover:bg-ink-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5'
+                className='text-ink-400 hover:bg-ink-100 focus-visible:ring-ring cursor-pointer rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5'
                 title={label}
                 aria-label={label}
             >
@@ -41,7 +41,7 @@ export function VolumeControl() {
                     value={volume}
                     aria-label='Volume'
                     onChange={(e) => setVolume(parseFloat(e.target.value))}
-                    className='h-1 w-24 cursor-pointer appearance-none rounded-full bg-ink-200 accent-primary-hover dark:bg-white/10'
+                    className='bg-ink-200 accent-primary-hover h-1 w-24 cursor-pointer appearance-none rounded-full dark:bg-white/10'
                 />
             </div>
         </div>

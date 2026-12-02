@@ -45,12 +45,12 @@ export function Dialog({
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className='fixed inset-0 z-modal bg-black/60 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0' />
-                <div className='pointer-events-none fixed inset-0 z-modal flex items-center justify-center p-4'>
+                <DialogPrimitive.Overlay className='z-modal data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 bg-black/60 backdrop-blur-sm' />
+                <div className='z-modal pointer-events-none fixed inset-0 flex items-center justify-center p-4'>
                     <DialogPrimitive.Content
                         ref={contentRef}
                         className={cn(
-                            "pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border bg-white p-6 shadow-2xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 dark:border-white/10 dark:bg-black",
+                            "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border bg-white p-6 shadow-2xl focus:outline-none dark:border-white/10 dark:bg-black",
                             className,
                         )}
                         aria-modal='true'
@@ -81,7 +81,9 @@ export function Dialog({
                         }}
                     >
                         {hideHeader ? (
-                            <DialogPrimitive.Title className='sr-only'>{title}</DialogPrimitive.Title>
+                            <DialogPrimitive.Title className='sr-only'>
+                                {title}
+                            </DialogPrimitive.Title>
                         ) : (
                             <div className='mb-4 flex items-start justify-between gap-4'>
                                 <div className='min-w-0'>
@@ -111,7 +113,7 @@ export function DialogClose({ className }: { className?: string }) {
         <DialogPrimitive.Close
             aria-label='Close'
             className={cn(
-                "cursor-pointer rounded-full p-1 text-ink-400 hover:bg-ink-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none dark:hover:bg-white/5",
+                "text-ink-400 hover:bg-ink-100 focus-visible:ring-ring cursor-pointer rounded-full p-1 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5",
                 className,
             )}
         >

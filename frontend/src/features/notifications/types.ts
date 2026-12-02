@@ -17,7 +17,4 @@ export interface NotificationListResponse {
     items: Notification[]
 }
 
-export type NotificationEventSettings = Record<
-    string,
-    Record<NotificationChannel, boolean>
->
+export type NotificationEventSettings = Record<string, Record<NotificationChannel, boolean>>

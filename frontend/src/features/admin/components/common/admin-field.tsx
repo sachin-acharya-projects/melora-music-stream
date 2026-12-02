@@ -28,7 +28,7 @@ export function AdminField({
         <div className='flex flex-col gap-1.5 text-sm'>
             <label
                 htmlFor={id}
-                className={hideLabel ? "sr-only" : "font-medium text-ink-700 dark:text-ink-300"}
+                className={hideLabel ? "sr-only" : "text-ink-700 dark:text-ink-300 font-medium"}
             >
                 {label}
             </label>

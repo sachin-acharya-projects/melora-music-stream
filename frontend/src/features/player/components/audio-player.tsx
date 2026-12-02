@@ -77,8 +77,7 @@ export function AudioPlayer() {
         updatedPlaylist[currentIndex] = { ...current, duration: rounded }
         usePlayerStore.setState({
             playlist: updatedPlaylist,
-            currentSong:
-                song?.queueId === current.queueId ? { ...song, duration: rounded } : song,
+            currentSong: song?.queueId === current.queueId ? { ...song, duration: rounded } : song,
         })
         void usePlayerStore.getState().syncWithBackend()
     }, [])

@@ -6,10 +6,7 @@ import { SongResults } from "@/features/search/components/search-results/song-re
 import { TopResultCard } from "@/features/search/components/search-results/top-result-card"
 import { useAlbumFavoriteToggle } from "@/features/search/hooks/use-album-favorite-toggle"
 import { useSearchResultActions } from "@/features/search/hooks/use-search-result-actions"
-import type {
-    SearchResults as SearchResultsData,
-    SearchTopResult,
-} from "@/features/search/types"
+import type { SearchResults as SearchResultsData, SearchTopResult } from "@/features/search/types"
 import type { Song } from "@/shared/types"
 import type { MouseEvent } from "react"
 

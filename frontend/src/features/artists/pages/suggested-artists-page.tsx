@@ -40,16 +40,16 @@ export default function ArtistsSuggested() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-none px-4 pt-4'>
             <BackToArtists />
 
             <div className='mb-6'>
                 <h1 className='text-2xl font-bold dark:text-white'>
                     Suggested <span className='text-primary'>artists</span>
                 </h1>
-                <p className='mt-1 text-sm text-fg-muted'>
-                    {total} {total === 1 ? "artist" : "artists"} picked from your listening
-                    history. Click any artist to import their music.
+                <p className='text-fg-muted mt-1 text-sm'>
+                    {total} {total === 1 ? "artist" : "artists"} picked from your listening history.
+                    Click any artist to import their music.
                 </p>
             </div>
 

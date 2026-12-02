@@ -15,9 +15,7 @@ import "react-toastify/dist/ReactToastify.css"
 
 // The bug reporter (screenshot capture etc.) is heavy and optional: load it on demand.
 const BugReporterWidget = BUG_REPORTER_ENABLED
-    ? lazy(() =>
-          import("@/features/bug-reports").then((m) => ({ default: m.BugReporterWidget })),
-      )
+    ? lazy(() => import("@/features/bug-reports").then((m) => ({ default: m.BugReporterWidget })))
     : null
 
 export function AppShell() {
@@ -42,8 +40,7 @@ export function AppShell() {
             <Background />
             <main
                 className={cn(
-                    isAuthenticated &&
-                        "pt-safe-overlay px-3 md:px-6 md:pt-20 md:pb-0 lg:px-8",
+                    isAuthenticated && "pt-safe-overlay px-3 md:px-6 md:pt-20 md:pb-0 lg:px-8",
                     isAuthenticated &&
                         (hasCurrentSong ? "pb-player-clearance" : "pb-tabbar-clearance"),
                 )}

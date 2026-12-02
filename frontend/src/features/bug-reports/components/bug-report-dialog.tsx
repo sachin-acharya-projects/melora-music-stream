@@ -22,12 +22,12 @@ export function BugReportDialog({ report, onClose }: BugReportDialogProps) {
                     </div>
                 ) : null
             }
-            className='dark:bg-card max-h-[90vh] max-w-lg overflow-y-auto border-ink-200 shadow-none dark:border-white/10'
+            className='dark:bg-card border-ink-200 max-h-[90vh] max-w-lg overflow-y-auto shadow-none dark:border-white/10'
         >
             {report && (
                 <>
                     {report.screenshot_url && (
-                        <div className='mb-4 overflow-hidden rounded-xl border border-ink-200 dark:border-white/10'>
+                        <div className='border-ink-200 mb-4 overflow-hidden rounded-xl border dark:border-white/10'>
                             <img
                                 src={report.screenshot_url}
                                 alt='Reported screenshot'
@@ -36,11 +36,11 @@ export function BugReportDialog({ report, onClose }: BugReportDialogProps) {
                         </div>
                     )}
 
-                    <p className='text-sm whitespace-pre-wrap text-ink-700 dark:text-ink-300'>
+                    <p className='text-ink-700 dark:text-ink-300 text-sm whitespace-pre-wrap'>
                         {report.description || "No description provided."}
                     </p>
 
-                    <div className='mt-4 border-t border-ink-100 pt-3 text-xs text-ink-400 dark:border-white/5 dark:text-ink-500'>
+                    <div className='border-ink-100 text-ink-400 dark:text-ink-500 mt-4 border-t pt-3 text-xs dark:border-white/5'>
                         Submitted {new Date(report.created_at).toLocaleString()}
                         {report.resolved_at &&
                             ` · Resolved ${new Date(report.resolved_at).toLocaleString()}`}

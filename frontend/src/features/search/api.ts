@@ -47,10 +47,9 @@ export const searchApi = {
 
 export const searchHistoryApi = {
     getRecent: async (limit: number = 10): Promise<SearchHistoryEntry[]> => {
-        const { data } = await http.get<SearchHistoryEntry[]>(
-            ENDPOINTS.SEARCH_HISTORY.BASE,
-            { params: { limit } },
-        )
+        const { data } = await http.get<SearchHistoryEntry[]>(ENDPOINTS.SEARCH_HISTORY.BASE, {
+            params: { limit },
+        })
         return data
     },
 

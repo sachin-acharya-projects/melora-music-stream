@@ -10,17 +10,17 @@ export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isP
         <>
             <div
                 className={cn(
-                    "relative aspect-square w-full overflow-hidden rounded-3xl shadow-2xl dark:shadow-brand-900/10",
-                    isPlaying && "ring-4 ring-primary/25",
+                    "dark:shadow-brand-900/10 relative aspect-square w-full overflow-hidden rounded-3xl shadow-2xl",
+                    isPlaying && "ring-primary/25 ring-4",
                 )}
             >
                 <SongThumb song={song} />
                 {isPlaying && (
                     <div className='pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/60 via-black/0 to-black/0 pb-10'>
                         <div className='flex h-10 items-end gap-1.5' aria-hidden>
-                            <div className='animate-music-bar-1 w-1.5 rounded-full bg-brand-400' />
-                            <div className='animate-music-bar-2 w-1.5 rounded-full bg-brand-400' />
-                            <div className='animate-music-bar-3 w-1.5 rounded-full bg-brand-400' />
+                            <div className='animate-music-bar-1 bg-brand-400 w-1.5 rounded-full' />
+                            <div className='animate-music-bar-2 bg-brand-400 w-1.5 rounded-full' />
+                            <div className='animate-music-bar-3 bg-brand-400 w-1.5 rounded-full' />
                         </div>
                     </div>
                 )}
@@ -31,7 +31,7 @@ export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isP
                     <h1 className='truncate text-2xl font-bold dark:text-white'>{song.title}</h1>
                     <Link
                         to={`/artists/${slugify(song.uploader)}`}
-                        className='block max-w-full truncate text-lg text-fg-muted transition-colors hover:text-primary'
+                        className='text-fg-muted hover:text-primary block max-w-full truncate text-lg transition-colors'
                         title={`View ${song.uploader}`}
                     >
                         {song.uploader}

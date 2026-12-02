@@ -47,8 +47,20 @@ export function useAdminArtistsPage() {
             sort,
             setSort: list.resetting(setSort),
         },
-        dialogs: { importOpen, setImportOpen, batchOpen, setBatchOpen, editing, setEditing, deleting, setDeleting },
-        busy: { feature: actions.featureArtist.isPending, publish: actions.publishArtist.isPending },
+        dialogs: {
+            importOpen,
+            setImportOpen,
+            batchOpen,
+            setBatchOpen,
+            editing,
+            setEditing,
+            deleting,
+            setDeleting,
+        },
+        busy: {
+            feature: actions.featureArtist.isPending,
+            publish: actions.publishArtist.isPending,
+        },
         toggleFeature: (artist: AdminArtist) =>
             actions.featureArtist.mutate({ id: artist.id, featured: !artist.is_featured }),
         togglePublished: (artist: AdminArtist) =>

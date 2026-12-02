@@ -27,15 +27,15 @@ export default function NewReleases() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-none px-4 pt-4 pb-page-end'>
+        <div className='pb-page-end mx-auto w-full max-w-none px-4 pt-4'>
             <div className='mb-8'>
                 <div className='flex items-center gap-3'>
-                    <span aria-hidden='true' className='h-9 w-1 shrink-0 rounded-full bg-primary' />
+                    <span aria-hidden='true' className='bg-primary h-9 w-1 shrink-0 rounded-full' />
                     <div>
-                        <h1 className='text-3xl font-bold tracking-tight text-fg'>
+                        <h1 className='text-fg text-3xl font-bold tracking-tight'>
                             New <span className='text-primary'>Releases</span>
                         </h1>
-                        <p className='mt-1 text-sm text-fg-muted'>
+                        <p className='text-fg-muted mt-1 text-sm'>
                             Fresh albums and music worth discovering
                         </p>
                     </div>
@@ -62,7 +62,10 @@ export default function NewReleases() {
             >
                 <div className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7'>
                     {albums.map((album, index) => (
-                        <article key={album.browse_id ?? album.audio_playlist_id ?? album.title} className='group min-w-0'>
+                        <article
+                            key={album.browse_id ?? album.audio_playlist_id ?? album.title}
+                            className='group min-w-0'
+                        >
                             <div className='relative mb-2 aspect-square overflow-hidden rounded-xl'>
                                 <ImageWithFallback
                                     src={album.thumbnail}
@@ -74,7 +77,7 @@ export default function NewReleases() {
                                     onClick={() => playAlbum(index)}
                                     disabled={!album.songs.length}
                                     aria-label={`Play ${album.title}`}
-                                    className='absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white cursor-pointer opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 max-md:opacity-100 disabled:hidden'
+                                    className='bg-primary absolute right-3 bottom-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 disabled:hidden max-md:opacity-100'
                                 >
                                     <Play className='h-5 w-5 fill-current' />
                                 </button>
@@ -83,7 +86,7 @@ export default function NewReleases() {
                                 {album.browse_id ? (
                                     <Link
                                         to={`/albums/${encodeURIComponent(album.browse_id)}`}
-                                        className='line-clamp-2 text-sm font-semibold text-fg hover:text-primary'
+                                        className='text-fg hover:text-primary line-clamp-2 text-sm font-semibold'
                                     >
                                         {album.title}
                                     </Link>
@@ -91,12 +94,12 @@ export default function NewReleases() {
                                     <button
                                         type='button'
                                         onClick={() => playAlbum(index)}
-                                        className='line-clamp-2 text-left text-sm font-semibold text-fg hover:text-primary'
+                                        className='text-fg hover:text-primary line-clamp-2 text-left text-sm font-semibold'
                                     >
                                         {album.title}
                                     </button>
                                 )}
-                                <p className='mt-1 line-clamp-1 text-xs text-fg-muted'>
+                                <p className='text-fg-muted mt-1 line-clamp-1 text-xs'>
                                     {album.artists.join(", ") || "Unknown artist"}
                                 </p>
                             </div>

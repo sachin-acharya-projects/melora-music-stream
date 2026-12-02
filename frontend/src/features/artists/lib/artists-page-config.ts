@@ -38,7 +38,11 @@ const SECTION_SORT: Record<string, ArtistSortOptions> = {
 }
 
 export const TAB_LABELS: Record<ArtistsTab, { title: string; subtitle: string; tab: string }> = {
-    browse: { tab: "Browse", title: "Browse", subtitle: "Discover artists from your music library" },
+    browse: {
+        tab: "Browse",
+        title: "Browse",
+        subtitle: "Discover artists from your music library",
+    },
     following: { tab: "Following", title: "Following", subtitle: "Artists you're following" },
     youtube: {
         tab: "YouTube",

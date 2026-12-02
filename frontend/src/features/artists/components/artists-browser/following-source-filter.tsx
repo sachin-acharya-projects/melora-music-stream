@@ -22,7 +22,7 @@ export function FollowingSourceFilter({ value, onChange }: FollowingSourceFilter
                         "cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-all",
                         value === option.value
                             ? "bg-primary-hover text-white"
-                            : "border border-ink-200 bg-surface text-ink-600 hover:text-primary dark:border-white/10 dark:text-ink-300",
+                            : "border-ink-200 bg-surface text-ink-600 hover:text-primary dark:text-ink-300 border dark:border-white/10",
                     )}
                 >
                     {option.label}

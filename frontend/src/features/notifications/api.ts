@@ -1,4 +1,7 @@
-import type { NotificationEventSettings, NotificationListResponse } from "@/features/notifications/types"
+import type {
+    NotificationEventSettings,
+    NotificationListResponse,
+} from "@/features/notifications/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 
@@ -22,16 +25,12 @@ export const notificationsService = {
     },
 
     markAllRead: async (): Promise<number> => {
-        const { data } = await http.post<{ updated: number }>(
-            ENDPOINTS.NOTIFICATIONS.READ_ALL,
-        )
+        const { data } = await http.post<{ updated: number }>(ENDPOINTS.NOTIFICATIONS.READ_ALL)
         return data.updated
     },
 
     getSettings: async (): Promise<NotificationEventSettings> => {
-        const { data } = await http.get<NotificationEventSettings>(
-            ENDPOINTS.NOTIFICATIONS.SETTINGS,
-        )
+        const { data } = await http.get<NotificationEventSettings>(ENDPOINTS.NOTIFICATIONS.SETTINGS)
         return data
     },
 

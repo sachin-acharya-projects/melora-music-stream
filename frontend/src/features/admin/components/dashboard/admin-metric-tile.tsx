@@ -18,13 +18,18 @@ export interface AdminMetric {
 
 export function AdminMetricTile({ label, value, icon: Icon, tone }: AdminMetric) {
     return (
-        <div className='rounded-2xl border border-ink-200 bg-surface p-5 shadow-sm dark:border-white/10'>
+        <div className='border-ink-200 bg-surface rounded-2xl border p-5 shadow-sm dark:border-white/10'>
             <div className='flex items-center gap-3'>
-                <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", TONES[tone])}>
+                <span
+                    className={cn(
+                        "flex h-10 w-10 items-center justify-center rounded-xl",
+                        TONES[tone],
+                    )}
+                >
                     <Icon className='h-5 w-5' aria-hidden />
                 </span>
                 <div>
-                    <p className='text-xs font-medium text-fg-muted'>{label}</p>
+                    <p className='text-fg-muted text-xs font-medium'>{label}</p>
                     <p className='text-lg font-bold dark:text-white'>{value}</p>
                 </div>
             </div>

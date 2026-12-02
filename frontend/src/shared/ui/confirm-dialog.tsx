@@ -47,7 +47,7 @@ export function ConfirmDialog({
                     <h3 className='text-lg font-bold' aria-hidden>
                         {title}
                     </h3>
-                    <p className='mt-2 text-sm text-fg-muted'>{message}</p>
+                    <p className='text-fg-muted mt-2 text-sm'>{message}</p>
                 </div>
                 <DialogClose />
             </div>

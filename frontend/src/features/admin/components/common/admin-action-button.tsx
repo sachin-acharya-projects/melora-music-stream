@@ -37,7 +37,7 @@ export function AdminActionButton({
             title={label}
             aria-label={label}
             className={cn(
-                "flex h-9 cursor-pointer items-center justify-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50",
+                "focus-visible:ring-ring flex h-9 cursor-pointer items-center justify-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50",
                 TONES[tone],
                 tone === "neutral" && HOVERS[hover],
                 className,

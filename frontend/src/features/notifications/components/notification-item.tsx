@@ -16,7 +16,7 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
             onClick={() => onOpen(notification)}
             disabled={!notification.data?.artist_slug}
             className={cn(
-                "flex w-full cursor-pointer items-start gap-3 rounded-2xl border bg-surface p-4 text-left shadow-sm transition-all hover:border-brand-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-default dark:border-white/10",
+                "bg-surface hover:border-brand-200 focus-visible:ring-ring flex w-full cursor-pointer items-start gap-3 rounded-2xl border p-4 text-left shadow-sm transition-all focus-visible:ring-2 focus-visible:outline-none disabled:cursor-default dark:border-white/10",
                 unread ? "border-brand-200 dark:border-brand-900" : "opacity-60",
             )}
         >
@@ -35,16 +35,18 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
                     <p className='truncate text-sm font-semibold dark:text-white'>
                         {notification.title}
                     </p>
-                    <span className='shrink-0 text-xs text-ink-400'>
+                    <span className='text-ink-400 shrink-0 text-xs'>
                         {formatRelativeTime(notification.created_at)}
                     </span>
                 </div>
                 {notification.message && (
-                    <p className='mt-0.5 line-clamp-2 text-sm text-fg-muted'>{notification.message}</p>
+                    <p className='text-fg-muted mt-0.5 line-clamp-2 text-sm'>
+                        {notification.message}
+                    </p>
                 )}
             </div>
             {unread && (
-                <span className='mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary'>
+                <span className='bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full'>
                     <span className='sr-only'>Unread</span>
                 </span>
             )}

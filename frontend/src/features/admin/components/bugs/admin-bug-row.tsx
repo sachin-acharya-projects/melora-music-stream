@@ -11,10 +11,10 @@ export function AdminBugRow({ report, onOpen }: { report: BugReport; onOpen: () 
             >
                 <div className='min-w-0 flex-1'>
                     <p className='truncate font-semibold dark:text-white'>{report.title}</p>
-                    <p className='truncate text-sm text-fg-muted'>
+                    <p className='text-fg-muted truncate text-sm'>
                         {report.description || "No description provided."}
                     </p>
-                    <p className='mt-0.5 text-xs text-ink-400 dark:text-ink-500'>
+                    <p className='text-ink-400 dark:text-ink-500 mt-0.5 text-xs'>
                         {new Date(report.created_at).toLocaleString()}
                     </p>
                 </div>

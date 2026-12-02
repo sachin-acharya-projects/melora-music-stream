@@ -5,7 +5,9 @@ describe("artists page config", () => {
     it("titles the page from tab and sort", () => {
         expect(artistsPageTitle("browse", false, "follower_count", "desc")).toBe("Discover Artists")
         expect(artistsPageTitle("browse", true, "name", "asc")).toBe("Artists A–Z")
-        expect(artistsPageTitle("browse", true, "follower_count", "asc")).toBe("Least Followed Artists")
+        expect(artistsPageTitle("browse", true, "follower_count", "asc")).toBe(
+            "Least Followed Artists",
+        )
         expect(artistsPageTitle("following", true, "plays", "desc")).toBe("Artists You Follow")
     })
 

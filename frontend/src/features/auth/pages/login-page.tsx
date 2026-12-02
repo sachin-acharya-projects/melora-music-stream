@@ -22,7 +22,7 @@ export default function Login() {
 
             <div className='relative w-full max-w-lg space-y-10 rounded-2xl border border-neutral-200/60 bg-white/80 px-10 py-12 shadow-xl backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-900/80'>
                 <div className='flex flex-col items-center gap-5'>
-                    <div className='flex h-18 w-18 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-hover text-white shadow-lg shadow-primary/20'>
+                    <div className='from-primary to-primary-hover shadow-primary/20 flex h-18 w-18 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-lg'>
                         <Music className='h-9 w-9' />
                     </div>
                     <div className='space-y-2 text-center'>

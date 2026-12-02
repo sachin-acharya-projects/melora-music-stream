@@ -21,13 +21,13 @@ export function ArtistRecentlyPlayedRail({ slug, songs, onPlay }: ArtistRecently
         <section className='mb-10'>
             <div className='mb-4 flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
-                    <Clock className='h-4 w-4 text-primary' />
+                    <Clock className='text-primary h-4 w-4' />
                     <h2 className='text-lg font-bold dark:text-white'>Recently played by you</h2>
                 </div>
                 <div className='flex items-center gap-4'>
                     <Link
                         to={`/artists/${slug}/recently-played`}
-                        className='flex h-8 cursor-pointer items-center text-sm leading-none font-medium text-primary-hover transition-colors hover:text-primary-active dark:text-brand-400'
+                        className='text-primary-hover hover:text-primary-active dark:text-brand-400 flex h-8 cursor-pointer items-center text-sm leading-none font-medium transition-colors'
                     >
                         View All
                     </Link>

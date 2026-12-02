@@ -36,7 +36,7 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
 
             {isLoading ? (
                 <div className='flex justify-center pt-12'>
-                    <Spinner size='xl' className='h-10 w-10 text-primary-hover' />
+                    <Spinner size='xl' className='text-primary-hover h-10 w-10' />
                 </div>
             ) : filtered.length === 0 ? (
                 <EmptyState

@@ -28,7 +28,7 @@ export function YouTubeArtistsPanel({ page }: { page: ArtistsPageController }) {
                     />
                 }
             >
-                <p className='mb-4 text-sm text-fg-muted'>
+                <p className='text-fg-muted mb-4 text-sm'>
                     Artists imported from YouTube across the library. Search above to find and
                     import more.
                 </p>
