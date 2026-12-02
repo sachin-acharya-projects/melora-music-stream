@@ -2,10 +2,14 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { formatDuration } from "@/shared/lib/format"
 import { playlistService } from "@/features/playlists"
 import { useQuery } from "@tanstack/react-query"
+import { isAxiosError } from "axios"
 import { Link, useParams } from "react-router-dom"
-import { Loader2, Music2 } from "lucide-react"
+import { Music2 } from "lucide-react"
+import { ErrorState } from "@/shared/ui/error-state"
+import { Spinner } from "@/shared/ui/spinner"
+import { SharedSongItem } from "@/features/sharing/components/shared-song-item"
 
-export default function SharedPlaylist() {
+export default function SharedPlaylistPage() {
     useTitle("Shared Playlist")
     const { token = "" } = useParams<{ token: string }>()
 
@@ -13,6 +17,8 @@ export default function SharedPlaylist() {
         data: playlist,
         isLoading,
         isError,
+        error,
+        refetch,
     } = useQuery({
         queryKey: ["shared-playlist", token],
         queryFn: () => playlistService.getSharedPlaylist(token),
@@ -26,7 +32,20 @@ export default function SharedPlaylist() {
     if (isLoading) {
         return (
             <div className='flex min-h-screen items-center justify-center'>
-                <Loader2 className='h-8 w-8 animate-spin text-red-500' />
+                <Spinner size='lg' />
+            </div>
+        )
+    }
+
+    // A share link that is unknown/revoked is "not found"; anything else
+    // (network, server) is a transient error the user can retry.
+    const status = isAxiosError(error) ? error.response?.status : undefined
+    const isNotFound = !isError || (status !== undefined && status >= 400 && status < 500)
+
+    if (isError && !isNotFound) {
+        return (
+            <div className='flex min-h-screen items-center justify-center px-4'>
+                <ErrorState title="Couldn't load this playlist" onRetry={() => void refetch()} />
             </div>
         )
     }
@@ -65,41 +84,7 @@ export default function SharedPlaylist() {
 
             <ul className='flex flex-col gap-1'>
                 {songs.map((song, index) => (
-                    <li
-                        key={song.id}
-                        className='flex items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-black/5 dark:hover:bg-white/5'
-                    >
-                        <span className='w-6 shrink-0 text-center text-sm text-gray-400 dark:text-gray-500'>
-                            {index + 1}
-                        </span>
-                        {song.thumbnail ? (
-                            <img
-                                src={song.thumbnail}
-                                alt={song.title || song.id}
-                                loading='lazy'
-                                decoding='async'
-                                referrerPolicy='no-referrer'
-                                className='h-12 w-12 shrink-0 rounded-lg object-cover'
-                            />
-                        ) : (
-                            <div className='flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-200 dark:bg-white/10'>
-                                <Music2 className='h-5 w-5 text-gray-400 dark:text-gray-500' />
-                            </div>
-                        )}
-                        <div className='min-w-0 flex-1'>
-                            <p className='truncate text-sm font-medium text-gray-900 dark:text-white'>
-                                {song.title || "Untitled"}
-                            </p>
-                            {song.uploader && (
-                                <p className='truncate text-xs text-gray-500 dark:text-gray-400'>
-                                    {song.uploader}
-                                </p>
-                            )}
-                        </div>
-                        <span className='shrink-0 text-xs text-gray-400 dark:text-gray-500'>
-                            {formatDuration(song.duration)}
-                        </span>
-                    </li>
+                    <SharedSongItem key={song.id} song={song} position={index + 1} />
                 ))}
             </ul>
 
