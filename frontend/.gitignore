@@ -60,3 +60,7 @@ coverage/**/lcov.info.parses
 *.yaml.lock
 yarn.json.lock
 package-lock.json
+# Former Capacitor native project (removed); ignore any local leftovers
+android/
+ios/
+capacitor.config.*
