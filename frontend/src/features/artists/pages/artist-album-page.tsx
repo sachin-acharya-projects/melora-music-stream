@@ -5,12 +5,14 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { slugify } from "@/shared/lib/format"
 import type { ArtistSong } from "@/shared/types"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronLeft, Disc3, Loader2 } from "lucide-react"
+import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { QueryState } from "@/shared/ui/query-state"
+import { ChevronLeft, Disc3 } from "lucide-react"
 import { useMemo } from "react"
-import { useNavigate, useParams } from "react-router-dom"
+import { Link, useParams } from "react-router-dom"
 
 export default function ArtistAlbum() {
-    const navigate = useNavigate()
     const { slug, albumKey } = useParams<{ slug: string; albumKey: string }>()
     const { data: artist } = useArtist(slug ?? null)
     const albumsQuery = useArtistAlbums(slug ?? null)
@@ -34,31 +36,28 @@ export default function ArtistAlbum() {
     }
 
     return (
-        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-40'>
-            <button
-                onClick={() => navigate(`/artists/${slug}`)}
-                className='mb-6 flex cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
+        <div className='mx-auto w-full max-w-375 px-4 pt-4 pb-page-end'>
+            <Link
+                to={`/artists/${slug}`}
+                className='mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm text-gray-500 transition-colors hover:text-red-500'
             >
                 <ChevronLeft className='h-4 w-4' /> {artist?.name ?? "Artist"}
-            </button>
+            </Link>
 
-            {albumsQuery.isLoading ? (
-                <div className='flex justify-center pt-20'>
-                    <Loader2 className='h-12 w-12 animate-spin text-red-600' />
-                </div>
-            ) : !album ? (
-                <div className='flex flex-col items-center gap-6 py-16 text-center'>
-                    <span className='flex h-20 w-20 items-center justify-center rounded-full bg-red-100 dark:bg-red-950'>
-                        <Disc3 className='h-9 w-9 text-red-500' />
-                    </span>
-                    <div className='flex flex-col gap-1'>
-                        <h2 className='text-lg font-semibold dark:text-white'>Album not found</h2>
-                        <p className='text-sm text-gray-500 dark:text-gray-400'>
-                            This album may have been removed.
-                        </p>
-                    </div>
-                </div>
-            ) : (
+            <QueryState
+                query={albumsQuery}
+                loading={<PageSpinner />}
+                isEmpty={!album}
+                empty={
+                    <EmptyState
+                        icon={Disc3}
+                        className='py-16'
+                        title='Album not found'
+                        description='This album may have been removed.'
+                    />
+                }
+            >
+            {album && (
                 <AnimatePresence mode='wait'>
                     <motion.div
                         key={album.id ?? album.name}
@@ -99,6 +98,7 @@ export default function ArtistAlbum() {
                     </motion.div>
                 </AnimatePresence>
             )}
+            </QueryState>
         </div>
     )
 }
