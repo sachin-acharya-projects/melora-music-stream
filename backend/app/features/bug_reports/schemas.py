@@ -29,3 +29,15 @@ class BugReportResponse(BaseModel):
     created_at: datetime
     resolved_at: datetime | None
     network_context: dict[str, Any] | None = None
+
+
+class BugReportPage(BaseModel):
+    items: list[BugReportResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class BugReportDeleted(BaseModel):
+    id: str
+    deleted: bool = True

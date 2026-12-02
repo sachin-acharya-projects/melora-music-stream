@@ -1,5 +1,6 @@
 """Tests for the bug reporter endpoints (/api/v1/bugs and /api/v1/admin/bugs)."""
 
+import inspect
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.features.auth.service import AuthService
+from app.features.bug_reports.router import admin_router, router
+from app.features.notifications.models import NotificationModel
 from app.features.users.models import UserModel, UserRole
 
 PNG_BYTES = b"\x89PNG\r\n\x1a\nfake-png-content-for-size-checks"
@@ -229,3 +232,58 @@ def test_admin_delete_bug_report(client, auth_headers, admin_headers):
 def test_admin_delete_missing_report_is_404(client, admin_headers):
     response = client.delete("/api/v1/admin/bugs/does-not-exist", headers=admin_headers)
     assert response.status_code == 404
+
+
+def test_bug_report_routes_are_sync():
+    """Sync file/DB work must run in the threadpool, not on the event loop."""
+    for route in [*router.routes, *admin_router.routes]:
+        assert not inspect.iscoroutinefunction(route.endpoint), route.path
+
+
+def test_create_bug_report_accepts_multi_megabyte_screenshot(
+    client, auth_headers, media_dir, monkeypatch
+):
+    monkeypatch.setattr(settings, "BUG_REPORT_SCREENSHOT_MAX_MB", 3)
+    big = PNG_BYTES + b"\0" * (2 * 1024 * 1024 + 123)
+    response = _create_report(
+        client, auth_headers, with_screenshot=True, screenshot_bytes=big
+    )
+    assert response.status_code == 200, response.text
+    name = response.json()["screenshot_url"].rsplit("/", 1)[-1]
+    assert (media_dir / "bug_reports" / name).read_bytes() == big
+
+
+def test_oversized_screenshot_leaves_no_file_or_report(
+    client, auth_headers, media_dir, monkeypatch
+):
+    monkeypatch.setattr(settings, "BUG_REPORT_SCREENSHOT_MAX_MB", 1)
+    too_big = b"\0" * (1024 * 1024 + 1)
+    response = _create_report(
+        client, auth_headers, with_screenshot=True, screenshot_bytes=too_big
+    )
+    assert response.status_code == 413
+    assert response.json() == {"detail": "Screenshot exceeds the 1 MB limit"}
+    stored = media_dir / "bug_reports"
+    assert not stored.exists() or list(stored.iterdir()) == []
+    assert client.get("/api/v1/bugs", headers=auth_headers).json() == []
+
+
+def test_oversized_wrong_type_screenshot_is_413(client, auth_headers, monkeypatch):
+    monkeypatch.setattr(settings, "BUG_REPORT_SCREENSHOT_MAX_MB", 0)
+    files = {"screenshot": ("shot.txt", b"data", "text/plain")}
+    response = client.post(
+        "/api/v1/bugs",
+        data={"title": "Titles", "severity": "low"},
+        files=files,
+        headers=auth_headers,
+    )
+    assert response.status_code == 413
+
+
+def test_bug_report_notifies_admins(client, auth_headers, admin_user, db: Session):
+    response = _create_report(client, auth_headers, severity="high")
+    assert response.status_code == 200
+    rows = db.query(NotificationModel).filter_by(user_id=admin_user.id).all()
+    assert [(r.type, r.message) for r in rows] == [
+        ("bug_report", "[HIGH] Playback stutters")
+    ]
