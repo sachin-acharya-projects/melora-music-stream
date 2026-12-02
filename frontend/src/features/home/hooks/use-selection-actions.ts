@@ -6,7 +6,7 @@ import { useSongSelection } from "@/shared/hooks/use-song-selection"
 import { downloadSongs } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { Song } from "@/shared/types"
-import { useState, type MouseEvent } from "react"
+import { useState } from "react"
 import { toast } from "react-toastify"
 
 /** Multi-select over the search song results and the bulk action bar's actions. */
@@ -19,15 +19,7 @@ export function useSelectionActions(songs: Song[]) {
     const { addSongsBulk, createPlaylist, isAddingBulk, isCreating } = usePlaylists({}, false)
     const { data: playlistOptions } = usePlaylistOptions()
 
-    // SongRow activates through a real <button>; useSongSelection ignores
-    // clicks that originate in buttons (it predates SongRow), so only the
-    // modifier state is forwarded.
-    const toggleSelect = (id: string, e: MouseEvent, list: Song[]) =>
-        selection.toggleSelect(
-            id,
-            { shiftKey: e.shiftKey, target: document.body } as unknown as MouseEvent,
-            list,
-        )
+    const toggleSelect = selection.toggleSelect
 
     const addToDownloadQueue = () => {
         const selected = getSelectedSongs(songs)
