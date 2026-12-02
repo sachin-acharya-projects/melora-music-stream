@@ -17,7 +17,7 @@ export interface DialogProps {
     hideHeader?: boolean
     /** Optional content shown in the header next to the title. */
     headerExtra?: ReactNode
-    /** Element to focus when the dialog opens (defaults to the first focusable). */
+    /** Element to focus on open (defaults to the first form field, else the first focusable). */
     initialFocusRef?: RefObject<HTMLElement | null>
 }
 
@@ -41,12 +41,14 @@ export function Dialog({
     // Radix only restores focus to its own Trigger; our dialogs are controlled
     // from arbitrary buttons/menus, so remember what had focus and return there.
     const returnFocusRef = useRef<HTMLElement | null>(null)
+    const contentRef = useRef<HTMLDivElement>(null)
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
                 <DialogPrimitive.Overlay className='fixed inset-0 z-modal bg-black/60 backdrop-blur-sm data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0' />
                 <div className='pointer-events-none fixed inset-0 z-modal flex items-center justify-center p-4'>
                     <DialogPrimitive.Content
+                        ref={contentRef}
                         className={cn(
                             "pointer-events-auto relative w-full max-w-md overflow-hidden rounded-2xl border bg-white p-6 shadow-2xl focus:outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-90 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 dark:border-white/10 dark:bg-black",
                             className,
@@ -59,9 +61,16 @@ export function Dialog({
                                 active instanceof HTMLElement && active !== document.body
                                     ? active
                                     : null
-                            if (initialFocusRef?.current) {
+                            // Prefer the requested element, else the first form
+                            // field, over the header's close button.
+                            const target =
+                                initialFocusRef?.current ??
+                                contentRef.current?.querySelector<HTMLElement>(
+                                    "input:not([type=hidden]):not([disabled]), textarea, select",
+                                )
+                            if (target) {
                                 event.preventDefault()
-                                initialFocusRef.current.focus()
+                                target.focus()
                             }
                         }}
                         onCloseAutoFocus={(event) => {

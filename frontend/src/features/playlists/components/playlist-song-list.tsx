@@ -1,5 +1,4 @@
 import type { PlaylistDetailController } from "@/features/playlists/hooks/use-playlist-detail"
-import { toSelectionEvent } from "@/features/playlists/lib/selection-event"
 import { usePlayerStore } from "@/features/player"
 import { downloadSong } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
@@ -55,7 +54,7 @@ export function PlaylistSongList({ detail }: { detail: PlaylistDetailController 
         selected: bulk.selectedSongIds.includes(song.id),
         onPlay: () => detail.play(songs.songs.indexOf(song)),
         onActivate: (e: React.MouseEvent) =>
-            bulk.toggleSelect(song.id, toSelectionEvent(e), songs.songs),
+            bulk.toggleSelect(song.id, e, songs.songs),
         actions: actionsFor(song),
     })
 
