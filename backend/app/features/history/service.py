@@ -168,7 +168,7 @@ class HistoryService:
 
     @staticmethod
     def get_stats(db: Session, *, user_id: str) -> dict[str, Any]:
-        return StatsService.get_stats(db, user_id=user_id)
+        return StatsService(db).get_stats(user_id=user_id).model_dump()
 
     @staticmethod
     def _serialize_entry(db: Session, entry: ListeningHistoryModel) -> dict[str, Any]:

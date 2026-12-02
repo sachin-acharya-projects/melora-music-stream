@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.features.releases.queue import release_enrichment_queue
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
-def run_once() -> bool:
+    from sqlalchemy.orm import Session
+
+
+def run_once(session_factory: Callable[[], Session] = SessionLocal) -> bool:
     """Enqueue candidates and process a batch; True when more jobs are due."""
-    with SessionLocal() as db:
+    with session_factory() as db:
         release_enrichment_queue.enqueue_candidates(
             db, limit=settings.RELEASE_ENRICHMENT_BATCH_SIZE
         )

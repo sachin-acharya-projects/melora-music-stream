@@ -133,6 +133,7 @@ class Settings(BaseSettings):
     # Genre resolution (MusicBrainz)
     GENRES_CACHE_TTL_SECONDS: int = 30 * 24 * 60 * 60
     STATS_GENRES_MAX_ARTISTS: int = 40
+    GENRE_RESOLUTION_REFRESH_SECONDS: int = 300
 
     # Cache invalidation anti-abuse
     CACHE_INVALIDATE_LIMIT: int = 10

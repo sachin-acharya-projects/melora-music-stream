@@ -19,7 +19,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import ensure_data_dirs, settings
 from app.core.logging import setup_logging
 from app.db.session import SessionLocal
-from app.workers import recording_enrichment, release_enrichment, release_refresh
+from app.workers import (
+    genre_resolution,
+    recording_enrichment,
+    release_enrichment,
+    release_refresh,
+)
 from app.workers.loop import run_periodic
 
 if TYPE_CHECKING:
@@ -68,6 +73,11 @@ def start_worker_threads(stop: threading.Event) -> list[threading.Thread]:
             "release-enrichment",
             release_enrichment.run_once,
             settings.RELEASE_ENRICHMENT_REFRESH_SECONDS,
+        ),
+        (
+            "genre-resolution",
+            genre_resolution.run_once,
+            settings.GENRE_RESOLUTION_REFRESH_SECONDS,
         ),
     )
     threads: list[threading.Thread] = []

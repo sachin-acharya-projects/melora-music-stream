@@ -195,6 +195,22 @@ class RedisClient:
         self.breaker.record_success()
         return found
 
+    def scan(self, pattern: str, *, limit: int) -> list[str]:
+        """Up to ``limit`` keys matching ``pattern`` (SCAN, never KEYS)."""
+        if not self.available:
+            return []
+        keys: list[str] = []
+        try:
+            for key in self.client.scan_iter(match=pattern):
+                keys.append(str(key))
+                if len(keys) >= limit:
+                    break
+        except _UNAVAILABLE:
+            self._failed("scan")
+            return []
+        self.breaker.record_success()
+        return keys
+
     def invalidate_pattern(self, pattern: str) -> int:
         """Delete all keys matching a pattern. Returns count of deleted keys."""
         if not self.available:

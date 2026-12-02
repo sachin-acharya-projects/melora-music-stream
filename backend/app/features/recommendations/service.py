@@ -91,7 +91,10 @@ class RecommendationsService:
         explicit = [g for g in (user.favorite_genres or []) if isinstance(g, str)]
         listened = [
             entry["name"]
-            for entry in StatsService.get_genres(db, user_id=user.id, limit=8)
+            for entry in (
+                g.model_dump()
+                for g in StatsService(db).get_genres(user_id=user.id, limit=8)
+            )
         ]
         merged: list[str] = []
         seen: set[str] = set()
@@ -102,7 +105,10 @@ class RecommendationsService:
                 merged.append(raw.strip())
         return {
             "genres": merged,
-            "top_artists": StatsService.get_top_artists(db, user_id=user.id, limit=6),
+            "top_artists": [
+                a.model_dump()
+                for a in StatsService(db).get_top_artists(user_id=user.id, limit=6)
+            ],
         }
 
     @staticmethod
@@ -114,7 +120,7 @@ class RecommendationsService:
             return cached[:limit]
 
         seen = _recent_played_ids(db, user_id, limit=200)
-        stats = StatsService.get_stats(db, user_id=user_id)
+        stats = StatsService(db).get_stats(user_id=user_id).model_dump()
 
         songs: list[dict[str, Any]] = []
         for name in _user_suggestion_seeds(db, user_id, stats):

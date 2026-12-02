@@ -41,7 +41,7 @@ class TestStatsService:
         record(db, test_user.id, "vid1", "Radiohead", 60)
         record(db, test_user.id, "vid1", "Radiohead", 30)
 
-        stats = StatsService.get_stats(db, user_id=test_user.id)
+        stats = StatsService(db).get_stats(user_id=test_user.id).model_dump()
         assert stats["total_plays"] == 2
         assert stats["total_play_time"] == 90
         assert stats["top_songs"][0]["song"]["id"] == "vid1"
@@ -53,8 +53,8 @@ class TestStatsService:
     def test_cached_on_second_call(self, db: Session, test_user: UserModel) -> None:
         record(db, test_user.id, "vid1", "Radiohead", 60)
 
-        first = StatsService.get_stats(db, user_id=test_user.id)
-        second = StatsService.get_stats(db, user_id=test_user.id)
+        first = StatsService(db).get_stats(user_id=test_user.id).model_dump()
+        second = StatsService(db).get_stats(user_id=test_user.id).model_dump()
         assert first["cached"] is False
         assert second["cached"] is True
         assert second["total_plays"] == 1
@@ -63,13 +63,13 @@ class TestStatsService:
         self, db: Session, test_user: UserModel
     ) -> None:
         record(db, test_user.id, "vid1", "Radiohead", 60)
-        StatsService.get_stats(db, user_id=test_user.id)
+        StatsService(db).get_stats(user_id=test_user.id).model_dump()
         record(db, test_user.id, "vid2", "Coldplay", 30)
 
-        cached = StatsService.get_stats(db, user_id=test_user.id)
+        cached = StatsService(db).get_stats(user_id=test_user.id).model_dump()
         assert cached["total_plays"] == 1
 
-        fresh = StatsService.recalculate(db, user_id=test_user.id)
+        fresh = StatsService(db).recalculate(user_id=test_user.id).model_dump()
         assert fresh["total_plays"] == 2
         assert fresh["cached"] is False
 
@@ -78,16 +78,13 @@ class TestStatsService:
         record(db, test_user.id, "vid2", "Coldplay", 30)
 
         assert [
-            a["name"] for a in StatsService.get_top_artists(db, user_id=test_user.id)
+            a.name for a in StatsService(db).get_top_artists(user_id=test_user.id)
         ] == [
             "Radiohead",
             "Coldplay",
         ]
-        assert (
-            StatsService.get_top_songs(db, user_id=test_user.id)[0]["song"]["id"]
-            == "vid1"
-        )
-        assert StatsService.get_genres(db, user_id=test_user.id) == []
+        assert StatsService(db).get_top_songs(user_id=test_user.id)[0].song.id == "vid1"
+        assert StatsService(db).get_genres(user_id=test_user.id) == []
 
     def test_genres_resolved_from_uploader(
         self,
@@ -99,11 +96,11 @@ class TestStatsService:
         record(db, test_user.id, "vid1", "Coldplay", 30)
 
         monkeypatch.setattr(
-            "app.features.stats.service.GenreService.resolve_artist_genres",
-            lambda db, name: ["rock", "pop"] if name.lower() == "coldplay" else [],
+            "app.features.stats.genres.GenreService.cached_artist_genres",
+            lambda self, name: ["rock", "pop"] if name.lower() == "coldplay" else [],
         )
 
-        stats = StatsService.get_stats(db, user_id=test_user.id)
+        stats = StatsService(db).get_stats(user_id=test_user.id).model_dump()
         assert stats["top_artists"] == [{"name": "Coldplay", "plays": 2}]
         assert {g["name"] for g in stats["genres"]} == {"rock", "pop"}
         assert {g["plays"] for g in stats["genres"]} == {2}
@@ -117,5 +114,5 @@ class TestStatsService:
         record(db, test_user.id, "vid1", "Radiohead", 60)
         record(db, test_user.id, "vid1", "Radiohead", 60)
 
-        stats = StatsService.get_stats(db, user_id=test_user.id)
+        stats = StatsService(db).get_stats(user_id=test_user.id).model_dump()
         assert stats["genres"] == [{"name": "rock", "plays": 2}]
