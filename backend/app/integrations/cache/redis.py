@@ -166,6 +166,23 @@ class RedisClient:
         self.breaker.record_success()
         return True
 
+    def pop(self, key: str) -> Any | None:  # noqa: ANN401 - arbitrary JSON
+        """Atomically read and delete a JSON value (GETDEL)."""
+        if not self.available:
+            return None
+        try:
+            value: str | None = self.client.getdel(key)  # type: ignore[assignment]
+        except _UNAVAILABLE:
+            self._failed("pop")
+            return None
+        self.breaker.record_success()
+        if value is None:
+            return None
+        try:
+            return json.loads(value)
+        except json.JSONDecodeError:
+            return None
+
     def exists(self, key: str) -> bool:
         """Check if a key exists."""
         if not self.available:

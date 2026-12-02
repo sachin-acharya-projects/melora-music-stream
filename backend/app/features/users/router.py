@@ -1,22 +1,30 @@
-from typing import Annotated, Any
+from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
 from app.api.deps import CurrentUser, SessionDep
 from app.core.config import settings
+from app.features.users.schemas import UserSearchResult
 from app.features.users.service import UserService
 
 router = APIRouter()
 
 
+def get_user_service(db: SessionDep) -> UserService:
+    return UserService(db)
+
+
+UserServiceDep = Annotated[UserService, Depends(get_user_service)]
+
+
 @router.get("/search")
 def search_users(
-    db: SessionDep,
-    user: CurrentUser,  # noqa: ARG001  (dependency injection only)
+    service: UserServiceDep,
+    _user: CurrentUser,
     q: Annotated[str, Query(min_length=1, max_length=50)],
     limit: Annotated[int, Query(ge=1, le=settings.USER_SEARCH_LIMIT_MAX)] = (
         settings.USER_SEARCH_LIMIT_DEFAULT
     ),
-) -> list[dict[str, Any]]:
+) -> list[UserSearchResult]:
     """Search users by username or display name (for playlist invites)."""
-    return UserService.search(db, query=q, limit=limit)
+    return service.search(query=q, limit=limit)

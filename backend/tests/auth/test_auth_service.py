@@ -1,30 +1,46 @@
+import httpx
 import pytest
 from sqlalchemy.orm import Session
 
+from app.core import security
 from app.core.config import settings
+from app.core.exceptions import DomainError
 from app.core.messages import Messages
 from app.features.auth.service import AuthService
 from app.features.users.models import UserModel, UserRole
 
 
+def _inactive_user(db: Session) -> UserModel:
+    user = UserModel(
+        id="user-inactive",
+        email="inactive@example.com",
+        username="inactive",
+        role=UserRole.USER,
+        is_active=False,
+    )
+    db.add(user)
+    db.commit()
+    return user
+
+
 class TestPasswordHashing:
     def test_hash_and_verify(self) -> None:
         password = "testpassword123"
-        hashed = AuthService.hash_password(password)
+        hashed = security.hash_password(password)
         assert hashed != password
-        assert AuthService.verify_password(password, hashed)
+        assert security.verify_password(password, hashed)
 
     def test_verify_wrong_password(self) -> None:
         password = "testpassword123"
-        hashed = AuthService.hash_password(password)
-        assert not AuthService.verify_password("wrongpassword", hashed)
+        hashed = security.hash_password(password)
+        assert not security.verify_password("wrongpassword", hashed)
 
 
 class TestJWT:
     def test_create_and_decode_access_token(self) -> None:
         data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_access_token(data)
-        payload = AuthService.decode_token(token)
+        token = security.create_access_token(data)
+        payload = security.decode_token(token)
         assert payload is not None
         assert payload["sub"] == "user-123"
         assert payload["email"] == "test@example.com"
@@ -32,111 +48,142 @@ class TestJWT:
 
     def test_create_and_decode_refresh_token(self) -> None:
         data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_refresh_token(data)
-        payload = AuthService.decode_token(token)
+        token = security.create_refresh_token(data)
+        payload = security.decode_token(token)
         assert payload is not None
         assert payload["sub"] == "user-123"
         assert payload["type"] == "refresh"
 
     def test_decode_invalid_token(self) -> None:
-        payload = AuthService.decode_token("invalid-token")
-        assert payload is None
+        assert security.decode_token("invalid-token") is None
 
 
-class TestValidateRefreshToken:
-    def test_valid_refresh_token(self) -> None:
-        data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_refresh_token(data)
-        payload = AuthService.validate_refresh_token(token)
-        assert payload["sub"] == "user-123"
+class TestRefresh:
+    def test_valid_refresh_token(self, db: Session, test_user: UserModel) -> None:
+        tokens = AuthService.create_tokens_for_user(test_user)
+        refreshed = AuthService(db).refresh(tokens["refresh_token"])
+        payload = security.decode_token(refreshed["access_token"])
+        assert payload is not None
+        assert payload["sub"] == test_user.id
 
-    def test_empty_token_raises(self) -> None:
-        with pytest.raises(Exception):
-            AuthService.validate_refresh_token("")
+    def test_empty_token_raises(self, db: Session) -> None:
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).refresh("")
+        assert excinfo.value.status_code == 400
 
-    def test_access_token_rejected(self) -> None:
-        data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_access_token(data)
-        with pytest.raises(Exception):
-            AuthService.validate_refresh_token(token)
+    def test_access_token_rejected(self, db: Session, test_user: UserModel) -> None:
+        tokens = AuthService.create_tokens_for_user(test_user)
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).refresh(tokens["access_token"])
+        assert excinfo.value.status_code == 401
 
-
-class TestGetUserById:
     def test_missing_user_raises_generic_message(self, db: Session) -> None:
-        with pytest.raises(Exception) as excinfo:
-            AuthService.get_user_by_id(db, user_id="missing")
+        token = security.create_refresh_token({"sub": "missing", "email": "x@y.com"})
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).refresh(token)
         assert excinfo.value.status_code == 401
         assert excinfo.value.detail == Messages.USER_NOT_FOUND_OR_INACTIVE
 
     def test_deactivated_user_raises_clear_message(self, db: Session) -> None:
-        user = UserModel(
-            id="user-inactive",
-            email="inactive@example.com",
-            username="inactive",
-            role=UserRole.USER,
-            is_active=False,
-        )
-        db.add(user)
-        db.commit()
-
-        with pytest.raises(Exception) as excinfo:
-            AuthService.get_user_by_id(db, user_id="user-inactive")
+        user = _inactive_user(db)
+        tokens = AuthService.create_tokens_for_user(user)
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).refresh(tokens["refresh_token"])
         assert excinfo.value.status_code == 403
         assert excinfo.value.detail == Messages.ACCOUNT_DEACTIVATED
 
 
-class TestGetUserFromToken:
-    def test_valid_token_returns_user(self) -> None:
-        data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_access_token(data)
-        user = AuthService.get_current_user_from_token(token)
-        assert user.id == "user-123"
-        assert user.email == "test@example.com"
+class TestUserFromToken:
+    def test_valid_token_returns_user(self, db: Session, test_user: UserModel) -> None:
+        token = AuthService.create_tokens_for_user(test_user)["access_token"]
+        user = AuthService(db).user_from_access_token(token)
+        assert user.id == test_user.id
+        assert user.email == test_user.email
 
-    def test_none_token_raises(self) -> None:
-        with pytest.raises(Exception):
-            AuthService.get_current_user_from_token(None)
+    def test_none_token_raises(self, db: Session) -> None:
+        with pytest.raises(DomainError):
+            AuthService(db).user_from_access_token(None)
 
-    def test_invalid_token_raises(self) -> None:
-        with pytest.raises(Exception):
-            AuthService.get_current_user_from_token("invalid-token")
+    def test_invalid_token_raises(self, db: Session) -> None:
+        with pytest.raises(DomainError):
+            AuthService(db).user_from_access_token("invalid-token")
 
-    def test_optional_none_returns_none(self) -> None:
-        result = AuthService.get_current_user_from_token_optional(None)
-        assert result is None
+    def test_optional_none_returns_none(self, db: Session) -> None:
+        assert AuthService(db).optional_user_from_access_token(None) is None
 
-    def test_optional_valid_token_returns_user(self) -> None:
-        data = {"sub": "user-123", "email": "test@example.com"}
-        token = AuthService.create_access_token(data)
-        user = AuthService.get_current_user_from_token_optional(token)
+    def test_optional_valid_token_returns_user(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        token = AuthService.create_tokens_for_user(test_user)["access_token"]
+        user = AuthService(db).optional_user_from_access_token(token)
         assert user is not None
-        assert user.id == "user-123"
+        assert user.id == test_user.id
 
-    def test_db_lookup_deactivated_user_raises_clear_message(self, db: Session) -> None:
-        user = UserModel(
-            id="user-inactive",
-            email="inactive@example.com",
-            username="inactive",
-            role=UserRole.USER,
-            is_active=False,
-        )
-        db.add(user)
-        db.commit()
-
-        token = AuthService.create_access_token(
+    def test_deactivated_user_raises_clear_message(self, db: Session) -> None:
+        _inactive_user(db)
+        token = security.create_access_token(
             {"sub": "user-inactive", "email": "inactive@example.com"}
         )
-        with pytest.raises(Exception) as excinfo:
-            AuthService.get_current_user_from_token(token, db=db)
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).user_from_access_token(token)
         assert excinfo.value.status_code == 403
         assert excinfo.value.detail == Messages.ACCOUNT_DEACTIVATED
 
-    def test_db_lookup_missing_user_raises_generic_message(self, db: Session) -> None:
-        token = AuthService.create_access_token({"sub": "missing", "email": "x@y.com"})
-        with pytest.raises(Exception) as excinfo:
-            AuthService.get_current_user_from_token(token, db=db)
+    def test_missing_user_raises_generic_message(self, db: Session) -> None:
+        token = security.create_access_token({"sub": "missing", "email": "x@y.com"})
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).user_from_access_token(token)
         assert excinfo.value.status_code == 401
         assert excinfo.value.detail == Messages.USER_NOT_FOUND_OR_INACTIVE
+
+    def test_legacy_token_without_version_is_accepted(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        token = security.create_access_token(
+            {"sub": test_user.id, "email": test_user.email}
+        )
+        assert AuthService(db).user_from_access_token(token).id == test_user.id
+
+
+class TestLogoutRevokesTokens:
+    def test_logout_rejects_old_access_and_refresh_tokens(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        tokens = AuthService.create_tokens_for_user(test_user)
+        AuthService(db).logout(test_user)
+
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).user_from_access_token(tokens["access_token"])
+        assert excinfo.value.status_code == 401
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).refresh(tokens["refresh_token"])
+        assert excinfo.value.status_code == 401
+
+    def test_tokens_issued_after_logout_work(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        AuthService(db).logout(test_user)
+        tokens = AuthService.create_tokens_for_user(test_user)
+        assert security.decode_token(tokens["access_token"])["ver"] == 1  # type: ignore[index]
+        assert AuthService(db).user_from_access_token(tokens["access_token"])
+
+
+class TestLoginCodes:
+    def test_code_is_single_use(self, db: Session, test_user: UserModel) -> None:
+        service = AuthService(db)
+        code = service.issue_login_code(test_user)
+        tokens = service.exchange_login_code(code)
+        assert security.decode_token(tokens["access_token"])["sub"] == test_user.id  # type: ignore[index]
+        with pytest.raises(DomainError) as excinfo:
+            service.exchange_login_code(code)
+        assert excinfo.value.status_code == 401
+
+    def test_unknown_code_rejected(self, db: Session) -> None:
+        with pytest.raises(DomainError):
+            AuthService(db).exchange_login_code("nope")
+
+    def test_code_ttl_is_sixty_seconds(self) -> None:
+        assert settings.OAUTH_CODE_TTL_SECONDS == 60
 
 
 class TestRequireRole:
@@ -146,7 +193,7 @@ class TestRequireRole:
 
     def test_invalid_role_raises(self) -> None:
         user = UserModel(role=UserRole.USER, is_active=True)
-        with pytest.raises(Exception):
+        with pytest.raises(DomainError):
             AuthService.require_role(user, UserRole.ADMIN)
 
 
@@ -180,7 +227,7 @@ class TestSaveAvatar:
             content: bytes = b"fake-image-bytes"
 
         monkeypatch.setattr(
-            "app.features.auth.service.httpx.get",
+            "app.integrations.google.httpx.get",
             lambda *args, **kwargs: FakeResponse(),
         )
         self._point_media_at(monkeypatch, tmp_path)
@@ -201,7 +248,7 @@ class TestSaveAvatar:
         def fail(*args, **kwargs):
             raise AssertionError()
 
-        monkeypatch.setattr("app.features.auth.service.httpx.get", fail)
+        monkeypatch.setattr("app.integrations.google.httpx.get", fail)
 
         result = AuthService.save_avatar("123", "http://example.com/pic.jpg")
 
@@ -209,9 +256,9 @@ class TestSaveAvatar:
 
     def test_returns_none_on_download_failure(self, tmp_path, monkeypatch) -> None:
         def raise_error(*args, **kwargs):
-            raise OSError()
+            raise httpx.ConnectError("down")
 
-        monkeypatch.setattr("app.features.auth.service.httpx.get", raise_error)
+        monkeypatch.setattr("app.integrations.google.httpx.get", raise_error)
         self._point_media_at(monkeypatch, tmp_path)
 
         result = AuthService.save_avatar("123", "http://example.com/pic.jpg")
@@ -221,8 +268,8 @@ class TestSaveAvatar:
 
 class TestUpsertGoogleUser:
     def test_creates_new_user(self, db: Session) -> None:
-        user = AuthService.upsert_google_user(
-            db, google_id="google-123", email="new@example.com", name="New User"
+        user = AuthService(db).upsert_google_user(
+            google_id="google-123", email="new@example.com", name="New User"
         )
         assert user.email == "new@example.com"
         assert user.oauth_provider == "google"
@@ -238,8 +285,8 @@ class TestUpsertGoogleUser:
         db.add(existing)
         db.commit()
 
-        user = AuthService.upsert_google_user(
-            db, google_id="new-id", email="existing@example.com", name="Updated Name"
+        user = AuthService(db).upsert_google_user(
+            google_id="new-id", email="existing@example.com", name="Updated Name"
         )
         assert user.id == existing.id
         assert user.display_name == "Updated Name"
@@ -255,9 +302,8 @@ class TestUpsertGoogleUser:
         db.add(existing)
         db.commit()
 
-        with pytest.raises(Exception) as excinfo:
-            AuthService.upsert_google_user(
-                db,
+        with pytest.raises(DomainError) as excinfo:
+            AuthService(db).upsert_google_user(
                 google_id="new-id",
                 email="inactive@example.com",
                 name="Updated Name",

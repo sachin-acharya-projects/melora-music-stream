@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request
+from fastapi import Request
 from sqladmin.authentication import AuthenticationBackend
 
 from app.db.session import SessionLocal
@@ -24,8 +24,5 @@ class AdminAuth(AuthenticationBackend):
             return False
 
         with SessionLocal() as db:
-            try:
-                user = AuthService.get_current_user_from_token(token, db=db)
-            except HTTPException:
-                return False
-            return user.is_active and user.role == UserRole.ADMIN.value
+            user = AuthService(db).optional_user_from_access_token(token)
+            return user is not None and user.role == UserRole.ADMIN.value

@@ -3,7 +3,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import JSON, Boolean, String
+from sqlalchemy import JSON, Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.associations import user_artist_follows
@@ -32,6 +32,10 @@ class UserModel(BaseModel):
     password_hash: Mapped[str | None] = mapped_column(String, nullable=True)
     role: Mapped[str] = mapped_column(String, default=UserRole.USER)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Bumped on logout; tokens carrying an older ``ver`` claim are rejected.
+    token_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     oauth_provider: Mapped[str | None] = mapped_column(String, nullable=True)
     oauth_id: Mapped[str | None] = mapped_column(String, nullable=True)
     favorite_genres: Mapped[list[str]] = mapped_column(JSON, default=list)

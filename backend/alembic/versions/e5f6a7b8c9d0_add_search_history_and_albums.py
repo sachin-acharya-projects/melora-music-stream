@@ -41,9 +41,11 @@ def upgrade() -> None:
     op.create_index(
         "ix_search_histories_query", "search_histories", ["query"], unique=False
     )
-    op.create_unique_constraint(
-        "uq_search_history_user_query", "search_histories", ["user_id", "query"]
-    )
+    # Batch mode so fresh SQLite databases can add the constraint too.
+    with op.batch_alter_table("search_histories") as batch_op:
+        batch_op.create_unique_constraint(
+            "uq_search_history_user_query", ["user_id", "query"]
+        )
 
     op.create_table(
         "albums",
@@ -61,7 +63,8 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_albums_browse_id", "albums", ["browse_id"], unique=False)
-    op.create_unique_constraint("uq_albums_browse_id", "albums", ["browse_id"])
+    with op.batch_alter_table("albums") as batch_op:
+        batch_op.create_unique_constraint("uq_albums_browse_id", ["browse_id"])
 
     op.create_table(
         "album_favorites",

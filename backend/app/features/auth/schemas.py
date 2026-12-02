@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, EmailStr, model_validator
+from pydantic import BaseModel, EmailStr, Field, model_validator
 
 from app.core.config import resolve_avatar_url
 
@@ -49,3 +49,19 @@ class UserCreate(BaseModel):
     username: str
     password: str
     display_name: str | None = None
+
+
+class RefreshRequest(BaseModel):
+    """Body of ``POST /auth/refresh`` (same field the web client sends)."""
+
+    refresh_token: str | None = None
+
+
+class CodeExchangeRequest(BaseModel):
+    """Body of ``POST /auth/exchange``: the one-time code from the callback."""
+
+    code: str = Field(min_length=1, max_length=200)
+
+
+class MessageResponse(BaseModel):
+    message: str

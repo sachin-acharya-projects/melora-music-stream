@@ -1,327 +1,136 @@
-from datetime import UTC, datetime, timedelta
+"""Authentication: JWT sessions, token revocation and Google sign-in."""
+
+from __future__ import annotations
+
+import logging
+import secrets
 from pathlib import Path
-from typing import Any, NoReturn, cast
+from typing import TYPE_CHECKING, Any
 
-import bcrypt
-import httpx
-from authlib.integrations.base_client.errors import MismatchingStateError
-from fastapi import HTTPException, status
-from jose import JWTError, jwt
-from sqlalchemy.orm import Session
-
+from app.core import security
 from app.core.config import settings
+from app.core.exceptions import (
+    BadRequestError,
+    ForbiddenError,
+    ServerConfigurationError,
+    UnauthorizedError,
+)
 from app.core.messages import Messages
 from app.features.users.models import UserModel, UserRole
+from app.features.users.repository import UserRepository
+from app.integrations import google
+from app.integrations.cache import one_time
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
+
+LOGIN_CODE_PREFIX = "auth:login-code:"
+
+
+class AccountDeactivatedError(ForbiddenError):
+    default_detail = Messages.ACCOUNT_DEACTIVATED
 
 
 class AuthService:
     """Authentication and authorization service."""
 
-    @staticmethod
-    def hash_password(password: str) -> str:
-        """Hash a password for storing."""
-        return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    def __init__(
+        self, db: Session, *, repository: UserRepository | None = None
+    ) -> None:
+        self.db = db
+        self.users = repository or UserRepository(db)
 
-    @staticmethod
-    def verify_password(plain_password: str, hashed_password: str) -> bool:
-        """Verify a stored password against one provided by user."""
-        return bcrypt.checkpw(plain_password.encode(), hashed_password.encode())
-
-    @staticmethod
-    def create_access_token(
-        data: dict[str, Any], expires_delta: timedelta | None = None
-    ) -> str:
-        """Create a JWT access token."""
-        to_encode = data.copy()
-        expire = datetime.now(UTC) + (
-            expires_delta or timedelta(minutes=settings.JWT_ACCESS_TOKEN_EXPIRE_MINUTES)
-        )
-        to_encode.update({"exp": expire, "type": "access"})
-        return cast(
-            "str",
-            jwt.encode(
-                to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
-            ),
-        )
-
-    @staticmethod
-    def create_refresh_token(data: dict[str, Any]) -> str:
-        """Create a JWT refresh token."""
-        to_encode = data.copy()
-        expire = datetime.now(UTC) + timedelta(
-            days=settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS
-        )
-        to_encode.update({"exp": expire, "type": "refresh"})
-        return cast(
-            "str",
-            jwt.encode(
-                to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM
-            ),
-        )
-
-    @staticmethod
-    def decode_token(token: str) -> dict[str, Any] | None:
-        """Decode and validate a JWT token."""
-        try:
-            return cast(
-                "dict[str, Any] | None",
-                jwt.decode(
-                    token,
-                    settings.JWT_SECRET_KEY,
-                    algorithms=[settings.JWT_ALGORITHM],
-                ),
-            )
-        except JWTError:
-            return None
-
-    @staticmethod
-    def validate_refresh_token(refresh_token_str: str) -> dict[str, Any]:
-        """Validate refresh token and return payload. Raises HTTPException on failure."""
-        if not refresh_token_str:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=Messages.REFRESH_TOKEN_REQUIRED,
-            )
-
-        payload = AuthService.decode_token(refresh_token_str)
-        if not payload or payload.get("type") != "refresh":
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_REFRESH_TOKEN,
-            )
-
-        user_id = payload.get("sub")
-        if not user_id:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_TOKEN_PAYLOAD,
-            )
-
-        return payload
-
-    @staticmethod
-    def get_user_by_id(db: Session, user_id: str) -> UserModel:
-        """Get a user by ID. Raises HTTPException if not found or deactivated."""
-        user = db.query(UserModel).filter(UserModel.id == user_id).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.USER_NOT_FOUND_OR_INACTIVE,
-            )
-        if not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=Messages.ACCOUNT_DEACTIVATED,
-            )
-        return user
-
+    # -- tokens -------------------------------------------------------------
     @staticmethod
     def create_tokens_for_user(user: UserModel) -> dict[str, str]:
-        """Create access and refresh tokens for a user."""
-        token_data = {"sub": user.id, "email": user.email}
+        """Access + refresh tokens carrying the user's current token version."""
+        data = {"sub": user.id, "email": user.email, "ver": user.token_version or 0}
         return {
-            "access_token": AuthService.create_access_token(data=token_data),
-            "refresh_token": AuthService.create_refresh_token(data=token_data),
+            "access_token": security.create_access_token(data),
+            "refresh_token": security.create_refresh_token(data),
         }
 
-    @staticmethod
-    def save_avatar(google_id: str, avatar_url: str) -> str | None:
-        """Download Google avatar and save locally. Returns local path or None."""
-        try:
-            ext = Path(avatar_url.split("?", maxsplit=1)[0]).suffix or ".jpg"
-            filename = f"google_{google_id}{ext}"
-            local_path = settings.avatars_dir_path / filename
-
-            if local_path.exists():
-                return f"{settings.avatars_url_prefix}/{filename}"
-
-            response = httpx.get(avatar_url, follow_redirects=True, timeout=10)
-            response.raise_for_status()
-            settings.avatars_dir_path.mkdir(parents=True, exist_ok=True)
-            local_path.write_bytes(response.content)
-        except Exception:
-            return None
-        else:
-            return f"{settings.avatars_url_prefix}/{filename}"
-
-    @staticmethod
-    def upsert_google_user(
-        db: Session,
-        *,
-        google_id: str,
-        email: str,
-        name: str | None = None,
-        avatar_url: str | None = None,
-    ) -> UserModel:
-        """Get or create a user from Google OAuth data."""
-        user = (
-            db.query(UserModel)
-            .filter(
-                UserModel.oauth_provider == "google",
-                UserModel.oauth_id == google_id,
-            )
-            .first()
-        )
-
-        if user:
-            if not user.is_active:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=Messages.ACCOUNT_DEACTIVATED,
-                )
-            if name and user.display_name != name:
-                user.display_name = name
-            if avatar_url and user.avatar_url != avatar_url:
-                user.avatar_url = avatar_url
-            db.commit()
-            db.refresh(user)
-            return user
-
-        user = db.query(UserModel).filter(UserModel.email == email).first()
-        if user:
-            if not user.is_active:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=Messages.ACCOUNT_DEACTIVATED,
-                )
-            user.oauth_provider = "google"
-            user.oauth_id = google_id
-            if name:
-                user.display_name = name
-            if avatar_url:
-                user.avatar_url = avatar_url
-            db.commit()
-            db.refresh(user)
-            return user
-
-        username = email.split("@", maxsplit=1)[0]
-        if name:
-            username = name.lower().replace(" ", "_")
-
-        base_username = username
-        counter = 1
-        while db.query(UserModel).filter(UserModel.username == username).first():
-            username = f"{base_username}_{counter}"
-            counter += 1
-
-        new_user = UserModel(
-            email=email,
-            username=username,
-            display_name=name,
-            avatar_url=avatar_url,
-            oauth_provider="google",
-            oauth_id=google_id,
-            role=UserRole.USER,
-            is_active=True,
-        )
-        db.add(new_user)
-        db.commit()
-        db.refresh(new_user)
-        return new_user
-
-    @staticmethod
-    def authenticate_user(db: Session, email: str, password: str) -> UserModel:
-        """Authenticate a user by email and password. Raises HTTPException on failure."""
-        user = db.query(UserModel).filter(UserModel.email == email).first()
-        if not user or not user.password_hash:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_CREDENTIALS,
-            )
-        if not AuthService.verify_password(password, user.password_hash):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_CREDENTIALS,
-            )
+    def _user_for_payload(self, payload: dict[str, Any]) -> UserModel:
+        user_id = payload.get("sub")
+        if not user_id:
+            raise UnauthorizedError(Messages.INVALID_TOKEN_PAYLOAD)
+        user = self.users.get(str(user_id))
+        if user is None:
+            raise UnauthorizedError(Messages.USER_NOT_FOUND_OR_INACTIVE)
+        if not user.is_active:
+            raise AccountDeactivatedError
+        # Tokens minted before the last logout carry an older version.
+        if int(payload.get("ver", 0)) != (user.token_version or 0):
+            raise UnauthorizedError(Messages.TOKEN_REVOKED)
         return user
 
-    @staticmethod
-    def get_current_user_from_token(
-        token: str | None, db: Session | None = None
-    ) -> UserModel:
-        """Validate an access token and return the user. Raises HTTPException on failure.
-
-        When db is provided, fetches the user from DB. Otherwise, returns a minimal
-        user-like object from the token payload (used by deps that don't need DB).
-        """
+    def user_from_access_token(self, token: str | None) -> UserModel:
+        """The active user for a valid, unrevoked access token."""
         if not token:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.NOT_AUTHENTICATED,
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            raise UnauthorizedError(Messages.NOT_AUTHENTICATED)
+        payload = security.decode_token(token)
+        if not payload or payload.get("type") != security.ACCESS:
+            raise UnauthorizedError(Messages.INVALID_OR_EXPIRED_TOKEN)
+        return self._user_for_payload(payload)
 
-        payload = AuthService.decode_token(token)
-        if not payload or payload.get("type") != "access":
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_OR_EXPIRED_TOKEN,
-                headers={"WWW-Authenticate": "Bearer"},
-            )
-
-        user_id = payload.get("sub")
-        if not user_id:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail=Messages.INVALID_TOKEN_PAYLOAD,
-            )
-
-        if db is not None:
-            user = db.query(UserModel).filter(UserModel.id == user_id).first()
-            if not user:
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail=Messages.USER_NOT_FOUND_OR_INACTIVE,
-                )
-            if not user.is_active:
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=Messages.ACCOUNT_DEACTIVATED,
-                )
-            return user
-
-        return AuthService._user_from_payload(payload)
-
-    @staticmethod
-    def get_current_user_from_token_optional(
-        token: str | None, db: Session | None = None
-    ) -> UserModel | None:
-        """Validate an access token and return the user, or None if not authenticated."""
+    def optional_user_from_access_token(self, token: str | None) -> UserModel | None:
         if not token:
             return None
-
-        payload = AuthService.decode_token(token)
-        if not payload or payload.get("type") != "access":
+        try:
+            return self.user_from_access_token(token)
+        except (UnauthorizedError, ForbiddenError):
             return None
 
-        user_id = payload.get("sub")
-        if not user_id:
-            return None
+    def refresh(self, refresh_token: str | None) -> dict[str, str]:
+        """New token pair for a valid, unrevoked refresh token."""
+        if not refresh_token:
+            raise BadRequestError(Messages.REFRESH_TOKEN_REQUIRED)
+        payload = security.decode_token(refresh_token)
+        if not payload or payload.get("type") != security.REFRESH:
+            raise UnauthorizedError(Messages.INVALID_REFRESH_TOKEN)
+        return self.create_tokens_for_user(self._user_for_payload(payload))
 
-        if db is not None:
-            user = db.query(UserModel).filter(UserModel.id == user_id).first()
-            if not user or not user.is_active:
-                return None
-            return user
+    def logout(self, user: UserModel) -> None:
+        """Revoke every access/refresh token issued to ``user`` so far."""
+        user.token_version = (user.token_version or 0) + 1
+        self.db.commit()
 
-        return AuthService._user_from_payload(payload)
+    # -- one-time login codes -------------------------------------------------
+    def issue_login_code(self, user: UserModel) -> str:
+        """Opaque, single-use code the web client exchanges for tokens."""
+        code = secrets.token_urlsafe(32)
+        one_time.put(
+            LOGIN_CODE_PREFIX + code,
+            {"user_id": user.id},
+            settings.OAUTH_CODE_TTL_SECONDS,
+        )
+        return code
 
+    def exchange_login_code(self, code: str) -> dict[str, str]:
+        entry = one_time.take(LOGIN_CODE_PREFIX + code) if code else None
+        if not isinstance(entry, dict) or not entry.get("user_id"):
+            raise UnauthorizedError(Messages.INVALID_LOGIN_CODE)
+        user = self.users.get(str(entry["user_id"]))
+        if user is None:
+            raise UnauthorizedError(Messages.USER_NOT_FOUND_OR_INACTIVE)
+        if not user.is_active:
+            raise AccountDeactivatedError
+        return self.create_tokens_for_user(user)
+
+    # -- authorization --------------------------------------------------------
     @staticmethod
     def require_role(user: UserModel, *roles: UserRole) -> None:
-        """Check that user has one of the specified roles. Raises HTTPException if not."""
         if user.role not in [r.value for r in roles]:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=Messages.INSUFFICIENT_PERMISSIONS,
-            )
+            raise ForbiddenError(Messages.INSUFFICIENT_PERMISSIONS)
 
     @staticmethod
     def is_super_admin(user: UserModel) -> bool:
         """True if the user is the operator-defined root admin (``ROOT_ADMIN_EMAIL``).
 
         The super admin is the only account allowed to change other admin
-        accounts (role changes and deactivation). No one else can modify the
-        account that owns this email.
+        accounts (role changes and deactivation).
         """
         root = settings.ROOT_ADMIN_EMAIL.strip().lower()
         return (
@@ -330,58 +139,104 @@ class AuthService:
             and user.email.strip().lower() == root
         )
 
+    # -- Google sign-in -------------------------------------------------------
     @staticmethod
-    def validate_google_oauth_info(user_info: dict[str, Any]) -> dict[str, str]:
-        """Validate and extract fields from Google OAuth userinfo response. Raises HTTPException on failure."""
-        if not user_info:
-            raise HTTPException(
-                status_code=400, detail=Messages.NO_USER_INFO_FROM_GOOGLE
-            )
+    def require_oauth_configured() -> None:
+        if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
+            raise ServerConfigurationError(Messages.GOOGLE_OAUTH_NOT_CONFIGURED)
 
+    @staticmethod
+    def validate_google_oauth_info(user_info: dict[str, Any] | None) -> dict[str, str]:
+        """Required fields from Google's userinfo payload."""
+        if not user_info:
+            raise BadRequestError(Messages.NO_USER_INFO_FROM_GOOGLE)
         google_id = user_info.get("sub")
         email = user_info.get("email")
-
         if not google_id or not email:
-            raise HTTPException(
-                status_code=400, detail=Messages.MISSING_REQUIRED_GOOGLE_USER_INFO
-            )
-
+            raise BadRequestError(Messages.MISSING_REQUIRED_GOOGLE_USER_INFO)
         return {
-            "google_id": google_id,
-            "email": email,
-            "name": user_info.get("name", ""),
-            "avatar_url": user_info.get("picture", ""),
+            "google_id": str(google_id),
+            "email": str(email),
+            "name": str(user_info.get("name", "")),
+            "avatar_url": str(user_info.get("picture", "")),
         }
 
     @staticmethod
-    def require_oauth_configured() -> None:
-        """Raise HTTPException if Google OAuth is not configured."""
-        if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET:
-            raise HTTPException(
-                status_code=500,
-                detail=Messages.GOOGLE_OAUTH_NOT_CONFIGURED,
-            )
+    def save_avatar(google_id: str, avatar_url: str) -> str | None:
+        """Download a Google avatar into the media dir; returns its URL path."""
+        if not avatar_url:
+            return None
+        ext = Path(avatar_url.split("?", maxsplit=1)[0]).suffix or ".jpg"
+        filename = f"google_{google_id}{ext}"
+        local_path = settings.avatars_dir_path / filename
+        if local_path.exists():
+            return f"{settings.avatars_url_prefix}/{filename}"
+        content = google.download_avatar(avatar_url)
+        if content is None:
+            return None
+        try:
+            settings.avatars_dir_path.mkdir(parents=True, exist_ok=True)
+            local_path.write_bytes(content)
+        except OSError:
+            logger.warning("Could not store avatar %s", local_path, exc_info=True)
+            return None
+        return f"{settings.avatars_url_prefix}/{filename}"
 
-    @staticmethod
-    def handle_oauth_error(e: Exception) -> NoReturn:
-        """Wrap OAuth provider errors into HTTPException."""
-        if isinstance(e, MismatchingStateError):
-            raise HTTPException(
-                status_code=400,
-                detail="OAuth login expired or was started more than once. "
-                "Close this page, go back to Melora, and click Continue with Google again.",
-            ) from e
-        raise HTTPException(
-            status_code=400, detail=Messages.OAUTH_AUTH_FAILED.format(error=e)
-        ) from e
+    def upsert_google_user(
+        self,
+        *,
+        google_id: str,
+        email: str,
+        name: str | None = None,
+        avatar_url: str | None = None,
+    ) -> UserModel:
+        """Get or create a user from Google OAuth data."""
+        user = self.users.get_by_oauth("google", google_id)
+        if user is None:
+            user = self.users.get_by_email(email)
+            if user is not None:
+                user.oauth_provider = "google"
+                user.oauth_id = google_id
+        if user is not None:
+            if not user.is_active:
+                raise AccountDeactivatedError
+            if name and user.display_name != name:
+                user.display_name = name
+            if avatar_url and user.avatar_url != avatar_url:
+                user.avatar_url = avatar_url
+            self.db.commit()
+            self.db.refresh(user)
+            return user
 
-    @staticmethod
-    def _user_from_payload(payload: dict[str, Any]) -> UserModel:
-        """Build a minimal UserModel from a decoded JWT payload (no DB query)."""
-        return UserModel(
-            id=payload["sub"],
-            email=payload.get("email", ""),
-            username=payload.get("email", "").split("@")[0],
+        user = UserModel(
+            email=email,
+            username=self._unique_username(email, name),
+            display_name=name,
+            avatar_url=avatar_url,
+            oauth_provider="google",
+            oauth_id=google_id,
             role=UserRole.USER,
             is_active=True,
         )
+        self.users.add(user)
+        self.db.commit()
+        self.db.refresh(user)
+        return user
+
+    def _unique_username(self, email: str, name: str | None) -> str:
+        base = name.lower().replace(" ", "_") if name else email.split("@", 1)[0]
+        username, counter = base, 1
+        while self.users.username_taken(username):
+            username = f"{base}_{counter}"
+            counter += 1
+        return username
+
+    def authenticate_password(self, email: str, password: str) -> UserModel:
+        user = self.users.get_by_email(email)
+        if (
+            user is None
+            or not user.password_hash
+            or not security.verify_password(password, user.password_hash)
+        ):
+            raise UnauthorizedError(Messages.INVALID_CREDENTIALS)
+        return user

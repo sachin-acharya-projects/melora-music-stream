@@ -2,6 +2,7 @@ import time
 
 from starlette.requests import Request
 
+from app.core import security
 from app.core.messages import Messages
 from app.features.auth.router import _pending_oauth_url
 from app.features.auth.service import AuthService
@@ -33,7 +34,7 @@ class TestAuthMe:
         db.add(user)
         db.commit()
 
-        token = AuthService.create_access_token(
+        token = security.create_access_token(
             {"sub": "user-inactive", "email": "inactive@example.com"}
         )
         response = client.get(
@@ -87,10 +88,47 @@ class TestAuthRefresh:
 
 
 class TestAuthLogout:
-    def test_logout(self, client) -> None:
-        response = client.post("/api/v1/auth/logout")
+    def test_logout_requires_auth(self, client) -> None:
+        assert client.post("/api/v1/auth/logout").status_code == 401
+
+    def test_logout_revokes_tokens(
+        self, client, test_user: UserModel, auth_headers: dict
+    ) -> None:
+        tokens = AuthService.create_tokens_for_user(test_user)
+        response = client.post("/api/v1/auth/logout", headers=auth_headers)
         assert response.status_code == 200
         assert response.json()["message"] == "Logged out successfully"
+
+        assert client.get("/api/v1/auth/me", headers=auth_headers).status_code == 401
+        refresh = client.post(
+            "/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+        )
+        assert refresh.status_code == 401
+
+
+class TestCodeExchange:
+    def test_exchange_returns_tokens_once(
+        self, client, db, test_user: UserModel
+    ) -> None:
+        code = AuthService(db).issue_login_code(test_user)
+        response = client.post("/api/v1/auth/exchange", json={"code": code})
+        assert response.status_code == 200
+        body = response.json()
+        assert set(body) == {"access_token", "refresh_token", "token_type"}
+        assert body["token_type"] == "bearer"
+
+        again = client.post("/api/v1/auth/exchange", json={"code": code})
+        assert again.status_code == 401
+
+    def test_exchange_requires_code(self, client) -> None:
+        assert client.post("/api/v1/auth/exchange", json={}).status_code == 422
+
+
+class TestHealth:
+    def test_health_ok(self, client) -> None:
+        response = client.get("/api/v1/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
 
 
 class TestAuthLoginRequiresConfig:

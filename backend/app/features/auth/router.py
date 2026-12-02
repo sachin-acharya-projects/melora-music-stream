@@ -1,18 +1,39 @@
 import time
+from typing import Annotated
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, HTTPException, Request
+from authlib.integrations.base_client.errors import MismatchingStateError, OAuthError
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import CurrentUser, SessionDep
 from app.core.config import settings
+from app.core.exceptions import BadRequestError
 from app.core.messages import Messages
 from app.features.auth.oauth import oauth
-from app.features.auth.schemas import TokenResponse, UserResponse, UserUpdate
-from app.features.auth.service import AuthService
+from app.features.auth.schemas import (
+    CodeExchangeRequest,
+    MessageResponse,
+    RefreshRequest,
+    TokenResponse,
+    UserResponse,
+    UserUpdate,
+)
+from app.features.auth.service import AccountDeactivatedError, AuthService
 from app.features.users.service import UserService
 
 router = APIRouter()
+
+# Deep-link scheme of the (out of scope) mobile app.
+MOBILE_SCHEME = "com.melora.app://"
+
+
+def get_auth_service(db: SessionDep) -> AuthService:
+    return AuthService(db)
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 
 
 @router.get("/login", response_model=None)
@@ -20,13 +41,13 @@ async def login(request: Request) -> RedirectResponse | HTMLResponse:
     """Initiate Google OAuth login flow."""
     AuthService.require_oauth_configured()
     # Allow the mobile app to request the callback redirect back into the app
-    # via a deep link (custom scheme) instead of the web origin. Only our app
-    # scheme is honored to avoid an open redirect.
+    # via a deep link (custom scheme). Only our app scheme is honored to avoid
+    # an open redirect.
     redirect = request.query_params.get("redirect")
-    if redirect and str(redirect).startswith("com.melora.app://"):
+    if redirect and str(redirect).startswith(MOBILE_SCHEME):
         request.session["oauth_redirect"] = str(redirect)
     pending_url = _pending_oauth_url(request)
-    google_redirect = (
+    google_redirect: RedirectResponse = (
         RedirectResponse(url=pending_url)
         if pending_url
         else await oauth.google.authorize_redirect(
@@ -34,11 +55,9 @@ async def login(request: Request) -> RedirectResponse | HTMLResponse:
         )
     )
     # When launched from the app via an external-browser intent, Chrome defers
-    # automatic top-level 302 redirects to another origin until a user gesture,
-    # so the consent screen never appears on the first load (a refresh "fixes"
-    # it). For the mobile deep-link case, return an HTML meta-refresh page
-    # instead, which navigates to Google without needing a gesture.
-    if redirect and str(redirect).startswith("com.melora.app://"):
+    # automatic top-level 302 redirects to another origin until a user gesture.
+    # For the mobile deep-link case return an HTML meta-refresh page instead.
+    if redirect and str(redirect).startswith(MOBILE_SCHEME):
         target = google_redirect.headers.get("location", "")
         safe_target = target.replace("&", "&amp;")
         html = (
@@ -55,15 +74,12 @@ def _pending_oauth_url(request: Request) -> str | None:
 
     authlib wipes every previously stored OAuth state on each call to
     ``authorize_redirect``, so a second hit to /login (double-click, refresh,
-    another tab) invalidates the state of the in-flight attempt and the
-    callback then dies with a "mismatching_state" error. Reusing the pending
-    URL (same state + nonce) makes repeated clicks harmless.
+    another tab) invalidates the state of the in-flight attempt. Reusing the
+    pending URL (same state + nonce) makes repeated clicks harmless.
     """
     now = time.time()
     for key, value in request.session.items():
-        if not key.startswith("_state_google_"):
-            continue
-        if not isinstance(value, dict):
+        if not key.startswith("_state_google_") or not isinstance(value, dict):
             continue
         exp = value.get("exp")
         if not isinstance(exp, (int, float)) or exp < now:
@@ -74,54 +90,68 @@ def _pending_oauth_url(request: Request) -> str | None:
     return None
 
 
+def _callback_url(request: Request, params: dict[str, str]) -> str:
+    query = urlencode(params)
+    custom_redirect = request.session.get("oauth_redirect")
+    if custom_redirect and str(custom_redirect).startswith(MOBILE_SCHEME):
+        return f"{custom_redirect}?{query}"
+    origin = f"{request.url.scheme}://{request.url.netloc}"
+    return f"{origin}/auth/callback?{query}"
+
+
 @router.get("/google/callback")
-async def google_callback(request: Request, db: SessionDep) -> RedirectResponse:
-    """Handle Google OAuth callback."""
+async def google_callback(
+    request: Request, service: AuthServiceDep
+) -> RedirectResponse:
+    """Handle the Google OAuth callback.
+
+    Web clients receive a one-time ``code`` (exchanged via ``POST /exchange``)
+    so tokens never appear in the URL, browser history or server logs.
+    """
     try:
         token = await oauth.google.authorize_access_token(request)
-    except Exception as e:
-        AuthService.handle_oauth_error(e)
+    except MismatchingStateError as exc:
+        raise BadRequestError(Messages.OAUTH_LOGIN_EXPIRED) from exc
+    except OAuthError as exc:
+        raise BadRequestError(Messages.OAUTH_AUTH_FAILED) from exc
 
     user_info = AuthService.validate_google_oauth_info(token.get("userinfo"))
-    local_avatar = AuthService.save_avatar(
-        user_info["google_id"], user_info["avatar_url"]
+    # Blocking network + disk work runs off the event loop.
+    local_avatar = await run_in_threadpool(
+        AuthService.save_avatar, user_info["google_id"], user_info["avatar_url"]
     )
-    # Redirect target: prefer a deep link the mobile app requested (so the
-    # system browser can hand control back to the app); otherwise return to the
-    # same origin that initiated the flow (web or the Capacitor WebView). Either
-    # way we never depend on a separately configured FRONTEND_URL.
-    custom_redirect = request.session.get("oauth_redirect")
-
-    def build_redirect(query: str) -> str:
-        if custom_redirect and str(custom_redirect).startswith("com.melora.app://"):
-            return f"{custom_redirect}?{query}"
-        origin = f"{request.url.scheme}://{request.url.netloc}"
-        return f"{origin}/auth/callback?{query}"
-
     try:
-        user = AuthService.upsert_google_user(
-            db,
-            google_id=user_info["google_id"],
-            email=user_info["email"],
-            name=user_info["name"],
-            avatar_url=local_avatar or user_info["avatar_url"],
-        )
-    except HTTPException as exc:
-        if exc.detail == Messages.ACCOUNT_DEACTIVATED:
-            return RedirectResponse(
-                url=build_redirect(urlencode({"error": "account_deactivated"}))
+        user = await run_in_threadpool(
+            lambda: service.upsert_google_user(
+                google_id=user_info["google_id"],
+                email=user_info["email"],
+                name=user_info["name"],
+                avatar_url=local_avatar or user_info["avatar_url"],
             )
-        raise
-    tokens = AuthService.create_tokens_for_user(user)
-    params = {
-        "access_token": tokens["access_token"],
-        "refresh_token": tokens["refresh_token"],
-    }
-    return RedirectResponse(url=build_redirect(urlencode(params)))
+        )
+    except AccountDeactivatedError:
+        return RedirectResponse(
+            url=_callback_url(request, {"error": "account_deactivated"})
+        )
+
+    custom_redirect = request.session.get("oauth_redirect")
+    if custom_redirect and str(custom_redirect).startswith(MOBILE_SCHEME):
+        # DEPRECATED: legacy mobile flow still receives tokens in the deep
+        # link. Mobile is out of scope; migrate it to the code exchange.
+        tokens = AuthService.create_tokens_for_user(user)
+        return RedirectResponse(url=_callback_url(request, tokens))
+    code = service.issue_login_code(user)
+    return RedirectResponse(url=_callback_url(request, {"code": code}))
+
+
+@router.post("/exchange")
+def exchange_code(body: CodeExchangeRequest, service: AuthServiceDep) -> TokenResponse:
+    """Swap a single-use login code (TTL 60s) for an access/refresh token pair."""
+    return TokenResponse(**service.exchange_login_code(body.code))
 
 
 @router.get("/me")
-async def get_me(current_user: CurrentUser) -> UserResponse:
+def get_me(current_user: CurrentUser) -> UserResponse:
     """Get current user profile."""
     response = UserResponse.model_validate(current_user)
     response.is_super_admin = AuthService.is_super_admin(current_user)
@@ -133,23 +163,22 @@ def update_me(
     data: UserUpdate, db: SessionDep, current_user: CurrentUser
 ) -> UserResponse:
     """Update the current user's profile (display name, bio, favorite genres...)."""
-    updated = UserService.update_profile(db, user=current_user, data=data)
+    updated = UserService(db).update_profile(user=current_user, data=data)
     response = UserResponse.model_validate(updated)
     response.is_super_admin = AuthService.is_super_admin(updated)
     return response
 
 
 @router.post("/refresh")
-async def refresh_token_endpoint(request: Request, db: SessionDep) -> TokenResponse:
+def refresh_token_endpoint(
+    body: RefreshRequest, service: AuthServiceDep
+) -> TokenResponse:
     """Refresh access token using refresh token."""
-    body = await request.json()
-    payload = AuthService.validate_refresh_token(body.get("refresh_token"))
-    user = AuthService.get_user_by_id(db, user_id=payload["sub"])
-    tokens = AuthService.create_tokens_for_user(user)
-    return TokenResponse(**tokens)
+    return TokenResponse(**service.refresh(body.refresh_token))
 
 
 @router.post("/logout")
-async def logout() -> dict[str, str]:
-    """Logout (client should clear tokens)."""
-    return {"message": "Logged out successfully"}
+def logout(current_user: CurrentUser, service: AuthServiceDep) -> MessageResponse:
+    """Revoke every token issued to the current user so far."""
+    service.logout(current_user)
+    return MessageResponse(message="Logged out successfully")

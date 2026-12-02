@@ -1,48 +1,43 @@
-from typing import Any
+from __future__ import annotations
 
-from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from typing import TYPE_CHECKING
 
 from app.core.config import resolve_avatar_url
-from app.features.auth.schemas import UserUpdate
-from app.features.users.models import UserModel
+from app.features.users.repository import UserRepository
+from app.features.users.schemas import UserSearchResult
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from app.features.auth.schemas import UserUpdate
+    from app.features.users.models import UserModel
 
 
 class UserService:
-    """User lookups and serialization."""
+    """User profile updates and lookups."""
 
-    @staticmethod
-    def update_profile(db: Session, *, user: UserModel, data: UserUpdate) -> UserModel:
+    def __init__(
+        self, db: Session, *, repository: UserRepository | None = None
+    ) -> None:
+        self.db = db
+        self.users = repository or UserRepository(db)
+
+    def update_profile(self, *, user: UserModel, data: UserUpdate) -> UserModel:
         """Apply a partial profile update and persist it."""
         for key, value in data.model_dump(exclude_unset=True).items():
             setattr(user, key, value)
-        db.commit()
-        db.refresh(user)
+        self.db.commit()
+        self.db.refresh(user)
         return user
 
-    @staticmethod
-    def search(db: Session, *, query: str, limit: int) -> list[dict[str, Any]]:
-        """Search active users by username or display name (for playlist invites)."""
-        pattern = f"%{query}%"
-        users = (
-            db.query(UserModel)
-            .filter(
-                UserModel.is_active == True,  # noqa: E712
-                or_(
-                    UserModel.username.ilike(pattern),
-                    UserModel.display_name.ilike(pattern),
-                ),
-            )
-            .order_by(UserModel.username)
-            .limit(limit)
-            .all()
-        )
+    def search(self, *, query: str, limit: int) -> list[UserSearchResult]:
+        """Search active users by username or display name (playlist invites)."""
         return [
-            {
-                "id": u.id,
-                "username": u.username,
-                "display_name": u.display_name,
-                "avatar_url": resolve_avatar_url(u.avatar_url),
-            }
-            for u in users
+            UserSearchResult(
+                id=user.id,
+                username=user.username,
+                display_name=user.display_name,
+                avatar_url=resolve_avatar_url(user.avatar_url),
+            )
+            for user in self.users.search_active(query, limit)
         ]

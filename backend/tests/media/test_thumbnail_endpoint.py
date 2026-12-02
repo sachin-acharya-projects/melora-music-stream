@@ -114,7 +114,7 @@ def test_upstream_failure_returns_502(
     _patch_cache_dir(monkeypatch, tmp_path)
 
     def fake_fetch(url: str) -> tuple[str, bytes]:
-        raise httpx.ConnectError("upstream 429")
+        raise httpx.ConnectError("upstream 429")  # noqa: TRY003
 
     monkeypatch.setattr(thumbnail_service, "_fetch", fake_fetch)
     response = client.get("/api/v1/thumbnail", params={"url": GOOGLE_URL})
@@ -129,7 +129,7 @@ def test_negative_result_memoized(
 
     def fake_fetch(url: str) -> tuple[str, bytes]:
         calls.append(url)
-        raise httpx.ConnectError("upstream 429")
+        raise httpx.ConnectError("upstream 429")  # noqa: TRY003
 
     monkeypatch.setattr(thumbnail_service, "_fetch", fake_fetch)
     for _ in range(3):
@@ -154,7 +154,9 @@ def _redirecting_transport(location: str) -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "yt3.googleusercontent.com":
             return httpx.Response(302, headers={"Location": location})
-        return httpx.Response(200, content=b"img", headers={"content-type": "image/png"})
+        return httpx.Response(
+            200, content=b"img", headers={"content-type": "image/png"}
+        )
 
     return httpx.MockTransport(handler)
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, ForeignKey, String
+from sqlalchemy import Boolean, ForeignKey, Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.associations import playlist_song, song_artist
@@ -54,4 +54,9 @@ class SongModel(BaseModel):
         "ListeningHistoryModel",
         back_populates="song",
         lazy="selectin",
+    )
+
+    __table_args__ = (
+        # Case-insensitive uploader lookups (artist registration, admin search).
+        Index("ix_songs_uploader_lower", func.lower(uploader)),
     )

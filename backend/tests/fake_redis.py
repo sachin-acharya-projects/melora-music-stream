@@ -34,6 +34,9 @@ class FakeRedis:
     def setex(self, key: str, _ttl: int, value: str) -> bool:
         return self.set(key, value)
 
+    def getdel(self, key: str) -> str | None:
+        return self._data.pop(key, None)
+
     def delete(self, *keys: str) -> int:
         deleted = 0
         for key in keys:
