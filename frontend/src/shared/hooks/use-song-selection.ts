@@ -6,12 +6,10 @@ export function useSongSelection() {
     const [lastSelectedId, setLastSelectedId] = useState<string | null>(null)
 
     const toggleSelect = useCallback(
-        (id: string, e: React.MouseEvent, songs: Song[]) => {
-            if (
-                (e.target as HTMLElement).closest("button") ||
-                (e.target as HTMLElement).closest(".drag-handle")
-            )
-                return
+        (id: string, e: Pick<React.MouseEvent, "shiftKey" | "target">, songs: Song[]) => {
+            // Rows activate selection from their own (button) target; only
+            // ignore presses that start on a drag handle.
+            if (e.target instanceof Element && e.target.closest(".drag-handle")) return
 
             if (e.shiftKey && lastSelectedId) {
                 const currentIndex = songs.findIndex((s) => s.id === id)

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { describe, expect, it } from "vitest"
 import { Dialog } from "@/shared/ui/dialog"
 
@@ -42,5 +42,20 @@ describe("Dialog", () => {
         fireEvent.click(screen.getByText("Open"))
         fireEvent.click(screen.getByRole("button", { name: "Close" }))
         expect(screen.queryByRole("dialog")).toBeNull()
+    })
+})
+
+describe("Dialog initialFocusRef", () => {
+    it("focuses the requested element on open", () => {
+        function WithInput() {
+            const ref = useRef<HTMLInputElement>(null)
+            return (
+                <Dialog open onOpenChange={() => {}} title='Rename' initialFocusRef={ref}>
+                    <input ref={ref} aria-label='New name' />
+                </Dialog>
+            )
+        }
+        render(<WithInput />)
+        expect(document.activeElement).toBe(screen.getByLabelText("New name"))
     })
 })

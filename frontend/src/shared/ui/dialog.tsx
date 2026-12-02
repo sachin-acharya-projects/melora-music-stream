@@ -1,7 +1,7 @@
 import { cn } from "@/shared/lib/cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 import { X } from "lucide-react"
-import { useRef, type ReactNode } from "react"
+import { useRef, type ReactNode, type RefObject } from "react"
 
 export interface DialogProps {
     open: boolean
@@ -17,6 +17,8 @@ export interface DialogProps {
     hideHeader?: boolean
     /** Optional content shown in the header next to the title. */
     headerExtra?: ReactNode
+    /** Element to focus when the dialog opens (defaults to the first focusable). */
+    initialFocusRef?: RefObject<HTMLElement | null>
 }
 
 /**
@@ -34,6 +36,7 @@ export function Dialog({
     className,
     hideHeader = false,
     headerExtra,
+    initialFocusRef,
 }: DialogProps) {
     // Radix only restores focus to its own Trigger; our dialogs are controlled
     // from arbitrary buttons/menus, so remember what had focus and return there.
@@ -50,12 +53,16 @@ export function Dialog({
                         )}
                         aria-modal='true'
                         {...(description ? {} : { "aria-describedby": undefined })}
-                        onOpenAutoFocus={() => {
+                        onOpenAutoFocus={(event) => {
                             const active = document.activeElement
                             returnFocusRef.current =
                                 active instanceof HTMLElement && active !== document.body
                                     ? active
                                     : null
+                            if (initialFocusRef?.current) {
+                                event.preventDefault()
+                                initialFocusRef.current.focus()
+                            }
                         }}
                         onCloseAutoFocus={(event) => {
                             event.preventDefault()
