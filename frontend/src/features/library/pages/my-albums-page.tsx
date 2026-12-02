@@ -2,10 +2,12 @@ import { Heart, Music2 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useAlbumFavorites, useUnfavoriteAlbum } from "@/features/albums"
 import { useTitle } from "@/shared/hooks/use-title"
+import { QueryState } from "@/shared/ui/query-state"
 
 export default function MyAlbums() {
     useTitle("My Albums")
-    const { data: favorites, isLoading } = useAlbumFavorites()
+    const favoritesQuery = useAlbumFavorites()
+    const favorites = favoritesQuery.data
     const unfavoriteAlbum = useUnfavoriteAlbum()
 
     return (
@@ -22,11 +24,15 @@ export default function MyAlbums() {
                 </div>
             </div>
 
-            {isLoading ? (
-                <p className='py-8 text-sm text-gray-500 dark:text-gray-400'>
-                    Loading your albums…
-                </p>
-            ) : !favorites || favorites.length === 0 ? (
+            <QueryState
+                query={favoritesQuery}
+                loading={
+                    <p className='py-8 text-sm text-gray-500 dark:text-gray-400'>
+                        Loading your albums…
+                    </p>
+                }
+            >
+            {!favorites || favorites.length === 0 ? (
                 <div className='flex flex-col items-center gap-3 py-16 text-center'>
                     <Music2 className='h-10 w-10 text-gray-400' />
                     <div className='flex flex-col gap-1'>
@@ -83,6 +89,7 @@ export default function MyAlbums() {
                     })}
                 </div>
             )}
+            </QueryState>
         </div>
     )
 }
