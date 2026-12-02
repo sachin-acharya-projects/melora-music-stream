@@ -1,13 +1,14 @@
 import pytest
-from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import DomainError
+from app.features.artists.catalog import ArtistCatalogService
+from app.features.artists.discography import ArtistDiscographyService
 from app.features.artists.models import ArtistModel
 from app.features.artists.schemas import YouTubeArtistImport
-from app.features.artists.service import ArtistService
 from app.features.artists.youtube_import import YouTubeArtistService
 from app.features.songs.models import SongModel
-from app.integrations.youtube.ytdlp import youtube_service
+from app.integrations.youtube.ytdlp import YouTubeError, youtube_service
 
 CHANNEL_ONE = "UC" + "A" * 22
 CHANNEL_TWO = "UC" + "B" * 22
@@ -159,7 +160,9 @@ def test_channels_from_search_respects_limit() -> None:
 
 
 def test_search_marks_existing_artist(db: Session, monkeypatch) -> None:
-    ArtistService.get_or_create_artist(db, "Daft Punk", youtube_channel_id=CHANNEL_ONE)
+    ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    )
     monkeypatch.setattr(
         youtube_service,
         "search_artists",
@@ -169,7 +172,7 @@ def test_search_marks_existing_artist(db: Session, monkeypatch) -> None:
         ],
     )
 
-    result = YouTubeArtistService.search(db, query="daft punk", limit=6)
+    result = YouTubeArtistService(db).search(query="daft punk", limit=6).model_dump()
 
     by_id = {item["channel_id"]: item for item in result["items"]}
     assert by_id[CHANNEL_ONE]["is_in_library"] is True
@@ -216,8 +219,7 @@ def test_import_creates_artist_and_links_songs(db: Session, monkeypatch) -> None
         },
     )
 
-    result = YouTubeArtistService.import_artist(
-        db,
+    result = YouTubeArtistService(db).import_artist(
         YouTubeArtistImport(
             channel_id=CHANNEL_ONE,
             name="Daft Punk",
@@ -225,7 +227,7 @@ def test_import_creates_artist_and_links_songs(db: Session, monkeypatch) -> None
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result["slug"]).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
     assert artist is not None
     assert artist.external_ids.get("youtube_channel_id") == CHANNEL_ONE
     assert artist.thumbnail_url == "http://example.com/avatar.jpg"
@@ -258,8 +260,7 @@ def test_import_falls_back_to_provided_thumbnail(db: Session, monkeypatch) -> No
         },
     )
 
-    result = YouTubeArtistService.import_artist(
-        db,
+    result = YouTubeArtistService(db).import_artist(
         YouTubeArtistImport(
             channel_id=CHANNEL_ONE,
             name="Daft Punk",
@@ -267,15 +268,15 @@ def test_import_falls_back_to_provided_thumbnail(db: Session, monkeypatch) -> No
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result["slug"]).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
     assert artist is not None
     assert artist.thumbnail_url == "http://avatar"
     assert artist.bio is None
 
 
 def test_import_keeps_existing_bio_and_followers(db: Session, monkeypatch) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
     artist.bio = "Existing bio"
     artist.follower_count = 99
@@ -297,8 +298,7 @@ def test_import_keeps_existing_bio_and_followers(db: Session, monkeypatch) -> No
         },
     )
 
-    result = YouTubeArtistService.import_artist(
-        db,
+    result = YouTubeArtistService(db).import_artist(
         YouTubeArtistImport(
             channel_id=CHANNEL_ONE,
             name="Daft Punk",
@@ -306,7 +306,7 @@ def test_import_keeps_existing_bio_and_followers(db: Session, monkeypatch) -> No
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result["slug"]).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
     assert artist is not None
     assert artist.thumbnail_url == "http://example.com/avatar.jpg"
     assert artist.bio == "Existing bio"
@@ -341,26 +341,28 @@ def test_import_is_idempotent(db: Session, monkeypatch) -> None:
         channel_id=CHANNEL_ONE, name="Daft Punk", thumbnail="http://avatar"
     )
 
-    first = YouTubeArtistService.import_artist(db, data)
-    second = YouTubeArtistService.import_artist(db, data)
+    first = YouTubeArtistService(db).import_artist(data)
+    second = YouTubeArtistService(db).import_artist(data)
 
-    assert first["slug"] == second["slug"]
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == first["slug"]).first()
+    assert first.slug == second.slug
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == first.slug).first()
     assert artist is not None
     assert len(artist.songs) == 1
 
 
 def test_import_rejects_invalid_channel_id(db: Session) -> None:
     data = YouTubeArtistImport(channel_id="not a channel", name="X", thumbnail=None)
-    with pytest.raises(HTTPException) as exc:
-        YouTubeArtistService.import_artist(db, data)
+    with pytest.raises(DomainError) as exc:
+        YouTubeArtistService(db).import_artist(data)
     assert exc.value.status_code == 400
 
 
 def test_youtube_search_endpoint(
     client, db: Session, admin_headers: dict[str, str], monkeypatch
 ) -> None:
-    ArtistService.get_or_create_artist(db, "Daft Punk", youtube_channel_id=CHANNEL_ONE)
+    ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    )
     monkeypatch.setattr(
         youtube_service,
         "search_artists",
@@ -447,8 +449,8 @@ def test_youtube_import_requires_authentication(client, db: Session) -> None:
 def test_get_artist_songs_merges_channel_uploads_and_library(
     db: Session, monkeypatch
 ) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
     existing = SongModel(
         id="lib-song",
@@ -471,7 +473,10 @@ def test_get_artist_songs_merges_channel_uploads_and_library(
         ],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
 
     ids = [s["id"] for s in songs]
     assert ids == ["upload-1", "lib-song"]
@@ -481,8 +486,8 @@ def test_get_artist_songs_merges_channel_uploads_and_library(
 def test_get_artist_songs_falls_back_to_library_on_failure(
     db: Session, monkeypatch
 ) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
     existing = SongModel(
         id="lib-song",
@@ -497,17 +502,20 @@ def test_get_artist_songs_falls_back_to_library_on_failure(
     db.commit()
 
     def boom(*args, **kwargs):
-        raise RuntimeError
+        raise YouTubeError("offline")
 
     monkeypatch.setattr(youtube_service, "get_channel_uploads", boom)
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
     assert [s["id"] for s in songs] == ["lib-song"]
 
 
 def test_get_artist_albums_uses_channel_playlists(db: Session, monkeypatch) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
     monkeypatch.setattr(
         youtube_service,
@@ -531,7 +539,7 @@ def test_get_artist_albums_uses_channel_playlists(db: Session, monkeypatch) -> N
         ],
     )
 
-    result = ArtistService.get_artist_albums(db, artist.slug)
+    result = ArtistDiscographyService(db).get_artist_albums(artist.slug).model_dump()
 
     albums = {a["name"]: a for a in result["albums"]}
     assert set(albums) == {"Discovery", "Homework", "Singles"}
@@ -542,8 +550,8 @@ def test_get_artist_albums_uses_channel_playlists(db: Session, monkeypatch) -> N
 
 
 def test_get_artist_songs_filters_stale_tab_nav_rows(db: Session, monkeypatch) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Adele", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Adele", youtube_channel_id=CHANNEL_ONE
     )
     tab_row = SongModel(
         id=CHANNEL_ONE,
@@ -563,12 +571,15 @@ def test_get_artist_songs_filters_stale_tab_nav_rows(db: Session, monkeypatch) -
         lambda channel_id, limit=50: [_upload("video-1", "Hello")],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
     assert [s["id"] for s in songs] == ["video-1"]
 
 
 def test_get_artist_albums_plain_artist_groups_singles(db: Session) -> None:
-    artist = ArtistService.get_or_create_artist(db, "Radiohead")
+    artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
     song = SongModel(
         id="vid-1",
         title="Creep",
@@ -581,7 +592,7 @@ def test_get_artist_albums_plain_artist_groups_singles(db: Session) -> None:
     artist.songs.append(song)
     db.commit()
 
-    result = ArtistService.get_artist_albums(db, artist.slug)
+    result = ArtistDiscographyService(db).get_artist_albums(artist.slug).model_dump()
 
     assert len(result["albums"]) == 1
     assert result["albums"][0]["name"] == "Singles"
@@ -589,8 +600,8 @@ def test_get_artist_albums_plain_artist_groups_singles(db: Session) -> None:
 
 
 def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
 
     calls: list[str] = []
@@ -602,8 +613,14 @@ def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> No
         ),
     )
 
-    first = ArtistService.get_artist_songs(db, artist.slug)
-    second = ArtistService.get_artist_songs(db, artist.slug)
+    first = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
+    second = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
 
     assert [s["id"] for s in first] == ["upload-1"]
     assert first == second
@@ -616,8 +633,8 @@ def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> No
 def test_get_artist_songs_refetches_after_cache_expiry(
     db: Session, monkeypatch
 ) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
 
     def make_upload(video_id: str) -> dict:
@@ -629,7 +646,7 @@ def test_get_artist_songs_refetches_after_cache_expiry(
         lambda channel_id, limit=50: [make_upload("upload-1")],
     )
 
-    ArtistService.get_artist_songs(db, artist.slug)
+    [s.model_dump() for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)]
 
     artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).first()
     artist.channel_metadata = {
@@ -644,14 +661,17 @@ def test_get_artist_songs_refetches_after_cache_expiry(
         lambda channel_id, limit=50: [make_upload("upload-2")],
     )
 
-    songs = ArtistService.get_artist_songs(db, artist.slug)
+    songs = [
+        s.model_dump()
+        for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)
+    ]
 
     assert [s["id"] for s in songs] == ["upload-2"]
 
 
 def test_get_artist_albums_caches_channel_layout(db: Session, monkeypatch) -> None:
-    artist = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id=CHANNEL_ONE
+    artist = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
 
     playlist_calls: list[str] = []
@@ -676,8 +696,8 @@ def test_get_artist_albums_caches_channel_layout(db: Session, monkeypatch) -> No
         lambda channel_id, limit=50: [],
     )
 
-    first = ArtistService.get_artist_albums(db, artist.slug)
-    second = ArtistService.get_artist_albums(db, artist.slug)
+    first = ArtistDiscographyService(db).get_artist_albums(artist.slug).model_dump()
+    second = ArtistDiscographyService(db).get_artist_albums(artist.slug).model_dump()
 
     assert [a["name"] for a in first["albums"]] == ["Discovery"]
     assert first == second

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.features.admin.service import AdminService
 from app.features.artists.models import ArtistModel
-from app.features.artists.service import ArtistService
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.auth.service import AuthService
 from app.features.songs.models import SongModel
 from app.features.songs.schemas import Song
@@ -15,7 +15,7 @@ from app.features.users.models import UserModel, UserRole
 
 
 def make_artist(db: Session, name: str) -> ArtistModel:
-    return ArtistService.get_or_create_artist(db, name)
+    return ArtistCatalogService(db).get_or_create_artist(name)
 
 
 def make_song(db: Session, song_id: str, uploader: str) -> SongModel:
@@ -226,7 +226,9 @@ def test_resolve_channel_by_search(monkeypatch) -> None:
 
 def test_import_one_artist_already_exists(db: Session, monkeypatch) -> None:
     channel_id = "UC" + "a" * 22
-    ArtistService.get_or_create_artist(db, "Daft Punk", youtube_channel_id=channel_id)
+    ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id=channel_id
+    )
     db.commit()
     monkeypatch.setattr(
         "app.features.admin.service.SessionLocal",
@@ -260,12 +262,12 @@ def test_import_one_artist_imports(monkeypatch) -> None:
         lambda item: ("UCnew", "Daft Punk"),
     )
     monkeypatch.setattr(
-        "app.features.admin.service.YouTubeChannelService.find_by_channel_id",
-        lambda db, channel_id: None,
+        "app.features.admin.service.ArtistRepository.get_by_youtube_channel_id",
+        lambda self, channel_id: None,
     )
     monkeypatch.setattr(
         "app.features.admin.service.YouTubeArtistService.import_artist",
-        lambda db, data: {"slug": "daft-punk", "id": "x"},
+        lambda self, data: {"slug": "daft-punk", "id": "x"},
     )
 
     result = AdminService._import_one_artist("daft punk", thumbnail=None)

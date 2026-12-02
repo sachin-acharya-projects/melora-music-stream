@@ -1,7 +1,11 @@
+from datetime import UTC, datetime
+
 from sqlalchemy.orm import Session
 
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.artists.models import ArtistModel
-from app.features.artists.service import ArtistService
+from app.features.artists.schemas import ExternalArtistSuggestion
+from app.features.artists.suggestions import ArtistSuggestionService
 from app.features.history.models import ListeningHistoryModel
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
@@ -11,7 +15,7 @@ from app.features.songs.service import SongService
 
 
 def make_artist(db: Session, name: str) -> ArtistModel:
-    return ArtistService.get_or_create_artist(db, name)
+    return ArtistCatalogService(db).get_or_create_artist(name)
 
 
 def register_artist_via_plays(
@@ -127,7 +131,7 @@ def test_get_artist_by_slug(client, db: Session, auth_headers: dict[str, str]) -
         db,
         Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),
     )
-    ArtistService.sync_song_artists(db, db_song)
+    ArtistCatalogService(db).sync_song_artists(db_song)
 
     response = client.get("/api/v1/artists/radiohead", headers=auth_headers)
     assert response.status_code == 200
@@ -149,7 +153,7 @@ def test_get_artist_by_slug_falls_back_to_song_thumbnail(
             thumbnail="https://i.ytimg.com/vi/vid1/hqdefault.jpg",
         ),
     )
-    ArtistService.sync_song_artists(db, db_song)
+    ArtistCatalogService(db).sync_song_artists(db_song)
 
     response = client.get("/api/v1/artists/radiohead", headers=auth_headers)
     assert response.status_code == 200
@@ -172,7 +176,7 @@ def test_get_artist_by_slug_keeps_own_thumbnail(
             thumbnail="https://i.ytimg.com/vi/vid1/hqdefault.jpg",
         ),
     )
-    ArtistService.sync_song_artists(db, db_song)
+    ArtistCatalogService(db).sync_song_artists(db_song)
 
     response = client.get("/api/v1/artists/radiohead", headers=auth_headers)
     assert response.status_code == 200
@@ -191,7 +195,7 @@ def test_artist_songs(client, db: Session, auth_headers: dict[str, str]) -> None
         db,
         Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),
     )
-    ArtistService.sync_song_artists(db, db_song)
+    ArtistCatalogService(db).sync_song_artists(db_song)
 
     response = client.get("/api/v1/artists/radiohead/songs", headers=auth_headers)
     assert response.status_code == 200
@@ -222,8 +226,8 @@ def test_following_artists_search_and_source_filter(
     client, db: Session, auth_headers: dict[str, str]
 ) -> None:
     radiohead = make_artist(db, "Radiohead")
-    daft = ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id="UC" + "A" * 22
+    daft = ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id="UC" + "A" * 22
     )
     for artist in (radiohead, daft):
         client.post(f"/api/v1/artists/{artist.id}/follow", headers=auth_headers)
@@ -246,8 +250,8 @@ def test_list_artists_source_youtube(
     client, db: Session, auth_headers: dict[str, str]
 ) -> None:
     make_artist(db, "Radiohead")
-    ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id="UC" + "A" * 22
+    ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id="UC" + "A" * 22
     )
 
     response = client.get("/api/v1/artists/?source=youtube", headers=auth_headers)
@@ -262,8 +266,8 @@ def test_serialize_exposes_is_from_youtube(
 ) -> None:
     radiohead = make_artist(db, "Radiohead")
     client.post(f"/api/v1/artists/{radiohead.id}/follow", headers=auth_headers)
-    ArtistService.get_or_create_artist(
-        db, "Daft Punk", youtube_channel_id="UC" + "A" * 22
+    ArtistCatalogService(db).get_or_create_artist(
+        "Daft Punk", youtube_channel_id="UC" + "A" * 22
     )
 
     response = client.get("/api/v1/artists/", headers=auth_headers)
@@ -283,8 +287,8 @@ def test_featured_artists(
     auth_headers: dict[str, str],
     test_user,
 ) -> None:
-    popular = ArtistService.get_or_create_artist(
-        db, "Popular One", youtube_channel_id="UC" + "B" * 22
+    popular = ArtistCatalogService(db).get_or_create_artist(
+        "Popular One", youtube_channel_id="UC" + "B" * 22
     )
     popular.monthly_listeners = 1_000_000
     db.commit()
@@ -311,8 +315,8 @@ def test_featured_artists(
     db.commit()
     client.post(f"/api/v1/artists/{followed.id}/follow", headers=auth_headers)
 
-    ArtistService.get_or_create_artist(
-        db, "Recent One", youtube_channel_id="UC" + "C" * 22
+    ArtistCatalogService(db).get_or_create_artist(
+        "Recent One", youtube_channel_id="UC" + "C" * 22
     )
 
     response = client.get("/api/v1/artists/featured", headers=auth_headers)
@@ -465,7 +469,7 @@ def test_ytmusic_artist_content_served_from_store(
             db,
             Song(id=vid, title=title, uploader="YT Music Artist", thumbnail=""),
         )
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
 
     albums_response = client.get(
         f"/api/v1/artists/{db_artist.slug}/albums", headers=auth_headers
@@ -488,7 +492,7 @@ def test_featured_suggested_excludes_followed(
     client, db: Session, auth_headers: dict[str, str], test_user
 ) -> None:
     register_artist_via_plays(db, test_user.id, "Played Rock Band")
-    played = ArtistService.get_or_create_artist(db, "Played Rock Band")
+    played = ArtistCatalogService(db).get_or_create_artist("Played Rock Band")
     played.genres = ["Rock"]
     db.commit()
 
@@ -523,7 +527,7 @@ def test_artist_recently_played(
         db,
         Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),
     )
-    ArtistService.sync_song_artists(db, db_song)
+    ArtistCatalogService(db).sync_song_artists(db_song)
     HistoryService.record_listen(
         db,
         user_id=test_user.id,
@@ -552,3 +556,135 @@ def test_artist_recently_played_requires_auth(client, db: Session) -> None:
     make_artist(db, "Radiohead")
     response = client.get("/api/v1/artists/radiohead/recently-played")
     assert response.status_code == 401
+
+
+LIST_ITEM_KEYS = {
+    "id",
+    "name",
+    "slug",
+    "thumbnail_url",
+    "bio",
+    "genres",
+    "monthly_listeners",
+    "follower_count",
+    "is_following",
+    "is_enriched",
+    "entity_type",
+    "identity_status",
+    "identity_confidence",
+    "is_from_youtube",
+}
+
+
+def test_artist_detail_schedules_enrichment_in_background(
+    client, db: Session, auth_headers: dict[str, str], monkeypatch
+) -> None:
+    artist = make_artist(db, "Radiohead")
+    scheduled: list[str] = []
+    monkeypatch.setattr(
+        "app.features.artists.router.enrich_artist_in_background",
+        scheduled.append,
+    )
+
+    response = client.get("/api/v1/artists/radiohead", headers=auth_headers)
+
+    assert response.status_code == 200
+    data = response.json()
+    assert set(data) == LIST_ITEM_KEYS | {
+        "is_featured",
+        "is_published",
+        "more_info",
+        "songs",
+    }
+    assert data["is_enriched"] is False
+    assert scheduled == [artist.id]
+
+
+def test_artist_detail_skips_enrichment_when_already_enriched(
+    client, db: Session, auth_headers: dict[str, str], monkeypatch
+) -> None:
+    artist = make_artist(db, "Radiohead")
+    artist.enriched_at = datetime.now(UTC)
+    db.commit()
+    scheduled: list[str] = []
+    monkeypatch.setattr(
+        "app.features.artists.router.enrich_artist_in_background",
+        scheduled.append,
+    )
+
+    response = client.get("/api/v1/artists/radiohead", headers=auth_headers)
+
+    assert response.json()["is_enriched"] is True
+    assert scheduled == []
+
+
+def test_list_items_omit_unset_play_count_and_reason(
+    client, db: Session, auth_headers: dict[str, str]
+) -> None:
+    artist = make_artist(db, "Radiohead")
+    client.post(f"/api/v1/artists/{artist.id}/follow", headers=auth_headers)
+
+    listing = client.get("/api/v1/artists/", headers=auth_headers).json()
+    following = client.get("/api/v1/artists/following", headers=auth_headers).json()
+
+    assert set(listing) == {"total", "items"}
+    assert set(listing["items"][0]) == LIST_ITEM_KEYS
+    assert set(following[0]) == LIST_ITEM_KEYS
+
+
+def test_list_artists_search_treats_wildcards_literally(
+    client, db: Session, auth_headers: dict[str, str]
+) -> None:
+    for name in ("Radiohead", "100% Pure"):
+        artist = make_artist(db, name)
+        client.post(f"/api/v1/artists/{artist.id}/follow", headers=auth_headers)
+
+    response = client.get(
+        "/api/v1/artists/", params={"search": "%"}, headers=auth_headers
+    )
+
+    assert [a["name"] for a in response.json()["items"]] == ["100% Pure"]
+
+
+def test_external_suggestions_keep_their_json_shape(
+    client, auth_headers: dict[str, str], monkeypatch
+) -> None:
+    monkeypatch.setattr(
+        ArtistSuggestionService,
+        "_discover_related_artists",
+        lambda self, user_id: [
+            ExternalArtistSuggestion(
+                id="UCrelated",
+                name="Related Artist",
+                slug="related-artist",
+                thumbnail_url="http://big",
+                subscribers=1_420_000,
+                reason="Because you listen to Radiohead",
+            )
+        ],
+    )
+
+    response = client.get("/api/v1/artists/suggested", headers=auth_headers)
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "total": 1,
+        "items": [
+            {
+                "id": "UCrelated",
+                "name": "Related Artist",
+                "slug": "related-artist",
+                "thumbnail_url": "http://big",
+                "bio": None,
+                "genres": [],
+                "monthly_listeners": None,
+                "follower_count": 0,
+                "subscribers": 1_420_000,
+                "is_following": False,
+                "is_enriched": False,
+                "is_from_youtube": True,
+                "is_external": True,
+                "reason": "Because you listen to Radiohead",
+            }
+        ],
+    }

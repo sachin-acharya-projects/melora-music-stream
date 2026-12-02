@@ -12,10 +12,11 @@ from sqlalchemy import asc, desc, func, or_
 from app.core.config import resolve_avatar_url, settings
 from app.core.messages import Messages
 from app.db.session import SessionLocal
-from app.features.artists.channels import YouTubeChannelService
+from app.features.artists.catalog import ArtistCatalogService, serialize_artist
+from app.features.artists.channels import normalize_channel_id
 from app.features.artists.models import ArtistModel
+from app.features.artists.repository import ArtistRepository
 from app.features.artists.schemas import YouTubeArtistImport
-from app.features.artists.service import ArtistService
 from app.features.artists.youtube_import import YouTubeArtistService
 from app.features.auth.service import AuthService
 from app.features.history.models import ListeningHistoryModel
@@ -121,7 +122,7 @@ class AdminService:
         return {
             "total": total,
             "items": [
-                ArtistService.serialize(artist, current_user_id=None)
+                serialize_artist(artist, current_user_id=None).model_dump()
                 for artist in items
             ],
         }
@@ -143,7 +144,7 @@ class AdminService:
             artist.thumbnail_url = update.thumbnail_url
         db.commit()
         db.refresh(artist)
-        return ArtistService.serialize(artist, current_user_id=None)
+        return serialize_artist(artist, current_user_id=None).model_dump()
 
     @staticmethod
     def set_artist_featured(
@@ -153,7 +154,7 @@ class AdminService:
         artist.is_featured = featured
         db.commit()
         db.refresh(artist)
-        return ArtistService.serialize(artist, current_user_id=None)
+        return serialize_artist(artist, current_user_id=None).model_dump()
 
     @staticmethod
     def set_artist_published(
@@ -163,7 +164,7 @@ class AdminService:
         artist.is_published = published
         db.commit()
         db.refresh(artist)
-        return ArtistService.serialize(artist, current_user_id=None)
+        return serialize_artist(artist, current_user_id=None).model_dump()
 
     @staticmethod
     def delete_artist(db: Session, artist_id: str) -> dict[str, Any]:
@@ -203,7 +204,7 @@ class AdminService:
                     "status": "failed",
                     "message": "Could not resolve the artist on YouTube",
                 }
-            existing = YouTubeChannelService.find_by_channel_id(db, channel_id)
+            existing = ArtistRepository(db).get_by_youtube_channel_id(channel_id)
             if existing is not None:
                 return {
                     "input": item,
@@ -211,8 +212,7 @@ class AdminService:
                     "name": existing.name,
                     "channel_id": channel_id,
                 }
-            YouTubeArtistService.import_artist(
-                db,
+            YouTubeArtistService(db).import_artist(
                 YouTubeArtistImport(
                     channel_id=channel_id, name=name, thumbnail=thumbnail
                 ),
@@ -237,7 +237,7 @@ class AdminService:
         if not text:
             return None, ""
 
-        channel_id = YouTubeChannelService.normalize_channel_id(text)
+        channel_id = normalize_channel_id(text)
         if channel_id:
             name = ""
             try:
@@ -343,7 +343,7 @@ class AdminService:
                 duration=data_item.get("duration") or 0,
             ),
         )
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
         db.refresh(db_song)
         return {**SongService.serialize(db_song), "imported": True}
 
@@ -451,7 +451,7 @@ class AdminService:
                         duration=item.get("duration") or 0,
                     ),
                 )
-                ArtistService.sync_song_artists(db, db_song)
+                ArtistCatalogService(db).sync_song_artists(db_song)
                 imported += 1
             except Exception:
                 db.rollback()

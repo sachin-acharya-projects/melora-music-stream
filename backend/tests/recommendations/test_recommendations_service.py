@@ -4,7 +4,7 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from app.features.artists.service import ArtistService
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
 from app.features.recommendations.moods import MOODS
@@ -109,13 +109,13 @@ class TestGetUserSeeds:
         test_user.favorite_genres = ["Rock", "jazz"]
         db.commit()
 
-        artist = ArtistService.get_or_create_artist(db, "Radiohead")
+        artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
         artist.genres = ["rock", "alternative"]
         db.commit()
         db_song = SongService.upsert_song(
             db, Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail="")
         )
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
         record(db, test_user.id, "vid1", "Radiohead", 60)
 
         seeds = RecommendationsService.get_user_seeds(db, test_user)
@@ -258,7 +258,7 @@ class TestGetRadioSongs:
         assert ids == {"pop-1", "curated-1"}
 
     def test_artist_seed(self, db: Session, test_user: UserModel) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead")
+        ArtistCatalogService(db).get_or_create_artist("Radiohead")
 
         result = RecommendationsService.get_radio_songs(
             db,
@@ -271,7 +271,7 @@ class TestGetRadioSongs:
         assert len(result["songs"]) == 3
 
     def test_excludes_recently_played(self, db: Session, test_user: UserModel) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead")
+        ArtistCatalogService(db).get_or_create_artist("Radiohead")
         record(db, test_user.id, "vid2", "Radiohead", 60)
 
         result = RecommendationsService.get_radio_songs(

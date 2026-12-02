@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.artists.models import ArtistModel
-from app.features.artists.service import ArtistService
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
 from app.features.songs.schemas import Song
@@ -11,7 +11,7 @@ from app.features.users.models import UserModel
 
 
 def make_artist(db: Session, name: str, genres: list[str]) -> ArtistModel:
-    artist = ArtistService.get_or_create_artist(db, name)
+    artist = ArtistCatalogService(db).get_or_create_artist(name)
     artist.genres = genres
     db.commit()
     return artist
@@ -36,7 +36,7 @@ class TestStatsService:
         db_song = SongService.upsert_song(
             db, Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail="")
         )
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
 
         record(db, test_user.id, "vid1", "Radiohead", 60)
         record(db, test_user.id, "vid1", "Radiohead", 30)
@@ -110,7 +110,7 @@ class TestStatsService:
         db_song = SongService.upsert_song(
             db, Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail="")
         )
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
         record(db, test_user.id, "vid1", "Radiohead", 60)
         record(db, test_user.id, "vid1", "Radiohead", 60)
 

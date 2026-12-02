@@ -26,8 +26,8 @@ if TYPE_CHECKING:
 
 from app.core.config import settings
 from app.core.messages import Messages
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.artists.models import ArtistModel
-from app.features.artists.service import ArtistService
 from app.features.history.models import ListeningHistoryModel
 from app.features.recommendations.moods import MOODS
 from app.features.songs.service import SongService
@@ -213,8 +213,8 @@ def _user_suggestion_seeds(
 
     user = db.query(UserModel).filter(UserModel.id == user_id).first()
     if user is not None:
-        for artist in ArtistService.get_following_artists(db, user)[:2]:
-            name = artist.get("name")
+        for artist in ArtistCatalogService(db).get_following_artists(user)[:2]:
+            name = artist.name
             if name and name not in seeds:
                 seeds.append(name)
     return seeds

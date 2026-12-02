@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.messages import Messages
-from app.features.artists.service import ArtistService
+from app.features.artists.catalog import ArtistCatalogService
 from app.features.history.models import ListeningHistoryModel
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.songs.models import SongModel
@@ -33,8 +33,8 @@ class HistoryService:
         db.commit()
         db.refresh(entry)
 
-        ArtistService.register_artist_if_threshold_reached(
-            db, song=db_song, user_id=user_id
+        ArtistCatalogService(db).register_artist_if_threshold_reached(
+            song=db_song, user_id=user_id
         )
 
         return HistoryService._serialize_entry(db, entry)

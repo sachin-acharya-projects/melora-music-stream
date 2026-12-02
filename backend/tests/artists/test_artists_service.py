@@ -3,23 +3,27 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.orm import Session
 
+from app.features.artists.catalog import ArtistCatalogService, serialize_artist
+from app.features.artists.discography import ArtistDiscographyService
 from app.features.artists.enrichment import ArtistEnricher
-from app.features.artists.service import ArtistService
+from app.features.artists.follow import ArtistFollowService
+from app.features.artists.identity import ArtistIdentityService
+from app.features.artists.suggestions import ArtistSuggestionService
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
 from app.features.songs.models import SongModel
 from app.features.songs.schemas import Song
 from app.features.songs.service import SongService
+from app.features.stats.schemas import NamedPlays
 from app.features.stats.service import StatsService
 from app.features.users.models import UserModel
 from app.integrations.ytmusic.client import ytmusic_service
 
-# The autouse conftest fixture stubs ArtistService._discover_related_artists so
-# featured/suggested endpoints stay offline. Capture the real implementation at
-# import time (before fixtures run) for the focused test below.
-_REAL_DISCOVER_RELATED_ARTISTS = ArtistService.__dict__[
-    "_discover_related_artists"
-].__func__
+# The autouse conftest fixture stubs
+# ArtistSuggestionService._discover_related_artists so featured/suggested
+# endpoints stay offline. Capture the real implementation at import time
+# (before fixtures run) for the focused test below.
+_REAL_DISCOVER_RELATED_ARTISTS = ArtistSuggestionService._discover_related_artists
 
 
 def make_song(db: Session, song_id: str, uploader: str) -> SongModel:
@@ -29,44 +33,44 @@ def make_song(db: Session, song_id: str, uploader: str) -> SongModel:
 
 class TestGetOrCreateArtist:
     def test_creates_and_reuses(self, db: Session) -> None:
-        artist = ArtistService.get_or_create_artist(db, "  Radiohead  ")
+        artist = ArtistCatalogService(db).get_or_create_artist("  Radiohead  ")
         assert artist.name == "Radiohead"
         assert artist.slug == "radiohead"
 
-        again = ArtistService.get_or_create_artist(db, "radiohead")
+        again = ArtistCatalogService(db).get_or_create_artist("radiohead")
         assert again.id == artist.id
 
     def test_slug_collision_gets_suffix(self, db: Session) -> None:
-        first = ArtistService.get_or_create_artist(db, "AC/DC")
-        second = ArtistService.get_or_create_artist(db, "Ac Dc")
+        first = ArtistCatalogService(db).get_or_create_artist("AC/DC")
+        second = ArtistCatalogService(db).get_or_create_artist("Ac Dc")
         assert first.id != second.id
         assert second.slug.startswith("ac-dc-")
 
     def test_empty_name_rejected(self, db: Session) -> None:
         with pytest.raises(Exception) as exc_info:
-            ArtistService.get_or_create_artist(db, "   ")
+            ArtistCatalogService(db).get_or_create_artist("   ")
         assert exc_info.value.status_code == 400
 
 
 class TestSyncSongArtists:
     def test_links_split_artists(self, db: Session) -> None:
         db_song = make_song(db, "song1", "Artist One feat. Artist Two")
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
 
         names = sorted(a.name for a in db_song.artists)
         assert names == ["Artist One", "Artist Two"]
 
     def test_idempotent(self, db: Session) -> None:
         db_song = make_song(db, "song2", "Solo Artist")
-        ArtistService.sync_song_artists(db, db_song)
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
         assert len(db_song.artists) == 1
 
 
 class TestArtistSerialization:
     def test_serialize(self, db: Session, test_user: UserModel) -> None:
-        artist = ArtistService.get_or_create_artist(db, "Radiohead")
-        result = ArtistService.serialize(artist, current_user_id=test_user.id)
+        artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        result = serialize_artist(artist, current_user_id=test_user.id).model_dump()
         assert result["name"] == "Radiohead"
         assert result["slug"] == "radiohead"
         assert result["is_following"] is False
@@ -74,7 +78,7 @@ class TestArtistSerialization:
         assert result["more_info"] is None
 
     def test_serialize_more_info(self, db: Session, test_user: UserModel) -> None:
-        artist = ArtistService.get_or_create_artist(db, "Radiohead")
+        artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
         artist.bio = "British rock band"
         artist.channel_metadata = {
             "subscribers": 4_000_000,
@@ -89,7 +93,7 @@ class TestArtistSerialization:
         }
         db.commit()
 
-        result = ArtistService.serialize(artist, current_user_id=test_user.id)
+        result = serialize_artist(artist, current_user_id=test_user.id).model_dump()
 
         assert result["more_info"]["subscribers"] == 4_000_000
         assert result["more_info"]["video_count"] == 60
@@ -99,64 +103,85 @@ class TestArtistSerialization:
 
 class TestToggleFollow:
     def test_follow_and_unfollow(self, db: Session, test_user: UserModel) -> None:
-        artist = ArtistService.get_or_create_artist(db, "Radiohead")
+        artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
 
-        result = ArtistService.toggle_follow(db, artist_id=artist.id, user=test_user)
-        assert result == {"is_following": True, "follower_count": 1}
+        result = ArtistFollowService(db).toggle_follow(
+            artist_id=artist.id, user=test_user
+        )
+        assert result.model_dump() == {"is_following": True, "follower_count": 1}
 
-        result = ArtistService.toggle_follow(db, artist_id=artist.id, user=test_user)
-        assert result == {"is_following": False, "follower_count": 0}
+        result = ArtistFollowService(db).toggle_follow(
+            artist_id=artist.id, user=test_user
+        )
+        assert result.model_dump() == {"is_following": False, "follower_count": 0}
 
     def test_following_list(self, db: Session, test_user: UserModel) -> None:
-        followed = ArtistService.get_or_create_artist(db, "Radiohead")
-        not_followed = ArtistService.get_or_create_artist(db, "Coldplay")
-        ArtistService.toggle_follow(db, artist_id=followed.id, user=test_user)
+        followed = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        not_followed = ArtistCatalogService(db).get_or_create_artist("Coldplay")
+        ArtistFollowService(db).toggle_follow(artist_id=followed.id, user=test_user)
 
-        result = ArtistService.get_following_artists(db, test_user)
-        assert [a["slug"] for a in result] == ["radiohead"]
-        assert all(a["is_following"] for a in result)
+        result = ArtistCatalogService(db).get_following_artists(test_user)
+        assert [a.slug for a in result] == ["radiohead"]
+        assert all(a.is_following for a in result)
         assert not_followed.name
 
 
 class TestArtistQueries:
     def test_get_all_artists(self, db: Session, test_user: UserModel) -> None:
-        radiohead = ArtistService.get_or_create_artist(db, "Radiohead")
-        coldplay = ArtistService.get_or_create_artist(db, "Coldplay")
-        ArtistService.toggle_follow(db, artist_id=radiohead.id, user=test_user)
-        ArtistService.toggle_follow(db, artist_id=coldplay.id, user=test_user)
+        radiohead = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        coldplay = ArtistCatalogService(db).get_or_create_artist("Coldplay")
+        ArtistFollowService(db).toggle_follow(artist_id=radiohead.id, user=test_user)
+        ArtistFollowService(db).toggle_follow(artist_id=coldplay.id, user=test_user)
 
-        result = ArtistService.get_all_artists(
-            db, test_user, sort_by="name", order="asc"
+        result = ArtistCatalogService(db).get_all_artists(
+            test_user, sort_by="name", order="asc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Coldplay", "Radiohead"]
+        assert result.total == 2
+        assert [a.name for a in result.items] == ["Coldplay", "Radiohead"]
 
-        search = ArtistService.get_all_artists(db, test_user, search="radio")
-        assert search["total"] == 1
+        search = ArtistCatalogService(db).get_all_artists(test_user, search="radio")
+        assert search.total == 1
+
+    def test_get_all_artists_search_escapes_like_wildcards(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        radiohead = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        percent = ArtistCatalogService(db).get_or_create_artist("100% Pure")
+        for artist in (radiohead, percent):
+            ArtistFollowService(db).toggle_follow(artist_id=artist.id, user=test_user)
+        catalog = ArtistCatalogService(db)
+
+        assert [
+            a.name for a in catalog.get_all_artists(test_user, search="%").items
+        ] == ["100% Pure"]
+        assert catalog.get_all_artists(test_user, search="_").total == 0
+        assert [
+            a.name for a in catalog.get_following_artists(test_user, search="%")
+        ] == ["100% Pure"]
 
     def test_get_all_artists_sorted_by_created_at(
         self, db: Session, test_user: UserModel
     ) -> None:
-        radiohead = ArtistService.get_or_create_artist(db, "Radiohead")
-        coldplay = ArtistService.get_or_create_artist(db, "Coldplay")
+        radiohead = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        coldplay = ArtistCatalogService(db).get_or_create_artist("Coldplay")
 
         radiohead.created_at = datetime.now(UTC) - timedelta(days=2)
         coldplay.created_at = datetime.now(UTC) - timedelta(days=1)
         db.commit()
-        ArtistService.toggle_follow(db, artist_id=radiohead.id, user=test_user)
-        ArtistService.toggle_follow(db, artist_id=coldplay.id, user=test_user)
+        ArtistFollowService(db).toggle_follow(artist_id=radiohead.id, user=test_user)
+        ArtistFollowService(db).toggle_follow(artist_id=coldplay.id, user=test_user)
 
-        result = ArtistService.get_all_artists(
-            db, test_user, sort_by="created_at", order="desc"
+        result = ArtistCatalogService(db).get_all_artists(
+            test_user, sort_by="created_at", order="desc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Coldplay", "Radiohead"]
+        assert result.total == 2
+        assert [a.name for a in result.items] == ["Coldplay", "Radiohead"]
 
     def test_get_all_artists_sorted_by_plays(
         self, db: Session, test_user: UserModel
     ) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead").genres = ["rock"]
-        ArtistService.get_or_create_artist(db, "Coldplay").genres = ["rock"]
+        ArtistCatalogService(db).get_or_create_artist("Radiohead").genres = ["rock"]
+        ArtistCatalogService(db).get_or_create_artist("Coldplay").genres = ["rock"]
         db.commit()
 
         def play(song_id: str, uploader: str, times: int) -> None:
@@ -177,56 +202,91 @@ class TestArtistQueries:
         play("vid1", "Radiohead", 4)
         play("vid2", "Coldplay", 3)
 
-        result = ArtistService.get_all_artists(
-            db, test_user, sort_by="plays", order="desc"
+        result = ArtistCatalogService(db).get_all_artists(
+            test_user, sort_by="plays", order="desc"
         )
-        assert result["total"] == 2
-        assert [a["name"] for a in result["items"]] == ["Radiohead", "Coldplay"]
-        assert result["items"][0]["play_count"] == 4
+        assert result.total == 2
+        assert [a.name for a in result.items] == ["Radiohead", "Coldplay"]
+        assert result.items[0].play_count == 4
 
-        asc = ArtistService.get_all_artists(db, test_user, sort_by="plays", order="asc")
-        assert [a["name"] for a in asc["items"]] == ["Coldplay", "Radiohead"]
+        asc = ArtistCatalogService(db).get_all_artists(
+            test_user, sort_by="plays", order="asc"
+        )
+        assert [a.name for a in asc.items] == ["Coldplay", "Radiohead"]
 
     def test_get_artist_by_slug_with_songs(
         self, db: Session, test_user: UserModel
     ) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead")
+        ArtistCatalogService(db).get_or_create_artist("Radiohead")
         db_song = make_song(db, "song1", "Radiohead")
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
 
-        result = ArtistService.get_artist_by_slug(db, "radiohead", test_user)
-        assert result["name"] == "Radiohead"
-        assert [s["id"] for s in result["songs"]] == ["song1"]
+        result = ArtistCatalogService(db).get_artist_by_slug("radiohead", test_user)
+        assert result.name == "Radiohead"
+        assert [s.id for s in result.songs] == ["song1"]
 
     def test_get_artist_not_found(self, db: Session) -> None:
         with pytest.raises(Exception) as exc_info:
-            ArtistService.get_artist_by_slug(db, "nope", None)
+            ArtistCatalogService(db).get_artist_by_slug("nope", None)
         assert exc_info.value.status_code == 404
 
     def test_get_artist_by_slug_skips_sync_enrichment(
         self, db: Session, monkeypatch
     ) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead")
+        ArtistCatalogService(db).get_or_create_artist("Radiohead")
 
         def boom(*args, **kwargs):
             raise RuntimeError
 
         monkeypatch.setattr(ArtistEnricher, "enrich", boom)
 
-        result = ArtistService.get_artist_by_slug(db, "radiohead", None, enrich=False)
-        assert result["name"] == "Radiohead"
+        # MusicBrainz enrichment never runs in the request path any more: the
+        # router schedules it as a background task instead.
+        result = ArtistCatalogService(db).get_artist_by_slug("radiohead", None)
+        assert result.name == "Radiohead"
+        assert result.is_enriched is False
 
         with pytest.raises(RuntimeError):
-            ArtistService.get_artist_by_slug(db, "radiohead", None)
+            ArtistIdentityService(db).enrich_artist(result.id)
+
+    def test_enrich_artist_applies_musicbrainz_identity(
+        self, db: Session, monkeypatch
+    ) -> None:
+        artist = ArtistCatalogService(db).get_or_create_artist("Radiohead")
+        monkeypatch.setattr(
+            ArtistEnricher,
+            "enrich",
+            staticmethod(
+                lambda name: {
+                    "external_ids": {"musicbrainz_id": "mbid-1"},
+                    "identity": {
+                        "entity_type": "group",
+                        "status": "verified",
+                        "confidence": 1.0,
+                        "source": "musicbrainz",
+                    },
+                    "genres": ["rock"],
+                }
+            ),
+        )
+
+        result = ArtistIdentityService(db).enrich_artist(artist.id)
+
+        assert result.is_enriched is True
+        assert result.entity_type == "group"
+        assert result.genres == ["rock"]
+        assert serialize_artist(artist, current_user_id=None).identity_status == (
+            "verified"
+        )
 
     def test_albums_grouped(self, db: Session) -> None:
-        ArtistService.get_or_create_artist(db, "Radiohead")
+        ArtistCatalogService(db).get_or_create_artist("Radiohead")
         db_song = make_song(db, "song1", "Radiohead")
-        ArtistService.sync_song_artists(db, db_song)
+        ArtistCatalogService(db).sync_song_artists(db_song)
 
-        result = ArtistService.get_artist_albums(db, "radiohead")
-        assert result["albums"][0]["name"] == "Singles"
-        assert len(result["albums"][0]["songs"]) == 1
+        result = ArtistDiscographyService(db).get_artist_albums("radiohead")
+        assert result.albums[0].name == "Singles"
+        assert len(result.albums[0].songs) == 1
 
 
 def test_discover_related_artists_reports_subscribers_not_followers(
@@ -257,19 +317,20 @@ def test_discover_related_artists_reports_subscribers_not_followers(
     monkeypatch.setattr(
         StatsService,
         "get_top_artists",
-        lambda db, *, user_id, limit: [{"name": "Played Artist", "plays": 5}],
+        lambda self, *, user_id, limit: [NamedPlays(name="Played Artist", plays=5)],
     )
     monkeypatch.setattr(
-        ArtistService,
+        ArtistSuggestionService,
         "_discover_related_artists",
         _REAL_DISCOVER_RELATED_ARTISTS,
     )
 
-    items = ArtistService._discover_related_artists(db, "user-1")
+    items = ArtistSuggestionService(db)._discover_related_artists("user-1")
 
     assert len(items) == 1
-    item = items[0]
+    item = items[0].model_dump()
     assert item["name"] == "Related Artist"
     assert item["is_external"] is True
     assert item["subscribers"] == 1_420_000
     assert item["follower_count"] == 0
+    assert item["reason"] == "Because you listen to Played Artist"

@@ -1,17 +1,28 @@
+"""Search YouTube channels and import them as artists."""
+
 from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING, Any
 
-from fastapi import HTTPException
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
+from app.core.exceptions import BadRequestError, UpstreamError
 from app.core.messages import Messages
-from app.features.artists.channels import YouTubeChannelService
-from app.features.artists.service import ArtistService
+from app.core.pagination import Page
+from app.features.artists.catalog import ArtistCatalogService
+from app.features.artists.channels import normalize_channel_id
+from app.features.artists.discography import ArtistDiscographyService
+from app.features.artists.repository import ArtistRepository
+from app.features.artists.schemas import (
+    YouTubeArtistImportResult,
+    YouTubeChannelResult,
+)
 from app.features.songs.schemas import Song
 from app.features.songs.service import SongService
-from app.integrations.youtube.ytdlp import youtube_service
+from app.integrations.youtube.ytdlp import YouTubeError, YoutubeService, youtube_service
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -21,52 +32,74 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+class InvalidChannelIdError(BadRequestError):
+    default_detail = Messages.INVALID_YOUTUBE_CHANNEL_ID
+
+
 class YouTubeArtistService:
     """Search and import YouTube channels as artists."""
 
-    @staticmethod
-    def search(
-        db: Session, *, query: str, limit: int = settings.ARTIST_SEARCH_LIMIT
-    ) -> dict[str, Any]:
-        channels = youtube_service.search_artists(query, limit=limit)
-        items = []
-        for channel in channels:
-            channel_id = channel["channel_id"]
-            items.append(
-                {
-                    "channel_id": channel_id,
-                    "name": channel["name"],
-                    "thumbnail": channel["thumbnail"],
-                    "subscribers": channel["subscribers"],
-                    "url": channel["url"],
-                    "is_in_library": (
-                        (
-                            library_artist := YouTubeChannelService.find_by_channel_id(
-                                db, channel_id
-                            )
-                        )
-                        is not None
-                    ),
-                    "artist_slug": library_artist.slug if library_artist else None,
-                }
-            )
-        return {"total": len(items), "items": items}
-
-    @staticmethod
-    def import_artist(db: Session, data: YouTubeArtistImport) -> dict[str, Any]:
-        channel_id = YouTubeChannelService.normalize_channel_id(data.channel_id)
-        if not channel_id:
-            raise HTTPException(
-                status_code=400, detail=Messages.INVALID_YOUTUBE_CHANNEL_ID
-            )
-
-        db_artist = ArtistService.get_or_create_artist(
-            db, data.name, youtube_channel_id=channel_id
+    def __init__(
+        self,
+        db: Session,
+        *,
+        repository: ArtistRepository | None = None,
+        catalog: ArtistCatalogService | None = None,
+        discography: ArtistDiscographyService | None = None,
+        songs: SongService | None = None,
+        youtube: YoutubeService = youtube_service,
+    ) -> None:
+        self.db = db
+        self.artists = repository or ArtistRepository(db)
+        self.catalog = catalog or ArtistCatalogService(db, repository=self.artists)
+        self.songs = songs or SongService(db)
+        self.youtube = youtube
+        self.discography = discography or ArtistDiscographyService(
+            db,
+            repository=self.artists,
+            catalog=self.catalog,
+            youtube=youtube,
+            songs=self.songs,
         )
 
+    def search(
+        self, *, query: str, limit: int = settings.ARTIST_SEARCH_LIMIT
+    ) -> Page[YouTubeChannelResult]:
         try:
-            metadata = youtube_service.get_channel_metadata(channel_id)
-        except Exception:
+            channels = self.youtube.search_artists(query, limit=limit)
+        except YouTubeError:
+            logger.warning("YouTube artist search failed for %r", query, exc_info=True)
+            raise UpstreamError from None
+        items: list[YouTubeChannelResult] = []
+        for channel in channels:
+            channel_id = channel["channel_id"]
+            library_artist = self.artists.get_by_youtube_channel_id(channel_id)
+            items.append(
+                YouTubeChannelResult(
+                    channel_id=channel_id,
+                    name=channel["name"],
+                    thumbnail=channel["thumbnail"],
+                    subscribers=channel["subscribers"],
+                    url=channel["url"],
+                    is_in_library=library_artist is not None,
+                    artist_slug=library_artist.slug if library_artist else None,
+                )
+            )
+        return Page(total=len(items), items=items)
+
+    def import_artist(self, data: YouTubeArtistImport) -> YouTubeArtistImportResult:
+        channel_id = normalize_channel_id(data.channel_id)
+        if not channel_id:
+            raise InvalidChannelIdError
+
+        db_artist = self.catalog.get_or_create_artist(
+            data.name, youtube_channel_id=channel_id
+        )
+
+        metadata: dict[str, Any]
+        try:
+            metadata = self.youtube.get_channel_metadata(channel_id)
+        except YouTubeError:
             logger.warning(
                 "Failed to resolve channel metadata for %s", channel_id, exc_info=True
             )
@@ -93,31 +126,31 @@ class YouTubeArtistService:
                 "links": metadata.get("links") or [],
             }
 
-        db.commit()
+        self.db.commit()
 
         try:
-            songs = youtube_service.get_channel_uploads(
+            uploads = self.youtube.get_channel_uploads(
                 channel_id, limit=settings.ARTIST_CHANNEL_SONG_LIMIT
             )
-        except Exception:
+        except YouTubeError:
             logger.warning(
                 "Failed to fetch channel songs for %s", channel_id, exc_info=True
             )
-            songs = []
+            uploads = []
 
-        for song in songs:
+        for upload in uploads:
             try:
-                db_song = SongService.upsert_song(db, Song(**song))
-                ArtistService.sync_song_artists(db, db_song)
-            except Exception:
-                db.rollback()
+                db_song = self.songs.upsert(Song(**upload))
+                self.catalog.sync_song_artists(db_song)
+            except (ValidationError, SQLAlchemyError):
+                self.db.rollback()
                 logger.warning(
-                    "Failed to upsert channel song %r", song.get("id"), exc_info=True
+                    "Failed to upsert channel song %r", upload.get("id"), exc_info=True
                 )
 
         # Resolve the separate YouTube Music artist identity. If there is no
         # exact music-artist match, retain the channel uploads imported above.
-        ArtistService.ensure_ytmusic_catalogue(db, db_artist)
+        self.discography.ensure_ytmusic_catalogue(db_artist)
 
-        db.refresh(db_artist)
-        return {"slug": db_artist.slug, "id": db_artist.id}
+        self.db.refresh(db_artist)
+        return YouTubeArtistImportResult(slug=db_artist.slug, id=db_artist.id)

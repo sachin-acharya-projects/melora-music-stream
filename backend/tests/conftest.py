@@ -16,7 +16,10 @@ os.environ.setdefault("ENABLE_BUGREPORTER", "true")
 from app.core.rate_limit import rate_limiter
 from app.db.base import Base
 from app.db.session import get_db
-from app.features.artists.service import _SUGGESTIONS_CACHE, ArtistService
+from app.features.artists.suggestions import (
+    _SUGGESTIONS_CACHE,
+    ArtistSuggestionService,
+)
 from app.features.auth.service import AuthService
 from app.features.stats.genres import GenreService
 from app.features.users.models import UserModel, UserRole
@@ -156,9 +159,9 @@ def offline_artist_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
     """Disable network discovery so featured suggestions fall back to the
     deterministic genre-based path during tests."""
     monkeypatch.setattr(
-        ArtistService,
+        ArtistSuggestionService,
         "_discover_related_artists",
-        lambda db, user_id: [],
+        lambda self, user_id: [],
     )
 
 
