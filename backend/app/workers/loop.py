@@ -36,7 +36,7 @@ def run_periodic(
         more = False
         try:
             more = cycle()
-        except Exception:
+        except Exception:  # boundary: one failing cycle must not kill the worker
             logger.exception("Worker %s cycle failed", name)
         stop.wait(BUSY_DELAY_SECONDS if more else interval_seconds)
     logger.info("Worker %s stopped", name)

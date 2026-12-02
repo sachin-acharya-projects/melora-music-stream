@@ -189,7 +189,7 @@ class YoutubeService:
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info = YoutubeService._extract(ydl, url, operation="channel_metadata")
-        except Exception:
+        except YouTubeError:
             logger.warning(
                 "Failed to resolve channel metadata for %s", channel_id, exc_info=True
             )
