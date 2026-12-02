@@ -21,6 +21,12 @@ from app.main import app
 from app.services.artist import _SUGGESTIONS_CACHE, ArtistService
 from app.services.auth import AuthService
 from app.services.genres import GenreService
+from tests.fake_redis import FakeRedis
+
+# Swap the real connection for an in-memory fake *before* any test runs, so the
+# suite can never read from or flush the Redis configured via REDIS_URL.
+_FAKE_REDIS = FakeRedis()
+get_redis()._client = _FAKE_REDIS  # type: ignore[assignment]  # noqa: SLF001
 
 
 @pytest.fixture(name="db")
@@ -115,14 +121,12 @@ def clear_artist_suggestions_cache() -> None:
 def clear_cache_layers() -> None:
     """Reset the shared cache tiers and rate limiter between tests.
 
-    The memory tier is process-local, but Redis is shared and persistent (long
-    TTLs), so a value cached by one test would otherwise leak into the next
-    test and even into the next test run. Flushing it here keeps every test
-    deterministic and independent of local Redis state.
+    Redis is replaced by an in-memory fake for the whole suite (see above), so
+    flushing it here only clears test state and never touches a real server.
     """
     memory_cache.clear()
     rate_limiter.clear()
-    get_redis().invalidate_pattern("*")
+    _FAKE_REDIS.flushall()
 
 
 @pytest.fixture(autouse=True)

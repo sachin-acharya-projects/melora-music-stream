@@ -129,4 +129,5 @@ skips = ["B101"]                          # B101: use of assert is common in Fas
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 python_files = ["test_*.py"]
