@@ -4,7 +4,20 @@ import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
 import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
+import jsxA11y from "eslint-plugin-jsx-a11y"
 import { readdirSync } from "node:fs"
+
+// Temporarily "warn" while the codebase is migrated; flipped to "error" once clean.
+const A11Y_SEVERITY = "warn"
+
+function withSeverity(rules, severity) {
+    return Object.fromEntries(
+        Object.entries(rules).map(([name, value]) => [
+            name,
+            Array.isArray(value) ? [severity, ...value.slice(1)] : value === "off" ? "off" : severity,
+        ]),
+    )
+}
 
 const FEATURES = readdirSync(new URL("./src/features", import.meta.url), {
     withFileTypes: true,
@@ -71,6 +84,11 @@ export default defineConfig([
             ecmaVersion: 2020,
             globals: globals.browser,
         },
+    },
+    {
+        files: ["**/*.tsx"],
+        ...jsxA11y.flatConfigs.recommended,
+        rules: withSeverity(jsxA11y.flatConfigs.recommended.rules, A11Y_SEVERITY),
     },
     ...boundaries,
 ])
