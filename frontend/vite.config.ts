@@ -54,7 +54,9 @@ export default defineConfig({
     ],
     resolve: {
         alias: {
-            "@": path.resolve("./src"),
+            "@/app": path.resolve("./src/app"),
+            "@/features": path.resolve("./src/features"),
+            "@/shared": path.resolve("./src/shared"),
         },
     },
     server: {
