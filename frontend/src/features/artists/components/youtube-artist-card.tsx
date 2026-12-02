@@ -1,5 +1,5 @@
-import { formatCount } from "@/shared/lib/utils"
-import { type YouTubeArtist } from "@/shared/types"
+import { formatCount } from "@/shared/lib/format"
+import type { YouTubeArtist } from "@/features/artists/types"
 import { Check, Loader2, Play, Youtube } from "lucide-react"
 
 interface YouTubeArtistCardProps {

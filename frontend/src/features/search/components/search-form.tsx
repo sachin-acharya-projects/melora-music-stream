@@ -69,7 +69,7 @@ export function SearchForm({
                     <button
                         type='submit'
                         disabled={isLoading}
-                        className='bg-secondary text-primary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
+                        className='bg-secondary flex text-neutral-900 dark:text-neutral-300 h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
                         title='Search'
                         aria-label='Search'
                     >
@@ -83,7 +83,7 @@ export function SearchForm({
                             type='button'
                             onClick={onRefresh}
                             disabled={isRefreshing}
-                            className='bg-secondary text-primary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
+                            className='bg-secondary flex text-neutral-900 dark:text-neutral-300 h-13 w-13 cursor-pointer items-center justify-center rounded-lg border disabled:opacity-50'
                             title='Refresh results'
                             aria-label='Refresh results'
                         >

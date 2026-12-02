@@ -1,4 +1,4 @@
-import { type Artist } from "@/shared/types"
+import type { Artist } from "@/shared/types"
 import { Link } from "react-router-dom"
 import { ArtistCard } from "@/features/artists/components/artist-card"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"

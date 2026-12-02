@@ -1,8 +1,8 @@
-import { apiService } from "@/features/player/api"
+import { playerApi } from "@/features/player/api"
 import { playlistService } from "@/features/playlists/api"
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { type PlayerState } from "@/features/player/types"
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 
 export const MAX_RECENT = 50
 
@@ -19,7 +19,7 @@ function toWireSong(song: Song): Song {
 
 export async function syncPlayerState(state: PlayerState): Promise<void> {
     const { currentSong, playlist, lastPlaylistId, recentSongs } = state
-    await apiService.updateState({
+    await playerApi.updateState({
         last_song_id: currentSong?.id || null,
         current_queue: playlist.map(toWireSong),
         last_playlist_id: lastPlaylistId,
@@ -28,7 +28,7 @@ export async function syncPlayerState(state: PlayerState): Promise<void> {
 }
 
 export async function restorePlayerState(): Promise<Partial<PlayerState>> {
-    const state = await apiService.getState()
+    const state = await playerApi.getState()
 
     if (state.current_queue && state.current_queue.length > 0) {
         const playlistItems = state.current_queue.map(createPlaylistItem)

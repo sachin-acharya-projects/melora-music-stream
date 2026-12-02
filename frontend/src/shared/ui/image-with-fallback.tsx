@@ -1,4 +1,4 @@
-import { cn } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
 import { Music2 } from "lucide-react"
 import { type ReactNode, useState } from "react"
 

@@ -1,9 +1,10 @@
+import { downloadSong } from "@/shared/lib/download"
 import { useHistory } from "@/features/history/hooks/use-history"
 import { usePlayerStore } from "@/features/player/store"
 import { useTitle } from "@/shared/hooks/use-title"
-import { formatDuration } from "@/shared/lib/utils"
-import { apiService } from "@/features/player/api"
-import { type HistoryItem, type Song } from "@/shared/types"
+import { formatDuration } from "@/shared/lib/format"
+import type { HistoryItem } from "@/features/history/types"
+import type { Song } from "@/shared/types"
 import {
     ChevronLeft,
     ChevronRight,
@@ -194,10 +195,7 @@ export default function History() {
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation()
-                                                        window.open(
-                                                            apiService.getDownloadUrl(song.id),
-                                                            "_blank",
-                                                        )
+                                                        void downloadSong(song.id)
                                                     }}
                                                     className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
                                                     title='Download'

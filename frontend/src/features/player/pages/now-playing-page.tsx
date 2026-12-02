@@ -1,3 +1,4 @@
+import { downloadSong } from "@/shared/lib/download"
 import { AddToPlaylistModal } from "@/features/playlists/components/add-to-playlist-dialog"
 import { LyricsPanel } from "@/features/player/components/lyrics-panel"
 import { QueueReorderItem } from "@/features/player/components/queue-reorder-item"
@@ -6,8 +7,8 @@ import { SongThumb } from "@/shared/ui/song-thumb"
 import { type PlaylistItem, usePlayerStore } from "@/features/player/store"
 import { useRelatedSongs } from "@/features/player/hooks/use-related-songs"
 import { useTitle } from "@/shared/hooks/use-title"
-import { cn, formatDuration, slugify } from "@/shared/lib/utils"
-import { apiService } from "@/features/player/api"
+import { cn } from "@/shared/lib/cn"
+import { formatDuration, slugify } from "@/shared/lib/format"
 import { motion, Reorder } from "framer-motion"
 import {
     ListMusic,
@@ -550,10 +551,7 @@ export default function NowPlaying() {
                                                 setAddToPlaylistTarget(item)
                                             }}
                                             onDownload={() => {
-                                                window.open(
-                                                    apiService.getDownloadUrl(item.id),
-                                                    "_blank",
-                                                )
+                                                void downloadSong(item.id)
                                             }}
                                             onRemove={() => {
                                                 setMenuQueueId(null)

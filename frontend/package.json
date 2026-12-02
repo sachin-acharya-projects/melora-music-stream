@@ -9,8 +9,11 @@
         "typecheck": "tsc -b",
         "lint": "eslint .",
         "preview": "vite preview",
-        "format": "prettier --write src/**/*.{js,jsx,ts,tsx,css,md,json,scss} --config ./.prettierrc.json",
-        "shadcn:add": "shadcn add"
+        "format": "prettier --write \"src/**/*.{ts,tsx,css,json,md}\"",
+        "shadcn:add": "shadcn add",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json,md}\""
     },
     "dependencies": {
         "@fontsource-variable/geist": "^5.2.8",

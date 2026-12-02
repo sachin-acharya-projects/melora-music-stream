@@ -1,7 +1,7 @@
 import { Avatar } from "@/shared/ui/avatar"
 import { useCollaborators } from "@/features/playlists/hooks/use-playlists"
 import { playlistService } from "@/features/playlists/api"
-import { type CollaboratorRole, type UserSearchResult } from "@/shared/types"
+import type { CollaboratorRole, UserSearchResult } from "@/features/playlists/types"
 import { motion } from "framer-motion"
 import { Loader2, Search, UserPlus, Users, X } from "lucide-react"
 import { useEffect, useState } from "react"

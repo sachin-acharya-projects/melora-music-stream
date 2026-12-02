@@ -1,5 +1,5 @@
 import { statsService } from "@/features/stats/api"
-import { type TopSongStat } from "@/shared/types"
+import type { TopSongStat } from "@/features/stats/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 

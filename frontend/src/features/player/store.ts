@@ -1,7 +1,7 @@
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { MAX_RECENT, restorePlayerState, syncPlayerState } from "@/features/player/lib/state-sync"
 import { type PlayerStore } from "@/features/player/types"
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"

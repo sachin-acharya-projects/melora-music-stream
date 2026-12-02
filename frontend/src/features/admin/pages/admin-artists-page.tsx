@@ -1,14 +1,12 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminModal } from "@/features/admin/components/admin-modal"
 import { AdminThumb } from "@/features/admin/components/admin-thumb"
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { SortSelect } from "@/shared/ui/sort-select"
 import { useAdminArtistActions, useAdminArtists, useBatchImportArtists } from "@/features/admin/hooks/use-admin"
 import { useImportYouTubeArtist, useYouTubeArtists } from "@/features/artists/hooks/use-artists"
-import {
-    type AdminArtist,
-    type YouTubeArtist,
-} from "@/shared/types"
+import type { AdminArtist } from "@/features/admin/types"
+import type { YouTubeArtist } from "@/features/artists/types"
 import {
     ChevronLeft,
     ChevronRight,
@@ -324,7 +322,7 @@ export default function AdminArtists() {
             {editing && (
                 <EditArtistModal artist={editing} onClose={() => setEditing(null)} />
             )}
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={!!deleting}
                 title={`Delete ${deleting?.name}?`}
                 message='This permanently removes the artist and its relations from the catalog. This cannot be undone.'

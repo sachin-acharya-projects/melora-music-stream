@@ -1,5 +1,5 @@
 import { historyService } from "@/features/history/api"
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 

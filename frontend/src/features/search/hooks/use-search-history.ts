@@ -1,12 +1,12 @@
-import { searchHistoryService } from "@/features/history/api"
-import { type SearchHistoryEntry } from "@/shared/types"
+import { searchHistoryApi } from "@/features/search/api"
+import type { SearchHistoryEntry } from "@/features/search/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 
 export function useSearchHistory(limit: number = 10) {
     return useQuery({
         queryKey: ["search-history", limit],
-        queryFn: () => searchHistoryService.getRecent(limit),
+        queryFn: () => searchHistoryApi.getRecent(limit),
     })
 }
 
@@ -14,7 +14,7 @@ export function useDeleteSearchHistory() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: (entryId: string) => searchHistoryService.deleteEntry(entryId),
+        mutationFn: (entryId: string) => searchHistoryApi.deleteEntry(entryId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["search-history"] })
         },
@@ -26,7 +26,7 @@ export function useClearSearchHistory() {
     const queryClient = useQueryClient()
 
     return useMutation({
-        mutationFn: () => searchHistoryService.clear(),
+        mutationFn: () => searchHistoryApi.clear(),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ["search-history"] })
         },

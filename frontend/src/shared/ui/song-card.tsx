@@ -1,6 +1,7 @@
-import { cn, formatDuration } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
+import { formatDuration } from "@/shared/lib/format"
 import { SongThumb } from "@/shared/ui/song-thumb"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { Play } from "lucide-react"
 
 interface RecentlyPlayedCardProps {

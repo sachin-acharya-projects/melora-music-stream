@@ -1,4 +1,4 @@
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { create } from "zustand"
 
 interface QueueItem extends Song {

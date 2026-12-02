@@ -1,7 +1,7 @@
 import { ArtistCard } from "@/features/artists/components/artist-card"
 import { useImportYouTubeArtist, useSuggestedArtists } from "@/features/artists/hooks/use-artists"
 import { useTitle } from "@/shared/hooks/use-title"
-import { type Artist } from "@/shared/types"
+import type { Artist } from "@/shared/types"
 import { ChevronLeft, Loader2, Mic2 } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"

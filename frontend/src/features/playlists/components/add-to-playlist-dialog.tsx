@@ -1,6 +1,6 @@
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { Loader2, Plus, X } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-toastify"

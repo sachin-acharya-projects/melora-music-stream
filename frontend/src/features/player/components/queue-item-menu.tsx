@@ -1,5 +1,5 @@
 import { MenuButton } from "@/shared/ui/menu-button"
-import { cn } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
 import { Download, ListPlus, MoreHorizontal, Plus, Trash2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"

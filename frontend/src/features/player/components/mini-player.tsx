@@ -1,5 +1,6 @@
 import { type PlaylistItem } from "@/features/player/store"
-import { cn, slugify } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
+import { slugify } from "@/shared/lib/format"
 import { motion } from "framer-motion"
 import { Loader2, Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, X } from "lucide-react"
 import { useNavigate } from "react-router-dom"

@@ -1,5 +1,5 @@
-import { formatDuration } from "@/shared/lib/utils"
-import { type Song } from "@/shared/types"
+import { formatDuration } from "@/shared/lib/format"
+import type { Song } from "@/shared/types"
 import { Reorder, useDragControls } from "framer-motion"
 import { Download, GripVertical, ListMusic, Play } from "lucide-react"
 

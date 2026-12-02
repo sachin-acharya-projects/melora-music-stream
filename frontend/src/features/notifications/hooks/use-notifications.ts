@@ -1,5 +1,5 @@
 import { notificationsService } from "@/features/notifications/api"
-import { type NotificationEventSettings } from "@/shared/types"
+import type { NotificationEventSettings } from "@/features/notifications/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const LIST_PAGE_SIZE = 20

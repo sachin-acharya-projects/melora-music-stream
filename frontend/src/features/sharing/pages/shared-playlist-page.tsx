@@ -1,6 +1,6 @@
 import { useThemeStore } from "@/features/theme/store"
 import { useTitle } from "@/shared/hooks/use-title"
-import { formatDuration } from "@/shared/lib/utils"
+import { formatDuration } from "@/shared/lib/format"
 import { playlistService } from "@/features/playlists/api"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router-dom"

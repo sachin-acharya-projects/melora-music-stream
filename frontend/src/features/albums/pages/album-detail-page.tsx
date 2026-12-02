@@ -5,7 +5,7 @@ import { useAlbumDetail, useFavoriteAlbum, useUnfavoriteAlbum } from "@/features
 import { usePlayerStore } from "@/features/player/store"
 import { useTitle } from "@/shared/hooks/use-title"
 import { toFavoritePayload } from "@/features/albums/api"
-import { type SearchAlbumItem } from "@/shared/types"
+import type { SearchAlbumItem } from "@/features/search/types"
 
 export default function AlbumDetail() {
     const { browseId } = useParams<{ browseId: string }>()

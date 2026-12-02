@@ -1,11 +1,11 @@
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { usePlayerStore } from "@/features/player/store"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { useQueueStore } from "@/features/queue/store"
 import { useTitle } from "@/shared/hooks/use-title"
-import { formatDuration } from "@/shared/lib/utils"
-import { openDownload } from "@/shared/lib/download"
+import { formatDuration } from "@/shared/lib/format"
+import { downloadSong } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
 import { Reorder } from "framer-motion"
 import { Download, GripVertical, Loader2, Play, Plus, Trash2 } from "lucide-react"
@@ -57,7 +57,7 @@ export default function Queue() {
     }
 
     const handleDownload = (id: string) => {
-        openDownload(id)
+        downloadSong(id)
     }
 
     if (queue.length === 0) {
@@ -188,7 +188,7 @@ export default function Queue() {
                 ))}
             </Reorder.Group>
 
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={isClearDialogOpen}
                 title='Clear Queue'
                 message='Are you sure you want to remove all items from your download queue?'

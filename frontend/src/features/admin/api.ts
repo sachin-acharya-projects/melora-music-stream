@@ -1,12 +1,4 @@
-import {
-    type AdminArtist,
-    type AdminDashboard,
-    type AdminListResponse,
-    type AdminSong,
-    type AdminUser,
-    type BatchImportResponse,
-    type PlaylistImportResponse,
-} from "@/shared/types"
+import type { AdminArtist, AdminDashboard, AdminListResponse, AdminSong, AdminUser, BatchImportResponse, PlaylistImportResponse } from "@/features/admin/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { type ArtistSortField } from "@/features/artists/api"

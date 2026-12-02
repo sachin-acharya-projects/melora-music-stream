@@ -1,3 +1,4 @@
+import { searchApi } from "@/features/search/api"
 import { SearchForm } from "@/features/search/components/search-form"
 import { SearchResults } from "@/features/search/components/search-results"
 import { SongSection } from "@/shared/ui/song-section"
@@ -14,9 +15,10 @@ import { useSongSelection } from "@/shared/hooks/use-song-selection"
 import { useThemeStore } from "@/features/theme/store"
 import { useTitle } from "@/shared/hooks/use-title"
 import { useTopSongs } from "@/features/stats/hooks/use-stats"
-import { apiService } from "@/features/player/api"
-import { type HistoryItem, type SearchTopResult, type Song } from "@/shared/types"
-import { openDownload, openDownloads } from "@/shared/lib/download"
+import type { HistoryItem } from "@/features/history/types"
+import type { SearchTopResult } from "@/features/search/types"
+import type { Song } from "@/shared/types"
+import { downloadSong, downloadSongs } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
 import {
     Loader2,
@@ -170,7 +172,7 @@ export default function Home() {
 
     const handleRefreshResults = async () => {
         try {
-            await apiService.invalidateCache("search", debouncedQuery)
+            await searchApi.invalidateCache("search", debouncedQuery)
             await refetch()
             toast.success("Search results refreshed")
         } catch {
@@ -188,7 +190,7 @@ export default function Home() {
     }
 
     const handleDownloadNow = () => {
-        openDownloads(selectedSongIds)
+        downloadSongs(selectedSongIds)
         clearSelection()
     }
 
@@ -239,7 +241,7 @@ export default function Home() {
 
     const handlePlayCollection = async (playlistId: string): Promise<Song[]> => {
         try {
-            const tracks = await apiService.getSearchTracks(playlistId)
+            const tracks = await searchApi.getSearchTracks(playlistId)
             if (tracks.length > 0) {
                 playSongs(tracks, 0)
             }
@@ -252,7 +254,7 @@ export default function Home() {
 
     const handlePlayArtist = async (name: string) => {
         try {
-            const result = await apiService.search(name)
+            const result = await searchApi.search(name)
             const artistSongs = result.songs ?? []
             if (artistSongs.length > 0) {
                 playSongs(artistSongs, 0)
@@ -341,7 +343,7 @@ export default function Home() {
                             songs.forEach((song) => addToNowPlaying(song))
                             toast.success(`Added ${songs.length} songs to queue`)
                         }}
-                        onDownload={openDownload}
+                        onDownload={downloadSong}
                     />
                 )}
 

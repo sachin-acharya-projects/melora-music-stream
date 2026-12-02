@@ -1,4 +1,4 @@
-import { type ArtistMoreInfo } from "@/shared/types"
+import type { ArtistMoreInfo } from "@/shared/types"
 import { BadgeCheck, ExternalLink, Globe, X } from "lucide-react"
 import { useEffect, useState } from "react"
 

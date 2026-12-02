@@ -1,4 +1,4 @@
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"

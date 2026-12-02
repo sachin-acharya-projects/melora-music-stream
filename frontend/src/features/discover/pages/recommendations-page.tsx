@@ -2,7 +2,7 @@ import { SongBrowser } from "@/features/library/components/song-browser"
 import { usePlayerStore } from "@/features/player/store"
 import { useRecommendations } from "@/features/radio/hooks/use-recommendations"
 import { useTitle } from "@/shared/hooks/use-title"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { Sparkles } from "lucide-react"
 
 const RECOMMENDATIONS_PAGE_LIMIT = 50

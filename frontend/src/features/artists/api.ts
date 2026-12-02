@@ -1,13 +1,5 @@
-import {
-    type Artist,
-    type ArtistAlbumsResponse,
-    type ArtistDetail,
-    type ArtistFeaturedResponse,
-    type ArtistListResponse,
-    type ArtistSong,
-    type ArtistSuggestedResponse,
-    type YouTubeArtistSearchResponse,
-} from "@/shared/types"
+import type { Artist, ArtistSong } from "@/shared/types"
+import type { ArtistAlbumsResponse, ArtistDetail, ArtistFeaturedResponse, ArtistListResponse, ArtistSuggestedResponse, YouTubeArtistSearchResponse } from "@/features/artists/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"

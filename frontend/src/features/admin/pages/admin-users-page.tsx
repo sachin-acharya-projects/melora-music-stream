@@ -1,7 +1,7 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { useAuth } from "@/features/auth/hooks/use-auth"
 import { useAdminUserActions, useAdminUsers } from "@/features/admin/hooks/use-admin"
-import { type AdminUser } from "@/shared/types"
+import type { AdminUser } from "@/features/admin/types"
 import {
     BadgeCheck,
     ChevronLeft,

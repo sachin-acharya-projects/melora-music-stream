@@ -1,12 +1,5 @@
-import {
-    type CollaboratorRole,
-    type Playlist,
-    type PlaylistCollaborator,
-    type PlaylistDetail,
-    type PlaylistVisibility,
-    type Song,
-    type UserSearchResult,
-} from "@/shared/types"
+import type { CollaboratorRole, PlaylistCollaborator, PlaylistDetail, UserSearchResult } from "@/features/playlists/types"
+import type { Playlist, PlaylistVisibility, Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"

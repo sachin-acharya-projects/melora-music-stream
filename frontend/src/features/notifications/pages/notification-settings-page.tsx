@@ -1,6 +1,6 @@
 import { useNotificationSettings, useUpdateNotificationSettings } from "@/features/notifications/hooks/use-notifications"
 import { useTitle } from "@/shared/hooks/use-title"
-import { type NotificationEventSettings } from "@/shared/types"
+import type { NotificationEventSettings } from "@/features/notifications/types"
 import { BellRing, Loader2, Mail, Smartphone } from "lucide-react"
 import { toast } from "react-toastify"
 

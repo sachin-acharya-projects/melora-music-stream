@@ -1,11 +1,7 @@
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
-import {
-    type AlbumDetail,
-    type AlbumDetailResponse,
-    type FavoriteAlbum,
-    type SearchAlbumItem,
-} from "@/shared/types"
+import type { AlbumDetail, AlbumDetailResponse, FavoriteAlbum } from "@/features/albums/types"
+import type { SearchAlbumItem } from "@/features/search/types"
 
 export interface AlbumFavoritePayload {
     title?: string

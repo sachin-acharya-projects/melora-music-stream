@@ -1,8 +1,8 @@
+import { searchApi } from "@/features/search/api"
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
-import { formatDuration } from "@/shared/lib/utils"
-import { apiService } from "@/features/player/api"
-import { type Playlist, type Song } from "@/shared/types"
+import { formatDuration } from "@/shared/lib/format"
+import type { Playlist, Song } from "@/shared/types"
 import { MESSAGES } from "@/shared/lib/messages"
 import { motion } from "framer-motion"
 import { Check, Import, Loader2, Plus, Search, X } from "lucide-react"
@@ -51,7 +51,7 @@ export function SearchAddModal({
         setIsSearching(true)
         setSearchError(false)
         try {
-            const { songs } = await apiService.search(query.trim())
+            const { songs } = await searchApi.search(query.trim())
             setResults(songs)
         } catch {
             setSearchError(true)

@@ -1,14 +1,14 @@
 import { PlaylistArt } from "@/features/playlists/components/playlist-art"
 import { SearchAddModal } from "@/features/playlists/components/search-add-dialog"
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { usePlaylistMenu } from "@/features/playlists/hooks/use-playlist-menu"
 import { usePlayerStore } from "@/features/player/store"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
-import { formatDuration } from "@/shared/lib/utils"
+import { formatDuration } from "@/shared/lib/format"
 import { playlistService, type PlaylistSortOptions } from "@/features/playlists/api"
-import { type Playlist } from "@/shared/types"
+import type { Playlist } from "@/shared/types"
 import { MESSAGES } from "@/shared/lib/messages"
 import { AnimatePresence, motion } from "framer-motion"
 import {
@@ -638,7 +638,7 @@ export function PlaylistCollection({
                 )}
             </AnimatePresence>
 
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={!!playlistToDelete}
                 title='Delete Playlist'
                 message={`Are you sure you want to delete "${playlistToDelete?.name}"? This action cannot be undone.`}
@@ -653,7 +653,7 @@ export function PlaylistCollection({
                 type='danger'
             />
 
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={isBulkDeleteOpen}
                 title='Delete Playlists'
                 message={`Are you sure you want to delete ${selectedPlaylistIds.length} playlist${selectedPlaylistIds.length === 1 ? "" : "s"}? This action cannot be undone.`}

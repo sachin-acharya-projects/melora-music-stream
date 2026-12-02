@@ -1,4 +1,5 @@
-import { type HistoryItem, type HistoryListResponse, type SearchHistoryEntry, type Song } from "@/shared/types"
+import type { HistoryItem, HistoryListResponse } from "@/features/history/types"
+import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
@@ -51,23 +52,5 @@ export const historyService = {
             { params: options },
         )
         return data
-    },
-}
-
-export const searchHistoryService = {
-    getRecent: async (limit: number = 10): Promise<SearchHistoryEntry[]> => {
-        const { data } = await http.get<SearchHistoryEntry[]>(
-            ENDPOINTS.SEARCH_HISTORY.BASE,
-            { params: { limit } },
-        )
-        return data
-    },
-
-    deleteEntry: async (entryId: string): Promise<void> => {
-        await http.delete(`${ENDPOINTS.SEARCH_HISTORY.BASE}/${entryId}`)
-    },
-
-    clear: async (): Promise<void> => {
-        await http.delete(ENDPOINTS.SEARCH_HISTORY.BASE)
     },
 }

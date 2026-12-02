@@ -1,5 +1,5 @@
 import { albumService, type AlbumFavoritePayload } from "@/features/albums/api"
-import { type AlbumDetail, type AlbumDetailResponse, type FavoriteAlbum } from "@/shared/types"
+import type { AlbumDetail, AlbumDetailResponse, FavoriteAlbum } from "@/features/albums/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 

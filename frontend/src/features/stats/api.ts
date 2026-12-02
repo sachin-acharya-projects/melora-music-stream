@@ -1,4 +1,4 @@
-import { type StatsData, type TopSongStat } from "@/shared/types"
+import type { StatsData, TopSongStat } from "@/features/stats/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 

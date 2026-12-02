@@ -1,9 +1,9 @@
+import { downloadSong } from "@/shared/lib/download"
 import { usePlayerStore } from "@/features/player/store"
 import { useThemeStore } from "@/features/theme/store"
-import { formatDuration } from "@/shared/lib/utils"
-import { apiService } from "@/features/player/api"
+import { formatDuration } from "@/shared/lib/format"
 import { SongThumb } from "@/shared/ui/song-thumb"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
 import { MESSAGES } from "@/shared/lib/messages"
@@ -211,10 +211,7 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation()
-                                                    window.open(
-                                                        apiService.getDownloadUrl(song.id),
-                                                        "_blank",
-                                                    )
+                                                    void downloadSong(song.id)
                                                 }}
                                                 className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
                                                 title='Download MP3'
@@ -280,10 +277,7 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation()
-                                                window.open(
-                                                    apiService.getDownloadUrl(song.id),
-                                                    "_blank",
-                                                )
+                                                void downloadSong(song.id)
                                             }}
                                             className='flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
                                             title='Download'

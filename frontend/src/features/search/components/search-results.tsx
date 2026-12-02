@@ -1,10 +1,11 @@
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { ViewToggle } from "@/shared/ui/view-toggle"
 import { AddToPlaylistModal } from "@/features/playlists/components/add-to-playlist-dialog"
-import { formatDuration } from "@/shared/lib/utils"
+import { formatDuration } from "@/shared/lib/format"
 import { toFavoritePayload } from "@/features/albums/api"
 import { useAlbumFavorites, useFavoriteAlbum, useUnfavoriteAlbum } from "@/features/albums/hooks/use-albums"
-import { type SearchAlbumItem, type SearchResults as SearchResultsData, type SearchTopResult, type Song } from "@/shared/types"
+import type { SearchAlbumItem, SearchResults as SearchResultsData, SearchTopResult } from "@/features/search/types"
+import type { Song } from "@/shared/types"
 import {
     ArrowUpRight,
     Disc3,

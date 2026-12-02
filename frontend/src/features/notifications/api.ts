@@ -1,7 +1,4 @@
-import {
-    type NotificationEventSettings,
-    type NotificationListResponse,
-} from "@/shared/types"
+import type { NotificationEventSettings, NotificationListResponse } from "@/features/notifications/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 

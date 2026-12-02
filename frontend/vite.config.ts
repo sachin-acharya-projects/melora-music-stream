@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react-swc"
 import path from "node:path"
@@ -58,6 +59,12 @@ export default defineConfig({
             "@/features": path.resolve("./src/features"),
             "@/shared": path.resolve("./src/shared"),
         },
+    },
+    test: {
+        environment: "jsdom",
+        setupFiles: ["./src/test/setup.ts"],
+        include: ["src/**/*.test.{ts,tsx}"],
+        restoreMocks: true,
     },
     server: {
         proxy: {

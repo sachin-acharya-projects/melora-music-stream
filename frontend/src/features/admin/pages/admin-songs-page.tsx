@@ -1,15 +1,15 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminModal } from "@/features/admin/components/admin-modal"
 import { AdminThumb } from "@/features/admin/components/admin-thumb"
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import {
     useAdminPlaylistImport,
     useAdminSongActions,
     useAdminSongImport,
     useAdminSongs,
 } from "@/features/admin/hooks/use-admin"
-import { type AdminSong } from "@/shared/types"
-import { formatDuration } from "@/shared/lib/utils"
+import type { AdminSong } from "@/features/admin/types"
+import { formatDuration } from "@/shared/lib/format"
 import {
     ChevronLeft,
     ChevronRight,
@@ -282,7 +282,7 @@ export default function AdminSongs() {
                 <ImportPlaylistModal onClose={() => setPlaylistImportOpen(false)} />
             )}
             {editing && <EditSongModal song={editing} onClose={() => setEditing(null)} />}
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={!!deleting}
                 title={`Delete "${deleting?.title}"?`}
                 message='This permanently removes the song from the catalog. This cannot be undone.'

@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from "react"
-import { type DayPlays } from "@/shared/types"
+import type { DayPlays } from "@/features/stats/types"
 
 interface ListeningChartProps {
     data: DayPlays[]

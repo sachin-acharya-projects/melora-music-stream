@@ -8,7 +8,7 @@ import {
 import { usePlayerStore } from "@/features/player/store"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { RadioResponse, RadioSeedType } from "@/features/radio/api"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { MESSAGES } from "@/shared/lib/messages"
 import {
     Loader2,

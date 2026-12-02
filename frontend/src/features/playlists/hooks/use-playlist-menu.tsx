@@ -1,8 +1,8 @@
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { usePlaylist, usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { useQueueStore } from "@/features/queue/store"
 import { playlistService } from "@/features/playlists/api"
-import { type Playlist, type Song } from "@/shared/types"
+import type { Playlist, Song } from "@/shared/types"
 import { motion } from "framer-motion"
 import { ChevronDown, Download, GitMerge, Loader2, Share2, Sparkles, X } from "lucide-react"
 import { useEffect, useState } from "react"
@@ -175,7 +175,7 @@ export function usePlaylistMenu({ playlists }: { playlists: Playlist[] }) {
 
     const renderDialogs = () => (
         <>
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={!!dedupTarget}
                 title='Deduplicate'
                 message={

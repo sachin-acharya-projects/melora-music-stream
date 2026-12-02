@@ -16,7 +16,7 @@
     "menuAccent": "subtle",
     "aliases": {
         "components": "@/shared/ui",
-        "utils": "@/shared/lib/utils",
+        "utils": "@/shared/lib/cn",
         "ui": "@/shared/ui",
         "lib": "@/shared/lib",
         "hooks": "@/shared/hooks"

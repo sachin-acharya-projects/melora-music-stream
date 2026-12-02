@@ -1,5 +1,5 @@
-import { formatDuration } from "@/shared/lib/utils"
-import { type PlaylistDetail } from "@/shared/types"
+import { formatDuration } from "@/shared/lib/format"
+import type { PlaylistDetail } from "@/features/playlists/types"
 import { X } from "lucide-react"
 import { useEffect } from "react"
 

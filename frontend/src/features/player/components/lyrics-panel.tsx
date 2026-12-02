@@ -1,6 +1,6 @@
 import { useLyrics } from "@/features/player/hooks/use-lyrics"
 import { usePlayerStore } from "@/features/player/store"
-import { cn } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
 import { type PlaylistItem } from "@/features/player/types"
 import { Captions, Loader2, Music2 } from "lucide-react"
 import { useEffect, useMemo, useRef } from "react"

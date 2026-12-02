@@ -1,4 +1,4 @@
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { useCallback, useState } from "react"
 
 export function useSongSelection() {

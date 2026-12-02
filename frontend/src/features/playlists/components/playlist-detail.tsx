@@ -1,10 +1,11 @@
+import { downloadSong } from "@/shared/lib/download"
 import { PlaylistArt } from "@/features/playlists/components/playlist-art"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { CollaboratorsModal } from "@/features/playlists/components/collaborators-dialog"
 import { PlaylistMoreInfoModal } from "@/features/playlists/components/playlist-more-info-dialog"
 import { SearchAddModal } from "@/features/playlists/components/search-add-dialog"
 import { BulkActionBar } from "@/features/playlists/components/bulk-action-bar"
-import { ConfirmationDialog } from "@/shared/ui/confirm-dialog"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { PlaylistReorderItem } from "@/features/playlists/components/playlist-reorder-item"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
@@ -19,10 +20,10 @@ import {
 } from "@/features/playlists/hooks/use-playlists"
 import { useQueueStore } from "@/features/queue/store"
 import { useSongSelection } from "@/shared/hooks/use-song-selection"
-import { formatDuration } from "@/shared/lib/utils"
-import { apiService } from "@/features/player/api"
+import { formatDuration } from "@/shared/lib/format"
 import { playlistService } from "@/features/playlists/api"
-import { type PlaylistDetail, type Song } from "@/shared/types"
+import type { PlaylistDetail } from "@/features/playlists/types"
+import type { Song } from "@/shared/types"
 import { MESSAGES } from "@/shared/lib/messages"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { motion, Reorder } from "framer-motion"
@@ -150,14 +151,15 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
         },
         onError: () => toast.error("Failed to save playlist preferences"),
     })
-    useEffect(() => {
-        if (!preferencesQuery.data || preferencesLoadedFor === playlistId) return
+    // Apply saved preferences once per playlist (state adjusted during render
+    // instead of in an effect, so there is no extra render pass).
+    if (preferencesQuery.data && preferencesLoadedFor !== playlistId) {
         const preferences = preferencesQuery.data
+        setPreferencesLoadedFor(playlistId)
         setPlaylistSort(`${preferences.sort_by}:${preferences.sort_order}`)
         setIsPaginated(preferences.is_paginated)
         setViewMode(preferences.view_mode)
-        setPreferencesLoadedFor(playlistId)
-    }, [preferencesQuery.data, preferencesLoadedFor, playlistId])
+    }
     const isOwner = playlist?.is_owner ?? false
     const canEdit = isOwner || (playlist?.is_editor ?? false)
 
@@ -281,7 +283,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
 
     const handleBulkDownload = () => {
         selectedSongIds.forEach((id) => {
-            window.open(apiService.getDownloadUrl(id), "_blank")
+            void downloadSong(id)
         })
         clearSelection()
     }
@@ -727,7 +729,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                 toast.success(MESSAGES.QUEUE_ADDED)
                             }}
                             onDownload={() =>
-                                window.open(apiService.getDownloadUrl(song.id), "_blank")
+                                void downloadSong(song.id)
                             }
                         />
                     ))}
@@ -785,10 +787,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                         <button
                                             onClick={(e) => {
                                                 e.stopPropagation()
-                                                window.open(
-                                                    apiService.getDownloadUrl(song.id),
-                                                    "_blank",
-                                                )
+                                                void downloadSong(song.id)
                                             }}
                                             className='flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/20 text-white shadow-lg backdrop-blur-md transition-transform hover:scale-110'
                                             title='Download MP3'
@@ -868,10 +867,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation()
-                                            window.open(
-                                                apiService.getDownloadUrl(song.id),
-                                                "_blank",
-                                            )
+                                            void downloadSong(song.id)
                                         }}
                                         className='flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-black/5 hover:text-red-500 dark:hover:bg-white/5'
                                         title='Download'
@@ -929,7 +925,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                 onClear={clearSelection}
             />
 
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={isRemoveDialogOpen}
                 title='Remove Songs'
                 message={`Are you sure you want to remove ${removalData?.songIds.length} songs from the playlist?`}
@@ -948,7 +944,7 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
                 type='danger'
             />
 
-            <ConfirmationDialog
+            <ConfirmDialog
                 isOpen={isDeleteDialogOpen}
                 title='Delete Playlist'
                 message={`Are you sure you want to delete "${playlistName}"? This action cannot be undone.`}

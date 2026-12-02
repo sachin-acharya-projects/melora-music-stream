@@ -1,4 +1,4 @@
-import { cn } from "@/shared/lib/utils"
+import { cn } from "@/shared/lib/cn"
 import { Disc3, Home, Mic2, Music2, Radio as RadioIcon } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
 

@@ -3,7 +3,7 @@ import {
     type PlaylistSortOptions,
     type PlaylistUpdatePayload,
 } from "@/features/playlists/api"
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 import { API_LIMITS } from "@/shared/lib/constants"
 import { MESSAGES } from "@/shared/lib/messages"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"

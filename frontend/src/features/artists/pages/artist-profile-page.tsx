@@ -12,8 +12,10 @@ import { usePlayerStore } from "@/features/player/store"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
 import { useTitle } from "@/shared/hooks/use-title"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { cn, formatDuration, slugify } from "@/shared/lib/utils"
-import { type ArtistAlbum, type ArtistSong } from "@/shared/types"
+import { cn } from "@/shared/lib/cn"
+import { formatDuration, slugify } from "@/shared/lib/format"
+import type { ArtistAlbum } from "@/features/artists/types"
+import type { ArtistSong } from "@/shared/types"
 import { AnimatePresence, motion } from "framer-motion"
 import {
     ChevronLeft,

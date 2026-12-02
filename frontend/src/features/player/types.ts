@@ -1,4 +1,4 @@
-import { type Song } from "@/shared/types"
+import type { Song } from "@/shared/types"
 
 // We wrap the song with a unique queueId to allow duplicates in the queue and reliable reordering
 export interface PlaylistItem extends Song {
@@ -43,4 +43,15 @@ export interface PlayerStore extends PlayerState {
     syncWithBackend: () => Promise<void>
     initialize: () => Promise<void>
     reset: () => void
+}
+
+export interface LyricLine {
+    time: number | null
+    text: string
+}
+
+export interface LyricsResponse {
+    synced: boolean
+    lines: LyricLine[]
+    source?: "lrclib" | "ytmusic" | "captions" | null
 }

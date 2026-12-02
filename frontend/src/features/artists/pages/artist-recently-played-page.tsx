@@ -2,7 +2,7 @@ import { SongCard } from "@/shared/ui/song-card"
 import { useArtist, useArtistRecentlyPlayed } from "@/features/artists/hooks/use-artists"
 import { usePlayerStore } from "@/features/player/store"
 import { useTitle } from "@/shared/hooks/use-title"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { Clock, Loader2 } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 

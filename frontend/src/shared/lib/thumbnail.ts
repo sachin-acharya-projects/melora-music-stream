@@ -64,6 +64,9 @@ export function rewriteThumbnails(
         return value.map((item) => rewriteThumbnails(item, seen))
     }
     if (value !== null && typeof value === "object") {
+        // Only walk plain JSON objects; leave Blobs, Dates, etc. untouched.
+        const proto = Object.getPrototypeOf(value)
+        if (proto !== Object.prototype && proto !== null) return value
         if (seen.has(value)) return value
         seen.add(value)
         const result: Record<string, unknown> = {}

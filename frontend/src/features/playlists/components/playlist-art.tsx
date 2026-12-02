@@ -1,5 +1,5 @@
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { type Playlist } from "@/shared/types"
+import type { Playlist } from "@/shared/types"
 import { ListMusic } from "lucide-react"
 
 const FallbackIcon = ({ className = "h-10 w-10 text-red-500" }: { className?: string }) => (

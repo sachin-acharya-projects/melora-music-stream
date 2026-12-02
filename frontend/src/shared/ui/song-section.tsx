@@ -1,6 +1,6 @@
 import { SongCard } from "@/shared/ui/song-card"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
-import { type ArtistSong } from "@/shared/types"
+import type { ArtistSong } from "@/shared/types"
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
 import { Link } from "react-router-dom"
 

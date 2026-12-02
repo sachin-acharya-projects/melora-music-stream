@@ -1,5 +1,5 @@
-import { type Artist } from "@/shared/types"
-import { formatCount } from "@/shared/lib/utils"
+import type { Artist } from "@/shared/types"
+import { formatCount } from "@/shared/lib/format"
 import { Check, Download, Heart, Loader2, Youtube } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
