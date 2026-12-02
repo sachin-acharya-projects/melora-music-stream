@@ -30,16 +30,17 @@ class RecordingModel(BaseModel):
     )
 
     songs: Mapped[list[SongModel]] = relationship(
-        "SongModel", back_populates="recording", lazy="selectin"
+        "SongModel", back_populates="recording", lazy="raise"
     )
     release_tracks: Mapped[list[ReleaseTrackModel]] = relationship(
-        "ReleaseTrackModel", back_populates="recording", lazy="selectin"
+        "ReleaseTrackModel", back_populates="recording", lazy="raise"
     )
     identities: Mapped[list[RecordingIdentityModel]] = relationship(
         "RecordingIdentityModel",
         back_populates="recording",
         cascade="all, delete-orphan",
-        lazy="selectin",
+        passive_deletes=True,
+        lazy="raise",
     )
 
 
@@ -64,7 +65,7 @@ class RecordingIdentityModel(BaseModel):
     )
 
     recording: Mapped[RecordingModel] = relationship(
-        "RecordingModel", back_populates="identities", lazy="selectin"
+        "RecordingModel", back_populates="identities", lazy="raise"
     )
 
     __table_args__ = (

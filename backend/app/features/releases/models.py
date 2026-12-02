@@ -47,29 +47,31 @@ class ReleaseModel(BaseModel):
     artist: Mapped[ArtistModel] = relationship(
         "ArtistModel",
         back_populates="releases",
-        lazy="selectin",
+        lazy="raise",
     )
     favorite_albums: Mapped[list[AlbumModel]] = relationship(
-        "AlbumModel", back_populates="release", lazy="selectin"
+        "AlbumModel", back_populates="release", lazy="raise"
     )
     credited_artists: Mapped[list[ArtistModel]] = relationship(
         "ArtistModel",
         secondary=release_artist,
         back_populates="credited_releases",
-        lazy="selectin",
+        lazy="raise",
     )
     tracks: Mapped[list[ReleaseTrackModel]] = relationship(
         "ReleaseTrackModel",
         back_populates="release",
         cascade="all, delete-orphan",
+        passive_deletes=True,
         order_by="(ReleaseTrackModel.disc_number, ReleaseTrackModel.position)",
-        lazy="selectin",
+        lazy="raise",
     )
     identities: Mapped[list[ReleaseIdentityModel]] = relationship(
         "ReleaseIdentityModel",
         back_populates="release",
         cascade="all, delete-orphan",
-        lazy="selectin",
+        passive_deletes=True,
+        lazy="raise",
     )
 
     __table_args__ = (
@@ -103,12 +105,12 @@ class ReleaseTrackModel(BaseModel):
     musicbrainz_recording_id: Mapped[str | None] = mapped_column(String, nullable=True)
 
     release: Mapped[ReleaseModel] = relationship(
-        "ReleaseModel", back_populates="tracks"
+        "ReleaseModel", back_populates="tracks", lazy="raise"
     )
     recording: Mapped[RecordingModel | None] = relationship(
-        "RecordingModel", back_populates="release_tracks", lazy="selectin"
+        "RecordingModel", back_populates="release_tracks", lazy="raise"
     )
-    source_song: Mapped[SongModel | None] = relationship("SongModel", lazy="selectin")
+    source_song: Mapped[SongModel | None] = relationship("SongModel", lazy="raise")
 
     __table_args__ = (
         UniqueConstraint(
@@ -146,7 +148,7 @@ class ReleaseIdentityModel(BaseModel):
     )
 
     release: Mapped[ReleaseModel] = relationship(
-        "ReleaseModel", back_populates="identities", lazy="selectin"
+        "ReleaseModel", back_populates="identities", lazy="raise"
     )
 
     __table_args__ = (
