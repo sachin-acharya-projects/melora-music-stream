@@ -65,8 +65,7 @@ def mock_youtube_search(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_recommendations_endpoint(
     client: TestClient, db: Session, test_user: UserModel, auth_headers: dict[str, str]
 ) -> None:
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id=test_user.id,
         data=HistoryRecordCreate(
             song=Song(id="vid1", title="Creep", uploader="Radiohead", thumbnail=""),

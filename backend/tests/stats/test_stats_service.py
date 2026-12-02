@@ -20,8 +20,7 @@ def make_artist(db: Session, name: str, genres: list[str]) -> ArtistModel:
 def record(
     db: Session, user_id: str, song_id: str, uploader: str, duration: int = 60
 ) -> None:
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id=user_id,
         data=HistoryRecordCreate(
             song=Song(id=song_id, title=song_id, uploader=uploader, thumbnail=""),

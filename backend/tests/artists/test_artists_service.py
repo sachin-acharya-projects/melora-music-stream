@@ -186,8 +186,7 @@ class TestArtistQueries:
 
         def play(song_id: str, uploader: str, times: int) -> None:
             for _ in range(times):
-                HistoryService.record_listen(
-                    db,
+                HistoryService(db).record_listen(
                     user_id=test_user.id,
                     data=HistoryRecordCreate(
                         song=Song(

@@ -1,194 +1,138 @@
-from datetime import UTC, datetime
-from typing import Any
+"""Listening history: recording plays and paging through them."""
 
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
+from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from app.core.exceptions import NotFoundError
 from app.core.messages import Messages
+from app.core.pagination import page_offset
+from app.db.base import utcnow
 from app.features.artists.catalog import ArtistCatalogService
 from app.features.history.models import ListeningHistoryModel
-from app.features.history.schemas import HistoryRecordCreate
-from app.features.songs.models import SongModel
+from app.features.history.repository import HistoryRepository
+from app.features.history.schemas import (
+    HistoryEntry,
+    HistoryPage,
+    HistorySong,
+    RecentlyPlayedPage,
+)
 from app.features.songs.service import SongService
 from app.features.stats.service import StatsService
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from sqlalchemy.orm import Session
+
+    from app.features.history.schemas import HistoryRecordCreate
+    from app.features.songs.models import SongModel
+    from app.features.stats.schemas import UserStats
+
+
+class HistoryEntryNotFoundError(NotFoundError):
+    default_detail = Messages.HISTORY_ENTRY_NOT_FOUND
+
+
+def _song(song_id: str | None, song: SongModel | None) -> HistorySong | None:
+    if song is None:
+        return None
+    return HistorySong(
+        id=song.id or str(song_id),
+        title=song.title,
+        uploader=song.uploader,
+        thumbnail=song.thumbnail,
+        duration=song.duration,
+    )
 
 
 class HistoryService:
     """Listening history recording and aggregation."""
 
-    @staticmethod
-    def record_listen(
-        db: Session, *, user_id: str, data: HistoryRecordCreate
-    ) -> dict[str, Any]:
-        db_song = SongService.upsert_song(db, data.song)
+    def __init__(
+        self, db: Session, *, repository: HistoryRepository | None = None
+    ) -> None:
+        self.db = db
+        self.history = repository or HistoryRepository(db)
 
+    def record_listen(self, *, user_id: str, data: HistoryRecordCreate) -> HistoryEntry:
+        db_song = SongService(self.db).upsert(data.song)
         entry = ListeningHistoryModel(
             user_id=user_id,
             song_id=db_song.id,
-            played_at=data.played_at or datetime.now(UTC),
+            played_at=data.played_at or utcnow(),
             play_duration=data.play_duration,
             context_playlist_id=data.context_playlist_id,
         )
-        db.add(entry)
-        db.commit()
-        db.refresh(entry)
-
-        ArtistCatalogService(db).register_artist_if_threshold_reached(
+        self.history.add(entry)
+        self.db.commit()
+        self.db.refresh(entry)
+        ArtistCatalogService(self.db).register_artist_if_threshold_reached(
             song=db_song, user_id=user_id
         )
+        return self._entry(entry)
 
-        return HistoryService._serialize_entry(db, entry)
-
-    @staticmethod
     def update_play_duration(
-        db: Session, *, entry_id: str, user_id: str, play_duration: int | None
-    ) -> dict[str, Any]:
-        entry = (
-            db.query(ListeningHistoryModel)
-            .filter(
-                ListeningHistoryModel.id == entry_id,
-                ListeningHistoryModel.user_id == user_id,
-            )
-            .first()
-        )
+        self, *, entry_id: str, user_id: str, play_duration: int | None
+    ) -> HistoryEntry:
+        entry = self.history.get_for_user(entry_id, user_id)
         if entry is None:
-            raise HTTPException(
-                status_code=404, detail=Messages.HISTORY_ENTRY_NOT_FOUND
-            )
+            raise HistoryEntryNotFoundError
         entry.play_duration = play_duration
-        db.commit()
-        db.refresh(entry)
-        return HistoryService._serialize_entry(db, entry)
+        self.db.commit()
+        self.db.refresh(entry)
+        return self._entry(entry)
 
-    @staticmethod
     def get_history(
-        db: Session,
-        *,
-        user_id: str,
-        page: int = 1,
-        page_size: int = 50,
-    ) -> dict[str, Any]:
-        base = db.query(ListeningHistoryModel).filter(
-            ListeningHistoryModel.user_id == user_id
+        self, *, user_id: str, page: int = 1, page_size: int = 50
+    ) -> HistoryPage:
+        total, entries = self.history.page(
+            user_id, offset=page_offset(page, page_size), limit=page_size
         )
-        total = base.count()
-        entries = (
-            base.order_by(ListeningHistoryModel.played_at.desc())
-            .offset((page - 1) * page_size)
-            .limit(page_size)
-            .all()
+        songs = self.history.songs([e.song_id for e in entries if e.song_id])
+        return HistoryPage(
+            total=total,
+            items=[self._entry(e, songs.get(e.song_id or "")) for e in entries],
         )
-        return {
-            "total": total,
-            "items": [HistoryService._serialize_entry(db, entry) for entry in entries],
-        }
 
-    @staticmethod
-    def _deduped_rows(db: Session, *, user_id: str) -> list[tuple[str, str, datetime]]:
-        """History rows (id, song_id, played_at), newest first, one per song.
+    def get_recent(self, *, user_id: str, limit: int = 50) -> list[HistoryEntry]:
+        """Most recent plays, one per song."""
+        _, rows = self.history.latest_per_song(user_id, offset=0, limit=limit)
+        return self._rows(rows)
 
-        A song replayed several times appears once, at its most recent play.
-        """
-        rows = (
-            db.query(
-                ListeningHistoryModel.id,
-                ListeningHistoryModel.song_id,
-                ListeningHistoryModel.played_at,
-            )
-            .filter(ListeningHistoryModel.user_id == user_id)
-            .order_by(ListeningHistoryModel.played_at.desc())
-            .all()
+    def get_recently_played(
+        self, *, user_id: str, page: int = 1, page_size: int = 50
+    ) -> RecentlyPlayedPage:
+        total, rows = self.history.latest_per_song(
+            user_id, offset=page_offset(page, page_size), limit=page_size
         )
-        deduped: list[tuple[str, str, datetime]] = []
-        seen: set[str] = set()
-        for entry_id, song_id, played_at in rows:
-            if song_id is None or song_id in seen:
-                continue
-            seen.add(song_id)
-            deduped.append((entry_id, song_id, played_at))
-        return deduped
+        return RecentlyPlayedPage(
+            total=total, page=page, page_size=page_size, items=self._rows(rows)
+        )
 
-    @staticmethod
-    def _serialize_rows(
-        db: Session, rows: list[tuple[str, str, datetime]]
-    ) -> list[dict[str, Any]]:
-        if not rows:
-            return []
-        songs_by_id = {
-            song.id: song
-            for song in db.query(SongModel)
-            .filter(SongModel.id.in_([song_id for _, song_id, _ in rows]))
-            .all()
-        }
+    def get_stats(self, *, user_id: str) -> UserStats:
+        return StatsService(self.db).get_stats(user_id=user_id)
+
+    def _rows(self, rows: list[tuple[str, str, datetime]]) -> list[HistoryEntry]:
+        songs = self.history.songs([song_id for _, song_id, _ in rows])
         return [
-            {
-                "id": entry_id,
-                "played_at": played_at.isoformat() if played_at else None,
-                "play_duration": None,
-                "context_playlist_id": None,
-                "song": {
-                    "id": song.id if song else song_id,
-                    "title": song.title if song else None,
-                    "uploader": song.uploader if song else None,
-                    "thumbnail": song.thumbnail if song else None,
-                    "duration": song.duration if song else None,
-                }
-                if (song := songs_by_id.get(song_id))
-                else None,
-            }
+            HistoryEntry(
+                id=entry_id,
+                played_at=played_at.isoformat() if played_at else None,
+                song=_song(song_id, songs.get(song_id)),
+            )
             for entry_id, song_id, played_at in rows
         ]
 
-    @staticmethod
-    def get_recent(
-        db: Session, *, user_id: str, limit: int = 50
-    ) -> list[dict[str, Any]]:
-        rows = HistoryService._deduped_rows(db, user_id=user_id)[:limit]
-        return HistoryService._serialize_rows(db, rows)
-
-    @staticmethod
-    def get_recently_played(
-        db: Session,
-        *,
-        user_id: str,
-        page: int = 1,
-        page_size: int = 50,
-    ) -> dict[str, Any]:
-        rows = HistoryService._deduped_rows(db, user_id=user_id)
-        total = len(rows)
-        start = (page - 1) * page_size
-        return {
-            "total": total,
-            "page": page,
-            "page_size": page_size,
-            "items": HistoryService._serialize_rows(
-                db, rows[start : start + page_size]
-            ),
-        }
-
-    @staticmethod
-    def get_stats(db: Session, *, user_id: str) -> dict[str, Any]:
-        return StatsService(db).get_stats(user_id=user_id).model_dump()
-
-    @staticmethod
-    def _serialize_entry(db: Session, entry: ListeningHistoryModel) -> dict[str, Any]:
-        song = (
-            db.query(SongModel).filter(SongModel.id == entry.song_id).first()
-            if entry.song_id
-            else None
+    def _entry(
+        self, entry: ListeningHistoryModel, song: SongModel | None = None
+    ) -> HistoryEntry:
+        if song is None and entry.song_id:
+            song = self.history.songs([entry.song_id]).get(entry.song_id)
+        return HistoryEntry(
+            id=entry.id,
+            played_at=entry.played_at.isoformat() if entry.played_at else None,
+            play_duration=entry.play_duration,
+            context_playlist_id=entry.context_playlist_id,
+            song=_song(entry.song_id, song),
         )
-        return {
-            "id": entry.id,
-            "played_at": entry.played_at.isoformat() if entry.played_at else None,
-            "play_duration": entry.play_duration,
-            "context_playlist_id": entry.context_playlist_id,
-            "song": {
-                "id": song.id if song else entry.song_id,
-                "title": song.title if song else None,
-                "uploader": song.uploader if song else None,
-                "thumbnail": song.thumbnail if song else None,
-                "duration": song.duration if song else None,
-            }
-            if song
-            else None,
-        }

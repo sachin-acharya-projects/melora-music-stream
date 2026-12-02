@@ -26,8 +26,7 @@ def make_song(id_: str, uploader: str) -> Song:
 def record(
     db: Session, user_id: str, id_: str, uploader: str, duration: int = 60
 ) -> None:
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id=user_id,
         data=HistoryRecordCreate(song=make_song(id_, uploader), play_duration=duration),
     )

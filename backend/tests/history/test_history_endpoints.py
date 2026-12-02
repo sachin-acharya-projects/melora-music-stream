@@ -32,8 +32,7 @@ def test_record_and_listen_history(
 
 
 def test_recent_history(client, db: Session, auth_headers: dict[str, str]) -> None:
-    HistoryService.record_listen(
-        db,
+    HistoryService(db).record_listen(
         user_id="someone-else",
         data=HistoryRecordCreate(
             song=Song(id="vid-other", title="Other", uploader="X", thumbnail="")
