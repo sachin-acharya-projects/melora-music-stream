@@ -1,10 +1,10 @@
 import { Avatar } from "@/shared/ui/avatar"
 import { BUG_REPORTER_ENABLED } from "@/shared/config"
-import { useAuth } from "@/features/auth/hooks/use-auth"
-import { useUnreadCount } from "@/features/notifications/hooks/use-notifications"
-import { useQueueStore } from "@/features/queue/store"
-import { useThemeStore } from "@/features/theme/store"
-import { usePwaInstall } from "@/features/pwa/hooks/use-pwa-install"
+import { useAuth } from "@/features/auth"
+import { useUnreadCount } from "@/features/notifications"
+import { useQueueStore } from "@/features/queue"
+import { useThemeStore } from "@/features/theme"
+import { usePwaInstall } from "@/features/pwa"
 import {
     BarChart3,
     Bell,
@@ -25,7 +25,7 @@ import {
     User,
     LogOut,
 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 
 export function Navbar() {
@@ -37,14 +37,6 @@ export function Navbar() {
     const [showUserMenu, setShowUserMenu] = useState(false)
     const { canInstall, promptInstall } = usePwaInstall()
     const { data: unreadCount = 0 } = useUnreadCount()
-
-    useEffect(() => {
-        if (mode === "dark") {
-            document.documentElement.classList.add("dark")
-        } else {
-            document.documentElement.classList.remove("dark")
-        }
-    }, [mode])
 
     return (
         <div className='fixed z-1000 hidden min-h-16 w-full flex-nowrap items-center justify-between gap-2 px-4 py-2 shadow-xs backdrop-blur-sm md:flex md:gap-3 md:px-5 dark:border-b dark:border-white/5'>

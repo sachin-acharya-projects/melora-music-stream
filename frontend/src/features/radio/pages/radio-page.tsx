@@ -5,7 +5,7 @@ import {
     useRadioMoods,
     useRadioSeeds,
 } from "@/features/radio/hooks/use-recommendations"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { RadioResponse, RadioSeedType } from "@/features/radio/api"
 import type { ArtistSong } from "@/shared/types"

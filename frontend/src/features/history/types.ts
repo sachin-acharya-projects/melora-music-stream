@@ -1,4 +1,4 @@
-import type { StatSong } from "@/features/stats/types"
+import type { StatSong } from "@/features/stats"
 
 export interface HistoryItem {
     id: string

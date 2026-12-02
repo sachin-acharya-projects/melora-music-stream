@@ -1,7 +1,7 @@
 import { authApi } from "@/features/auth/api"
 import { AuthContext } from "@/features/auth/auth-context"
 import type { AuthContextValue, User } from "@/features/auth/types"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { onSessionExpired, tokenStorage } from "@/shared/api/token-storage"
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"

@@ -1,6 +1,6 @@
 import { downloadSong } from "@/shared/lib/download"
-import { usePlayerStore } from "@/features/player/store"
-import { useThemeStore } from "@/features/theme/store"
+import { usePlayerStore } from "@/features/player"
+import { useThemeStore } from "@/features/theme"
 import { formatDuration } from "@/shared/lib/format"
 import { SongThumb } from "@/shared/ui/song-thumb"
 import type { ArtistSong } from "@/shared/types"

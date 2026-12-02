@@ -1,6 +1,6 @@
 import { downloadSong } from "@/shared/lib/download"
 import { useHistory } from "@/features/history/hooks/use-history"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { formatDuration } from "@/shared/lib/format"
 import type { HistoryItem } from "@/features/history/types"

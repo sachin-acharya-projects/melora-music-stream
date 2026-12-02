@@ -1,7 +1,6 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { SortSelect } from "@/shared/ui/sort-select"
-import { BugSeverityBadge, BugStatusBadge } from "@/features/bug-reports/components/bug-badges"
-import { bugReportsService } from "@/features/bug-reports/api"
+import { BugSeverityBadge, BugStatusBadge, bugReportsService } from "@/features/bug-reports"
 import type { BugReport, BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Bug, ChevronLeft, ChevronRight, Loader2, Trash2 } from "lucide-react"

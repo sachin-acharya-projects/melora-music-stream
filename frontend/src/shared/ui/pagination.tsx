@@ -1,5 +1,5 @@
 import { cn } from "@/shared/lib/cn"
-import { FOCUS_RING } from "@/shared/ui/button"
+import { FOCUS_RING } from "@/shared/lib/focus-ring"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface PaginationProps {

@@ -1,5 +1,5 @@
 import { downloadSong } from "@/shared/lib/download"
-import { AddToPlaylistModal } from "@/features/playlists/components/add-to-playlist-dialog"
+import { AddToPlaylistModal } from "@/features/playlists"
 import { LyricsPanel } from "@/features/player/components/lyrics-panel"
 import { QueueReorderItem } from "@/features/player/components/queue-reorder-item"
 import { ShortcutHelp } from "@/features/player/components/shortcut-help"

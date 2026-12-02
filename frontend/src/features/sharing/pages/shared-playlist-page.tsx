@@ -1,24 +1,13 @@
-import { useThemeStore } from "@/features/theme/store"
 import { useTitle } from "@/shared/hooks/use-title"
 import { formatDuration } from "@/shared/lib/format"
-import { playlistService } from "@/features/playlists/api"
+import { playlistService } from "@/features/playlists"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router-dom"
-import { useEffect } from "react"
 import { Loader2, Music2 } from "lucide-react"
 
 export default function SharedPlaylist() {
     useTitle("Shared Playlist")
-    const mode = useThemeStore((state) => state.mode)
     const { token = "" } = useParams<{ token: string }>()
-
-    useEffect(() => {
-        if (mode === "dark") {
-            document.documentElement.classList.add("dark")
-        } else {
-            document.documentElement.classList.remove("dark")
-        }
-    }, [mode])
 
     const {
         data: playlist,

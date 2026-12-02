@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { PlaylistReorderItem } from "@/features/playlists/components/playlist-reorder-item"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { usePlaylistMenu } from "@/features/playlists/hooks/use-playlist-menu"
 import {
@@ -18,7 +18,7 @@ import {
     usePlaylists,
     useToggleCollaborative,
 } from "@/features/playlists/hooks/use-playlists"
-import { useQueueStore } from "@/features/queue/store"
+import { useQueueStore } from "@/features/queue"
 import { useSongSelection } from "@/shared/hooks/use-song-selection"
 import { formatDuration } from "@/shared/lib/format"
 import { playlistService } from "@/features/playlists/api"

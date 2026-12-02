@@ -1,18 +1,7 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { StatsCard } from "@/shared/ui/stats-card"
 import { useAdminDashboard } from "@/features/admin/hooks/use-admin"
-import {
-    EyeOff,
-    ListMusic,
-    Mic2,
-    PlayCircle,
-    Shield,
-    Star,
-    TrendingUp,
-    Users,
-    CheckCircle2,
-} from "lucide-react"
-import { Loader2 } from "lucide-react"
+import { EyeOff, ListMusic, Mic2, PlayCircle, Shield, Star, TrendingUp, Users, CheckCircle2, Loader2 } from "lucide-react"
 
 export default function AdminDashboard() {
     const { data, isLoading } = useAdminDashboard()

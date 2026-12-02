@@ -1,6 +1,6 @@
 import { ArtistMoreInfoModal } from "@/features/artists/components/artist-more-info-dialog"
 import { SongCard } from "@/shared/ui/song-card"
-import { SongBrowser } from "@/features/library/components/song-browser"
+import { SongBrowser } from "@/features/library"
 import {
     useArtist,
     useArtistAlbums,
@@ -8,7 +8,7 @@ import {
     useArtistSongs,
     useFollowArtist,
 } from "@/features/artists/hooks/use-artists"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
 import { useTitle } from "@/shared/hooks/use-title"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"

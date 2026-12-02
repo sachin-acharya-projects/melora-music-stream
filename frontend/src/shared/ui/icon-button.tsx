@@ -1,5 +1,5 @@
 import { cn } from "@/shared/lib/cn"
-import { FOCUS_RING } from "@/shared/ui/button"
+import { FOCUS_RING } from "@/shared/lib/focus-ring"
 import { forwardRef, type ButtonHTMLAttributes } from "react"
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

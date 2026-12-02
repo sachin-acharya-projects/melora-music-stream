@@ -1,4 +1,4 @@
-import { useAuth } from "@/features/auth/hooks/use-auth"
+import { useAuth } from "@/features/auth"
 import { useTitle } from "@/shared/hooks/use-title"
 import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import {

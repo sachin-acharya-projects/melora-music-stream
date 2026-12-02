@@ -1,7 +1,7 @@
 import type { AdminArtist, AdminDashboard, AdminListResponse, AdminSong, AdminUser, BatchImportResponse, PlaylistImportResponse } from "@/features/admin/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
-import { type ArtistSortField } from "@/features/artists/api"
+import { type ArtistSortField } from "@/features/artists"
 
 export interface AdminArtistQuery {
     search?: string

@@ -1,6 +1,6 @@
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { usePlaylist, usePlaylists } from "@/features/playlists/hooks/use-playlists"
-import { useQueueStore } from "@/features/queue/store"
+import { useQueueStore } from "@/features/queue"
 import { playlistService } from "@/features/playlists/api"
 import type { Playlist, Song } from "@/shared/types"
 import { motion } from "framer-motion"

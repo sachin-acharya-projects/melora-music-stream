@@ -1,6 +1,6 @@
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { useDiscover } from "@/features/discover/hooks/use-discover"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { Loader2, Music2, Play } from "lucide-react"
 import { Link } from "react-router-dom"

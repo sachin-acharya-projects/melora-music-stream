@@ -1,4 +1,4 @@
-import { searchApi } from "@/features/search/api"
+import { searchApi } from "@/features/search"
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { formatDuration } from "@/shared/lib/format"

@@ -1,6 +1,6 @@
 import { Heart, Music2 } from "lucide-react"
 import { Link } from "react-router-dom"
-import { useAlbumFavorites, useUnfavoriteAlbum } from "@/features/albums/hooks/use-albums"
+import { useAlbumFavorites, useUnfavoriteAlbum } from "@/features/albums"
 import { useTitle } from "@/shared/hooks/use-title"
 
 export default function MyAlbums() {

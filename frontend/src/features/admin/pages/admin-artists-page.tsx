@@ -4,9 +4,9 @@ import { AdminThumb } from "@/features/admin/components/admin-thumb"
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { SortSelect } from "@/shared/ui/sort-select"
 import { useAdminArtistActions, useAdminArtists, useBatchImportArtists } from "@/features/admin/hooks/use-admin"
-import { useImportYouTubeArtist, useYouTubeArtists } from "@/features/artists/hooks/use-artists"
+import { useImportYouTubeArtist, useYouTubeArtists } from "@/features/artists"
 import type { AdminArtist } from "@/features/admin/types"
-import type { YouTubeArtist } from "@/features/artists/types"
+import type { YouTubeArtist } from "@/features/artists"
 import {
     ChevronLeft,
     ChevronRight,

@@ -1,8 +1,8 @@
 import { Avatar } from "@/shared/ui/avatar"
-import { useAuth } from "@/features/auth/hooks/use-auth"
-import { useUnreadCount } from "@/features/notifications/hooks/use-notifications"
-import { useThemeStore } from "@/features/theme/store"
-import { usePwaInstall } from "@/features/pwa/hooks/use-pwa-install"
+import { useAuth } from "@/features/auth"
+import { useUnreadCount } from "@/features/notifications"
+import { useThemeStore } from "@/features/theme"
+import { usePwaInstall } from "@/features/pwa"
 import { Bell, Download, Moon, Music2, Sun } from "lucide-react"
 import { Link } from "react-router-dom"
 

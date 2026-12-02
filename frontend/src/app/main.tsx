@@ -1,20 +1,17 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
+import { Providers } from "@/app/providers"
+import { AppShell } from "@/app/shell/app-shell"
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { registerSW } from "virtual:pwa-register"
-import App from "@/app/app"
 import "@/app/index.css"
 
 // Register service worker for PWA
 registerSW({ immediate: true })
-const query_client = new QueryClient()
 
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
-        <QueryClientProvider client={query_client}>
-            <App />
-            {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-        </QueryClientProvider>
+        <Providers>
+            <AppShell />
+        </Providers>
     </StrictMode>,
 )

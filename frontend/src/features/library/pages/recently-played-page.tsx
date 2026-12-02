@@ -1,9 +1,9 @@
 import { SongCard } from "@/shared/ui/song-card"
-import { usePlayerStore } from "@/features/player/store"
-import { useRecentlyPlayed } from "@/features/history/hooks/use-history"
+import { usePlayerStore } from "@/features/player"
+import { useRecentlyPlayed } from "@/features/history"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong, Song } from "@/shared/types"
-import type { HistoryItem } from "@/features/history/types"
+import type { HistoryItem } from "@/features/history"
 import { ChevronLeft, ChevronRight, Clock, Loader2 } from "lucide-react"
 import { useState } from "react"
 

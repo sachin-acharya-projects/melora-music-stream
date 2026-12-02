@@ -1,6 +1,6 @@
-import { SongBrowser } from "@/features/library/components/song-browser"
+import { SongBrowser } from "@/features/library"
 import { useArtist, useArtistAlbums } from "@/features/artists/hooks/use-artists"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { slugify } from "@/shared/lib/format"
 import type { ArtistSong } from "@/shared/types"

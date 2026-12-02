@@ -1,5 +1,5 @@
 import { playerApi } from "@/features/player/api"
-import { playlistService } from "@/features/playlists/api"
+import { playlistService } from "@/features/playlists"
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { type PlayerState } from "@/features/player/types"
 import type { Song } from "@/shared/types"

@@ -1,5 +1,5 @@
 import { Avatar } from "@/shared/ui/avatar"
-import { useAuth } from "@/features/auth/hooks/use-auth"
+import { useAuth } from "@/features/auth"
 import { Loader2, LogOut, Music } from "lucide-react"
 
 export default function Profile() {

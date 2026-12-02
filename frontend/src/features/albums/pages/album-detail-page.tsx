@@ -2,10 +2,10 @@ import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { ArrowLeft, Heart, Music2, Play } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import { useAlbumDetail, useFavoriteAlbum, useUnfavoriteAlbum } from "@/features/albums/hooks/use-albums"
-import { usePlayerStore } from "@/features/player/store"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { toFavoritePayload } from "@/features/albums/api"
-import type { SearchAlbumItem } from "@/features/search/types"
+import type { SearchAlbumItem } from "@/features/search"
 
 export default function AlbumDetail() {
     const { browseId } = useParams<{ browseId: string }>()

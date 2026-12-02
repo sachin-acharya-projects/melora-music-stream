@@ -4,8 +4,7 @@ import { type PlaylistItem } from "@/features/player/store"
 import { cn } from "@/shared/lib/cn"
 import { formatDuration } from "@/shared/lib/format"
 import { GripVertical } from "lucide-react"
-import { useDragControls } from "framer-motion"
-import { Reorder } from "framer-motion"
+import { useDragControls, Reorder } from "framer-motion"
 
 export function QueueReorderItem({
     item,

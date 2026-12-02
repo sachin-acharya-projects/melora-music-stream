@@ -1,8 +1,7 @@
 import { cn } from "@/shared/lib/cn"
+import { FOCUS_RING } from "@/shared/lib/focus-ring"
 import { forwardRef, type ButtonHTMLAttributes } from "react"
 
-export const FOCUS_RING =
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 
 const VARIANTS = {
     primary: "bg-primary-hover text-white shadow-lg hover:bg-primary-active active:scale-95",
