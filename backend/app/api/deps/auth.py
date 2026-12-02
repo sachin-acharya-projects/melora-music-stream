@@ -5,9 +5,9 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.db.base import get_db
-from app.db.models.user import UserModel, UserRole
-from app.services.auth import AuthService
+from app.db.session import get_db
+from app.features.auth.service import AuthService
+from app.features.users.models import UserModel, UserRole
 
 security = HTTPBearer(auto_error=False)
 

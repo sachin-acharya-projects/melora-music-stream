@@ -4,10 +4,11 @@ from sqlalchemy.engine import Connection
 
 from alembic import context
 from app.core.config import settings
-from app.db.base import Base, engine
+from app.db.base import Base
+from app.db.session import engine
 
 # Import all models so they are registered with Base.metadata
-from app.db.models import (  # noqa: F401
+from app.db.registry import (  # noqa: F401
     AdminSettingsModel,
     PlaybackStateModel,
     PlaylistModel,
@@ -25,7 +26,7 @@ config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-# disable_existing_loggers=False keeps app loggers (app.core.cache, etc.)
+# disable_existing_loggers=False keeps app loggers (app.integrations.cache.tiered, etc.)
 # enabled; the default True would silently disable every logger that is not
 # listed in alembic.ini.
 if config.config_file_name is not None:

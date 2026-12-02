@@ -13,20 +13,26 @@ from sqlalchemy.pool import StaticPool
 # any app import so Settings() picks it up.
 os.environ.setdefault("ENABLE_BUGREPORTER", "true")
 
-from app.core.cache import memory_cache, rate_limiter
-from app.core.redis import get_redis
-from app.db.base import Base, get_db
-from app.db.models.user import UserModel, UserRole
+from app.core.rate_limit import rate_limiter
+from app.db.base import Base
+from app.db.session import get_db
+from app.features.artists.service import _SUGGESTIONS_CACHE, ArtistService
+from app.features.auth.service import AuthService
+from app.features.stats.genres import GenreService
+from app.features.users.models import UserModel, UserRole
+from app.integrations.cache import memory_cache
+from app.integrations.cache.redis import get_redis
+from app.integrations.ytmusic.client import ytmusic_service
 from app.main import app
-from app.services.artist import _SUGGESTIONS_CACHE, ArtistService
-from app.services.auth import AuthService
-from app.services.genres import GenreService
+from tests import network_guard
 from tests.fake_redis import FakeRedis
+
+network_guard.install()
 
 # Swap the real connection for an in-memory fake *before* any test runs, so the
 # suite can never read from or flush the Redis configured via REDIS_URL.
 _FAKE_REDIS = FakeRedis()
-get_redis()._client = _FAKE_REDIS  # type: ignore[assignment]  # noqa: SLF001
+get_redis()._client = _FAKE_REDIS  # type: ignore[assignment]
 
 
 @pytest.fixture(name="db")
@@ -127,6 +133,22 @@ def clear_cache_layers() -> None:
     memory_cache.clear()
     rate_limiter.clear()
     _FAKE_REDIS.flushall()
+
+
+class OfflineYTMusic:
+    """Default YTMusic client for tests: every call fails like a network error."""
+
+    def __getattr__(self, name: str):
+        def _unavailable(*_args, **_kwargs):
+            raise ConnectionError(f"YTMusic.{name} is offline in tests")  # noqa: TRY003
+
+        return _unavailable
+
+
+@pytest.fixture(autouse=True)
+def offline_ytmusic(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Route the shared YTMusic client to an offline stub; tests may re-patch."""
+    monkeypatch.setattr(ytmusic_service, "_client_instance", OfflineYTMusic())
 
 
 @pytest.fixture(autouse=True)

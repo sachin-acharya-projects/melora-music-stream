@@ -1,6 +1,21 @@
-from pathlib import Path
+"""Application settings.
 
+Importing this module has no side effects beyond reading the environment:
+directories are created by :func:`ensure_data_dirs` at startup, not on import.
+"""
+
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+DEFAULT_JWT_SECRET = "change-me-in-production-use-a-random-secret"  # noqa: S105
+DEFAULT_SESSION_SECRET = "change-me-in-production-session-secret"  # noqa: S105
+
+
+class InsecureSettingsError(ValueError):
+    """Raised when production settings use development defaults."""
 
 
 class Settings(BaseSettings):
@@ -8,10 +23,19 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PORT: int = 8000
     DEBUG: bool = False
+    ENVIRONMENT: Literal["development", "production"] = "development"
+
+    # Background workers. In production they run in their own process
+    # (``python -m app.workers``); set True only as a dev convenience to run
+    # them in a background thread of the API process.
+    WORKERS_IN_PROCESS: bool = False
+    WORKER_STARTUP_MAX_WAIT_SECONDS: int = 300
 
     # Storage
-    PLAYLIST_FILE: str = "playlists.json"
     DOWNLOADS_DIR: str = "downloads"
+    DOWNLOADS_MAX_FILES: int = 200
+    DOWNLOADS_MAX_AGE_HOURS: int = 24
+    DOWNLOADS_PER_USER_PER_HOUR: int = 30
     CACHE_DIR: str = "cache"
     MEDIA_DIR: str = "media"
     MEDIA_URL_PREFIX: str = "/media"
@@ -37,7 +61,11 @@ class Settings(BaseSettings):
     GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback"
 
     # Auth - JWT
-    JWT_SECRET_KEY: str = "change-me-in-production-use-a-random-secret"  # noqa: S105
+    JWT_SECRET_KEY: str = DEFAULT_JWT_SECRET
+    # Signs the Starlette session cookie (OAuth state). Kept separate from the
+    # JWT secret so rotating one does not invalidate the other.
+    SESSION_SECRET_KEY: str = DEFAULT_SESSION_SECRET
+    OAUTH_CODE_TTL_SECONDS: int = 60
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
     JWT_REFRESH_TOKEN_EXPIRE_DAYS: int = 30
@@ -89,6 +117,7 @@ class Settings(BaseSettings):
     MUSICBRAINZ_DURATION_TOLERANCE_SECONDS: int = 5
     RECORDING_ENRICHMENT_REFRESH_SECONDS: int = 300
     RECORDING_ENRICHMENT_BATCH_SIZE: int = 100
+    RECORDING_ENRICHMENT_JOBS_PER_CYCLE: int = 25
     RECORDING_ENRICHMENT_MAX_ATTEMPTS: int = 5
     RECORDING_ENRICHMENT_RETRY_BASE_SECONDS: int = 300
     RECORDING_ENRICHMENT_RETRY_MAX_SECONDS: int = 86400
@@ -96,6 +125,7 @@ class Settings(BaseSettings):
     # Canonical release metadata enrichment
     RELEASE_ENRICHMENT_REFRESH_SECONDS: int = 300
     RELEASE_ENRICHMENT_BATCH_SIZE: int = 100
+    RELEASE_ENRICHMENT_JOBS_PER_CYCLE: int = 10
     RELEASE_ENRICHMENT_MAX_ATTEMPTS: int = 5
     RELEASE_ENRICHMENT_RETRY_BASE_SECONDS: int = 300
     RELEASE_ENRICHMENT_RETRY_MAX_SECONDS: int = 86400
@@ -163,6 +193,32 @@ class Settings(BaseSettings):
         """URL prefix for bug report screenshots, under the /media mount."""
         return f"{self.MEDIA_URL_PREFIX}/{self.BUG_REPORTS_DIR}"
 
+    @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT == "production"
+
+    @model_validator(mode="after")
+    def _reject_insecure_production(self) -> Self:
+        """Fail fast when production runs with development defaults."""
+        if not self.is_production:
+            return self
+        problems: list[str] = []
+        if self.JWT_SECRET_KEY == DEFAULT_JWT_SECRET:
+            problems.append("JWT_SECRET_KEY uses the development default")
+        if self.SESSION_SECRET_KEY == DEFAULT_SESSION_SECRET:
+            problems.append("SESSION_SECRET_KEY uses the development default")
+        if self.SESSION_SECRET_KEY == self.JWT_SECRET_KEY:
+            problems.append("SESSION_SECRET_KEY must differ from JWT_SECRET_KEY")
+        if "*" in self.BACKEND_CORS_ORIGINS:
+            problems.append(
+                "BACKEND_CORS_ORIGINS must not contain '*' (credentials are allowed)"
+            )
+        if problems:
+            raise InsecureSettingsError(
+                "Refusing to start in production: " + "; ".join(problems)
+            )
+        return self
+
     model_config = {
         "case_sensitive": True,
         "env_file": ".env",
@@ -179,9 +235,15 @@ def resolve_avatar_url(url: str | None) -> str | None:
         return f"{settings.BACKEND_URL.rstrip('/')}{url}"
     return url
 
-# Ensure directories exist
-Path(settings.DOWNLOADS_DIR).mkdir(parents=True, exist_ok=True)
-Path(settings.CACHE_DIR).mkdir(parents=True, exist_ok=True)
-settings.media_path.mkdir(parents=True, exist_ok=True)
-settings.avatars_dir_path.mkdir(parents=True, exist_ok=True)
-settings.bug_reports_dir_path.mkdir(parents=True, exist_ok=True)
+
+def ensure_data_dirs() -> None:
+    """Create the configured data directories (called at process startup)."""
+    for path in (
+        Path(settings.DOWNLOADS_DIR),
+        Path(settings.CACHE_DIR),
+        settings.media_path,
+        settings.avatars_dir_path,
+        settings.bug_reports_dir_path,
+        Path(settings.LOGS_DIR),
+    ):
+        path.mkdir(parents=True, exist_ok=True)

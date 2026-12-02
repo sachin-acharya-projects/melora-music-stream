@@ -3,13 +3,16 @@
 Tests must never touch the Redis instance configured via ``REDIS_URL``: the
 suite flushes the cache between tests, which would wipe a developer's (or any
 shared) Redis. This fake implements the small subset of the redis-py API that
-``app.core.redis.RedisClient`` relies on. TTLs are accepted but not enforced.
+``app.integrations.cache.redis.RedisClient`` relies on. TTLs are accepted but not enforced.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
 from fnmatch import fnmatchcase
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping
 
 
 class FakeRedis:
