@@ -1,83 +1,51 @@
 # Melora Backend
 
-A modular FastAPI backend for searching, streaming, and downloading music from YouTube.
+FastAPI API for searching, streaming and organizing music (YouTube / YouTube
+Music), plus a separate background worker process.
 
-## Features
-
-- **Search**: Search for songs on YouTube.
-- **Stream**: Get audio streaming URLs for YouTube videos.
-- **Download**: Download and convert YouTube videos to MP3 (192kbps).
-- **Playlists**: Create and manage local playlists.
-- **Import**: Import existing YouTube playlists.
-- **Admin**: Integrated database admin panel at `/admin`.
-
-## Directory Structure
+## Layout
 
 ```text
 app/
-├── api/             # API routes and router aggregation
-├── core/            # Centralized settings and database setup
-├── db/              # ORM models and database dependencies
-├── schemas/         # Pydantic models for request/response validation
-├── services/        # Business logic (YouTube interactions, etc.)
-└── main.py          # FastAPI entry point
+  main.py            app factory (create_app) only
+  api/               router.py (mounts every feature under /api/v1), deps/ (db session, auth)
+  core/              config (+ production checks), security (JWT/bcrypt), exceptions
+                     (DomainError -> HTTP), logging, pagination, rate_limit, text (LIKE escaping)
+  db/                base (declarative base, mixins), session, registry (all models, for Alembic),
+                     types (UTCDateTime), job_queue (lease/retry helpers for worker queues)
+  integrations/      every external call: ytmusic/, youtube/ (yt-dlp), musicbrainz/ (shared
+                     1 req/s gate + cache), lyrics, thumbnails, google, cache/ (memory + Redis)
+  features/<domain>/ router.py (thin) · service.py (instances, raise DomainErrors, no FastAPI)
+                     · repository.py (the only place that queries) · schemas.py · models.py
+  workers/           `python -m app.workers`: release refresh, recording/release enrichment,
+                     genre resolution (threads, outside the API process)
+  admin_panel/       sqladmin console, mounted at /sqladmin
+  scripts/           make_admin.py (`python -m app.scripts.make_admin you@example.com`)
+tests/<domain>/      mirrors app/features; tests never touch the network or a real Redis
 ```
 
-## Setup & Running
-
-### Prerequisites
-
-- Python 3.12+
-- `ffmpeg` installed on your system (for audio conversion)
-
-### Installation
-
-1. Clone the repository.
-2. Create and activate a virtual environment:
-    ```bash
-    python -m venv venv
-    source venv/bin/activate
-    ```
-3. Install dependencies:
-
-**Option A: Using pyproject.toml (Recommended)**
-```bash
-# For Production
-pip install .
-
-# For Development (Includes Ruff and other dev tools)
-pip install -e ".[dev]"
-```
-
-**Option B: Using requirements.txt (Legacy)**
-```bash
-pip install -r requirements.txt
-```
-
-### Running the App
+## Running (from `backend/`)
 
 ```bash
-# Standard run
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-# Debug mode (verbose logs and detailed errors)
-DEBUG=true uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv sync --extra dev
+uv run uvicorn app.main:app --reload      # API; runs Alembic migrations on startup
+uv run python -m app.workers              # background workers (separate process)
 ```
 
-The API will be available at `http://localhost:8000`.
+Set `WORKERS_IN_PROCESS=true` to run the workers inside the API process instead
+(development convenience only). Health check: `GET /api/v1/health`.
 
-### Development Tools
+Important settings (env or `.env`): `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET_KEY`,
+`SESSION_SECRET_KEY`, `BACKEND_CORS_ORIGINS`, `ENVIRONMENT` (`development` |
+`production`), `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `ROOT_ADMIN_EMAIL`.
+With `ENVIRONMENT=production` startup fails if either secret is a default or
+CORS contains `*`.
 
-- **Linting & Formatting**: Powered by `ruff`.
-    ```bash
-    # Check for errors
-    ruff check .
-    # Format code
-    ruff format .
-    ```
+## Checks
 
-### Documentation
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest
+```
 
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-- Database Admin: `http://localhost:8000/admin`
+New migrations: `uv run alembic revision --autogenerate -m "..."`, then review
+the generated file (keep only intended changes).
