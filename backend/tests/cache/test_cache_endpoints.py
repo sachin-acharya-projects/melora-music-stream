@@ -62,3 +62,14 @@ class TestInvalidateCache:
             headers=auth_headers,
         )
         assert response.status_code == 429
+
+    def test_rate_limit_details_unchanged(self, client, auth_headers: dict) -> None:
+        payload = {"scope": "stream", "key": "vid-1"}
+        client.post("/api/v1/cache/invalidate", json=payload, headers=auth_headers)
+        second = client.post(
+            "/api/v1/cache/invalidate", json=payload, headers=auth_headers
+        )
+        assert second.status_code == 429
+        assert second.json() == {
+            "detail": "This result was refreshed recently. Try again in a few minutes."
+        }
