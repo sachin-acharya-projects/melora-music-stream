@@ -143,7 +143,10 @@ export function AudioPlayer() {
                 onCanPlay={() => setIsBuffering(false)}
                 onPlay={() => usePlayerStore.getState().setPlaying(true)}
                 onPause={() => usePlayerStore.getState().setPlaying(false)}
-            />
+            >
+                {/* Music streams have no caption track; lyrics are shown on Now Playing. */}
+                <track kind='captions' />
+            </audio>
 
             <AnimatePresence>
                 {!isNowPlayingPage && <MiniPlayer isLoading={isLoading} onSeek={handleSeek} />}

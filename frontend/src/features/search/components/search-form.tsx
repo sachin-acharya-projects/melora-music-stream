@@ -50,6 +50,8 @@ export function SearchForm({
                 <div className='min-w-0 flex-1'>
                     <input
                         type='text'
+                        role='combobox'
+                        aria-label='Search'
                         className='h-13 w-full rounded-lg border bg-white px-4 text-sm dark:bg-black'
                         placeholder='Search music, artists, albums...'
                         value={value}

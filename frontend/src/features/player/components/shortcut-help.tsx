@@ -1,6 +1,7 @@
 import { cn } from "@/shared/lib/cn"
 import { Keyboard } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useClickOutside } from "@/shared/hooks/use-click-outside"
+import { useRef, useState } from "react"
 
 const SHORTCUTS: { keys: string[]; label: string }[] = [
     { keys: ["Space"], label: "Play / pause" },
@@ -13,23 +14,17 @@ export function ShortcutHelp() {
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
 
-    useEffect(() => {
-        if (!open) return
-        const handler = (e: MouseEvent) => {
-            if (ref.current && !ref.current.contains(e.target as Node)) {
-                setOpen(false)
-            }
-        }
-        document.addEventListener("mousedown", handler)
-        return () => document.removeEventListener("mousedown", handler)
-    }, [open])
+    useClickOutside(ref, () => setOpen(false), open)
 
     return (
         <div ref={ref} className='relative shrink-0'>
             <button
+                type='button'
                 onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-label='Keyboard shortcuts'
                 className={cn(
-                    "cursor-pointer rounded-full p-2 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200",
+                    "cursor-pointer rounded-full p-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/5 dark:hover:text-gray-200",
                     open && "bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-200",
                 )}
                 title='Keyboard shortcuts'
