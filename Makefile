@@ -132,7 +132,7 @@ frontend-dev: ## Run React frontend development server
 
 ##@ Testing
 
-.PHONY: test backend-test frontend-test
+.PHONY: test backend-test backend-test-recordings frontend-test
 
 test: backend-test frontend-test ## Run all tests
 
@@ -140,6 +140,11 @@ backend-test: ## Run backend tests
 	@printf "$(INFO) Running backend tests...\n"
 	cd $(BACKEND_DIR)
 	$(PYTEST)
+
+backend-test-recordings: ## Run canonical recording identity regression tests
+	@printf "$(INFO) Running recording identity tests...\n"
+	cd $(BACKEND_DIR)
+	$(PYTEST) tests/test_recordings_service.py
 
 frontend-test: ## Run frontend tests
 	@printf "$(INFO) Running frontend tests...\n"
