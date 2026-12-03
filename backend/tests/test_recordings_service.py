@@ -211,6 +211,7 @@ def test_musicbrainz_reuses_canonical_recording_without_replacing_playable_sourc
 
     canonical = RecordingService.enrich_song_from_musicbrainz(db, first_song)
     assert canonical is not None
+    db.refresh(release_track)
     assert first_song.recording_id == canonical.id
     assert release_track.recording_id == canonical.id
     assert release_track.source_song_id == first_song.id
