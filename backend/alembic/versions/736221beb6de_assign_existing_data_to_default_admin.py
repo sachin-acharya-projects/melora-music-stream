@@ -28,7 +28,7 @@ def get_default_admin_id(connection: sa.Connection) -> str:
     ).fetchone()
 
     if result:
-        return result[0]
+        return str(result[0])
 
     admin_id = str(uuid4())
     connection.execute(

@@ -8,7 +8,6 @@ Create Date: 2026-08-06
 
 from collections.abc import Sequence
 
-import sqlalchemy as sa
 from sqlalchemy import text
 
 from alembic import op

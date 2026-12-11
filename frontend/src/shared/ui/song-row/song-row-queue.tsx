@@ -1,0 +1,52 @@
+import type { ReactNode } from "react"
+
+import { cn } from "@/shared/lib/cn"
+import { formatDuration } from "@/shared/lib/format"
+import { PlayingBars } from "@/shared/ui/song-row/playing-bars"
+import type { SongRowProps } from "@/shared/ui/song-row/types"
+import { SongThumb } from "@/shared/ui/song-thumb"
+
+export function SongRowQueue({
+    song,
+    onPlay,
+    trailing,
+    active = false,
+    playing = false,
+    activeRef,
+    className,
+    handle,
+}: SongRowProps & { handle?: ReactNode }) {
+    return (
+        <div
+            className={cn(
+                "flex w-full items-center gap-2 rounded-2xl p-2 transition-all select-none",
+                active
+                    ? "bg-primary-soft text-primary-hover dark:bg-brand-100/20 shadow-sm"
+                    : "hover:bg-ink-50 dark:text-ink-300 dark:hover:bg-white/5",
+                className,
+            )}
+        >
+            {handle}
+            <button
+                type='button'
+                ref={activeRef}
+                onClick={onPlay}
+                aria-current={active ? "true" : undefined}
+                className='focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none'
+            >
+                <div className='relative size-14 shrink-0 overflow-hidden rounded-xl'>
+                    <SongThumb song={song} />
+                    {active && playing && <PlayingBars />}
+                </div>
+                <div className='min-w-0 flex-1 overflow-hidden'>
+                    <p className='truncate font-semibold dark:text-white'>{song.title}</p>
+                    <p className='dark:text-ink-400 truncate text-xs opacity-70'>{song.uploader}</p>
+                </div>
+                <span className='dark:text-ink-500 pr-2 text-xs whitespace-nowrap opacity-60'>
+                    {formatDuration(song.duration)}
+                </span>
+            </button>
+            {trailing}
+        </div>
+    )
+}

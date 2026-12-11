@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Helper to set (or update) all GitHub Secrets required by the deploy workflow.
+# Generated secret values are never printed.
 #
 # Lives in scripts/ so it is tracked in the repo and can be pulled onto any
 # device to (re)set secrets. Existing secrets are KEPT by default, so running
@@ -15,7 +16,7 @@
 #   1. An exported env var (e.g.  JWT_SECRET_KEY=abc ./scripts/set_secret.sh)
 #   2. A local .env.production file (Google OAuth / Frontend / CORS values)
 #   3. The root .env file (fallback)
-#   4. Auto-generated (POSTGRES_PASSWORD, JWT_SECRET_KEY)
+#   4. Auto-generated (POSTGRES_PASSWORD, JWT_SECRET_KEY, SESSION_SECRET_KEY)
 #
 # On a fresh device: create a local .env.production (never commit it — it is
 # git-excluded via .git/info/exclude) with your prod values, or export the
@@ -80,6 +81,8 @@ secret_set() { # set NAME=value, skipping existing unless --force
 # auth on the next deploy. Honor .env.production/.env first, then generate.
 JWT_SECRET_KEY="${JWT_SECRET_KEY:-$(env_value JWT_SECRET_KEY || true)}"
 JWT_SECRET_KEY="${JWT_SECRET_KEY:-$(openssl rand -hex 32)}"
+SESSION_SECRET_KEY="${SESSION_SECRET_KEY:-$(env_value SESSION_SECRET_KEY || true)}"
+SESSION_SECRET_KEY="${SESSION_SECRET_KEY:-$(openssl rand -hex 32)}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(env_value POSTGRES_PASSWORD || true)}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(openssl rand -hex 24)}"
 
@@ -89,7 +92,11 @@ GOOGLE_REDIRECT_URI_DEFAULT="${GOOGLE_REDIRECT_URI_DEFAULT:-http://localhost:800
 FRONTEND_URL_DEFAULT="$(env_value FRONTEND_URL || true)"
 FRONTEND_URL_DEFAULT="${FRONTEND_URL_DEFAULT:-http://localhost:8000}"
 BACKEND_CORS_ORIGINS_DEFAULT="$(env_value BACKEND_CORS_ORIGINS || true)"
-BACKEND_CORS_ORIGINS_DEFAULT="${BACKEND_CORS_ORIGINS_DEFAULT:-[\"*\"]}"
+# The backend refuses "*" in production; default to the public domain.
+MELORA_DOMAIN_DEFAULT="${MELORA_DOMAIN:-$(env_value MELORA_DOMAIN || true)}"
+if [ -z "$BACKEND_CORS_ORIGINS_DEFAULT" ] && [ -n "$MELORA_DOMAIN_DEFAULT" ]; then
+    BACKEND_CORS_ORIGINS_DEFAULT="[\"https://${MELORA_DOMAIN_DEFAULT}\"]"
+fi
 
 echo ""
 echo "--- Infrastructure secrets (tailscale + server) ---"
@@ -122,10 +129,9 @@ secret_set "POSTGRES_DB"        "${POSTGRES_DB:-$(env_value POSTGRES_DB || true)
 
 echo ""
 echo "--- App secrets (auto-generated unless overridden) ---"
-echo "  (generated POSTGRES_PASSWORD: $POSTGRES_PASSWORD)"
-echo "  (generated JWT_SECRET_KEY:    $JWT_SECRET_KEY)"
-secret_set "POSTGRES_PASSWORD" "$POSTGRES_PASSWORD"
-secret_set "JWT_SECRET_KEY"    "$JWT_SECRET_KEY"
+secret_set "POSTGRES_PASSWORD"  "$POSTGRES_PASSWORD"
+secret_set "JWT_SECRET_KEY"     "$JWT_SECRET_KEY"
+secret_set "SESSION_SECRET_KEY" "$SESSION_SECRET_KEY"
 
 echo ""
 echo "--- Google OAuth (from local .env unless overridden) ---"

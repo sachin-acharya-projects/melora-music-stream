@@ -3,31 +3,28 @@ from typing import Annotated
 
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
 
-from app.db.base import get_db
-from app.db.models.user import UserModel, UserRole
-from app.services.auth import AuthService
+from app.api.deps.database import SessionDep
+from app.features.auth.service import AuthService
+from app.features.users.models import UserModel, UserRole
 
 security = HTTPBearer(auto_error=False)
 
+Credentials = Annotated[HTTPAuthorizationCredentials | None, Depends(security)]
 
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
-    db: Session = Depends(get_db),
-) -> UserModel:
-    """Get current user from JWT token, fetched from DB."""
+
+def get_current_user(credentials: Credentials, db: SessionDep) -> UserModel:
+    """The authenticated user (row only, no relationships eagerly loaded)."""
     token = credentials.credentials if credentials else None
-    return AuthService.get_current_user_from_token(token, db=db)
+    return AuthService(db).user_from_access_token(token)
 
 
 def get_current_user_optional(
-    credentials: HTTPAuthorizationCredentials | None = Depends(security),
-    db: Session = Depends(get_db),
+    credentials: Credentials, db: SessionDep
 ) -> UserModel | None:
-    """Get current user from JWT token. Returns None if not authenticated."""
+    """The authenticated user, or None when no valid token was sent."""
     token = credentials.credentials if credentials else None
-    return AuthService.get_current_user_from_token_optional(token, db=db)
+    return AuthService(db).optional_user_from_access_token(token)
 
 
 CurrentUser = Annotated[UserModel, Depends(get_current_user)]
@@ -35,9 +32,9 @@ OptionalUser = Annotated[UserModel | None, Depends(get_current_user_optional)]
 
 
 def require_role(*roles: UserRole) -> Callable[..., UserModel]:
-    """Dependency factory that requires the user to have one of the specified roles."""
+    """Dependency factory that requires the user to have one of ``roles``."""
 
-    def role_checker(user: UserModel = Depends(get_current_user)) -> UserModel:
+    def role_checker(user: CurrentUser) -> UserModel:
         AuthService.require_role(user, *roles)
         return user
 

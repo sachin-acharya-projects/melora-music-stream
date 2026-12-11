@@ -43,6 +43,9 @@
 
 set -euo pipefail
 
+log()  { printf '🚀 \033[1;32m%s\033[0m\n' "$*"; }
+die()  { printf '❌ \033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
+
 # --- 0. Consume the injected .env from stdin exactly once ---
 # The CI workflow builds it from GitHub Secrets and pipes it here. Read it into
 # memory now so the project dir (MELORA_PROJECT_DIR) can be extracted from it
@@ -57,9 +60,6 @@ PROJECT="${PROJECT:-${MELORA_PROJECT_DIR:-/opt/melora}}"
 ENV_FILE="$PROJECT/.env"
 # MELORA_DOMAIN is a required key (validated in step 3); used for messaging.
 MELORA_DOMAIN_VALUE="$(printf '%s\n' "$INJECTED" | sed -n 's/^MELORA_DOMAIN=//p' | tail -n1)"
-
-log()  { printf '🚀 \033[1;32m%s\033[0m\n' "$*"; }
-die()  { printf '❌ \033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 cleanup() {
     if [ -f "$ENV_FILE" ]; then
@@ -93,7 +93,7 @@ log "Writing .env from CI (GitHub Secrets)..."
 umask 077
 printf '%s\n' "$INJECTED" > "$ENV_FILE"
 chmod 600 "$ENV_FILE"
-for key in REGISTRY_NAMESPACE MELORA_DOMAIN JWT_SECRET_KEY POSTGRES_PASSWORD; do
+for key in REGISTRY_NAMESPACE MELORA_DOMAIN JWT_SECRET_KEY SESSION_SECRET_KEY POSTGRES_PASSWORD BACKEND_CORS_ORIGINS; do
     grep -q "^${key}=" "$ENV_FILE" || die "required key '$key' missing from injected .env"
 done
 
@@ -122,7 +122,7 @@ health_diagnostics() {
 log "Waiting for the API through Nginx (up to 180 seconds)..."
 API_OK=0
 for _ in $(seq 1 90); do
-    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/api/v1/openapi.json; then
+    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/api/v1/health; then
         API_OK=1
         break
     fi

@@ -14,3 +14,13 @@ frontend/dist
 libs/**/node_modules
 libs/**/dist
 libs/**/.vite-temp
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/node_modules
+mobile
+docs
+.github
+.env
+.env.*

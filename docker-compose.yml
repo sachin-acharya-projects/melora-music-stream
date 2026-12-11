@@ -22,11 +22,14 @@
 x-backend-env: &backend-env
   # App
   DEBUG: ${DEBUG:-false}
-  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production-use-a-random-secret}
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  # Dev-only fallbacks; production (docker-compose.prod.yml) requires real values.
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-insecure-jwt-secret}
+  SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-dev-only-insecure-session-secret}
   ROOT_ADMIN_EMAIL: ${ROOT_ADMIN_EMAIL:-}
   FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
   BACKEND_URL: ${BACKEND_URL:-http://localhost:8000}
-  BACKEND_CORS_ORIGINS: '${BACKEND_CORS_ORIGINS:-["*"]}'
+  BACKEND_CORS_ORIGINS: '${BACKEND_CORS_ORIGINS:-["http://localhost","http://localhost:5173"]}'
   # Database (standalone Postgres, the `postgres` service in this file).
   # POSTGRES_HOST defaults to the compose service name `postgres`; the app
   # auto-runs `alembic upgrade head` on startup, so an empty DB self-migrates.
@@ -58,7 +61,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-melora}
       POSTGRES_DB: ${POSTGRES_DB:-melora}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - melora_postgres:/var/lib/postgresql/data
     healthcheck:
@@ -73,7 +76,7 @@ services:
     container_name: melora-redis
     image: redis:7-alpine
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - melora_redis:/data
     command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
@@ -96,8 +99,7 @@ services:
         condition: service_healthy
     healthcheck:
       # Check through Nginx so this verifies both the frontend proxy and API.
-      # curl is installed in the final full-stack image.
-      test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/openapi.json >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/health >/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5

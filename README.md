@@ -1,80 +1,78 @@
-# Melora - Music Search & Streaming
+# Melora
 
-Melora is a full-stack application built with FastAPI (Python) and React + Vite (TypeScript) for searching, streaming, and downloading music from YouTube.
+Self-hosted music streaming: search YouTube / YouTube Music, stream and
+download tracks, build and share playlists, follow artists, and get listening
+stats and recommendations. FastAPI backend, React web app / PWA, React Native
+mobile app.
 
-## 🚀 Quick Start with Docker
+| | |
+|---|---|
+| `backend/` | FastAPI API + background worker (Python 3.12, uv, SQLAlchemy, Alembic) — see [backend/README.md](backend/README.md) |
+| `frontend/` | React 19 + Vite + Tailwind 4 web app / PWA (pnpm) |
+| `libs/` | Shared JS packages (bug reporter) |
+| `mobile/` | React Native / Expo app |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/design-system.md) · [Improvement backlog](docs/IMPROVEMENTS.md) · [Deployment secrets](docs/deployment/github-secrets.md) |
 
-The easiest way to run Melora is using Docker. We provide a **Unified Fullstack Image** that runs both the frontend and backend in a single container.
+## Quick start (Docker)
 
-### 1. Build and Run (Fullstack)
 ```bash
-# Build the unified image
+cp .env.example .env          # fill in GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET for login
 make docker-build-fullstack
-
-# Run the unified container (binds $PORT on the host, defaults to 80)
-make docker-run-fullstack
+make docker-run-fullstack     # app on http://localhost:${PORT}
 ```
-Once running, you can access the app at `http://localhost:${PORT}` (`PORT` comes from `.env`, default 8000).
 
-### 2. Available Endpoints
-- **Frontend**: `http://localhost/`
-- **API v1**: `http://localhost/api/v1`
-- **Interactive Docs**: `http://localhost/docs`
-- **Database Admin**: `http://localhost/admin`
+`docker-compose.yml` starts Postgres, Redis and the all-in-one app container
+(nginx + API + worker). Data lives in the `melora_postgres`, `melora_redis`
+and `melora_data` volumes. `make docker-clean` keeps them; `make docker-nuke`
+deletes them (asks first).
 
-### 3. Custom Configuration (Environment Variables)
-You can customize the host-side ports and debug mode using environment variables:
+## Local development
+
+Requires Python 3.12+ with [uv](https://docs.astral.sh/uv/), Node 24 with
+pnpm, and Postgres + Redis (`docker compose up postgres redis -d` is enough).
 
 ```bash
-# Run on a different port (e.g., 8080) in Debug mode
-PORT=8080 DEBUG=true make docker-run-fullstack
+make install     # uv sync + pnpm install
+make dev         # API (:8000) + background worker + Vite dev server (:5173)
+make check       # everything CI runs: lint, format, types, tests, build
 ```
 
-## 🛠️ Development Setup
+Other useful targets: `make test`, `make lint`, `make format`,
+`make migrate-create MESSAGE="…"`, `make migrate-apply`. Run `make` for the
+full list.
 
-### Local Installation
-```bash
-# Install all dependencies (Frontend + Backend)
-make install
-```
+## URLs
 
-### Run Locally (without Docker)
-```bash
-# Start both frontend and backend
-make dev
-```
+| Path | What |
+|---|---|
+| `/` | Web app |
+| `/api/v1/…` | REST API (`/api/v1/health` for health checks) |
+| `/admin` | In-app admin area (admin role): catalog, songs, users, bug reports |
+| `/sqladmin` | Raw database console (admin role) |
+| `/docs` | Interactive API docs — local dev server only (`:8000/docs`); hidden behind nginx |
 
-### Docker Modular Setup (Backend Only)
-If you only want to run or deploy the backend:
-```bash
-# Build backend image
-make docker-build-backend
+## Admin
 
-# Run backend (Defaults to port 8000)
-make docker-run-backend
+Users with the `admin` role get `/admin`:
 
-# With custom port
-BACKEND_PORT=9000 make docker-run-backend
-```
+- **Dashboard** — catalog size, published / hidden / featured counts, users, play activity.
+- **Artists** — search the full catalog, import artists from YouTube (single or batch by name, channel ID or URL), edit, feature, publish / hide, delete.
+- **Songs** — import a song or a whole YouTube playlist, edit, feature, publish / hide, delete.
+- **Users** — grant / revoke admin, activate / deactivate accounts.
 
-## 📂 Project Structure
-- `backend/`: FastAPI application code.
-- `frontend/`: React + Vite application code.
-- `nginx.conf`: Nginx configuration for the unified full-stack image.
-- `docker-compose.yml`: Local development / quick-start orchestration (publishes host ports).
-- `docker-compose.prod.yml`: Production deployment file used by CI (`scripts/melora-deploy`).
-- `Makefile`: Convenient shortcuts for common tasks.
+Only **published** content appears in browse, search, discover and
+recommendations. Set `ROOT_ADMIN_EMAIL` to bootstrap the first admin; that
+account is the only one that can change other admins.
 
-## 💾 Data Persistence
-By default, Docker uses a volume named `melora_data` to persist your SQLite database and downloaded music files. This ensures your data survives container restarts and updates.
+## Deployment
 
-## 🛡️ Admin Dashboard
+Pushes to `main` run CI (`.github/workflows/ci.yml`) and, if it passes,
+`deploy.yml` builds the image (tagged `latest` and the commit SHA), pushes it
+to the private registry and runs `scripts/melora-deploy` on the server over
+Tailscale. Required GitHub secrets are listed in
+[docs/deployment/github-secrets.md](docs/deployment/github-secrets.md);
+`scripts/set_secret.sh` sets them.
 
-Users with the `admin` role get a dedicated area at `/admin` (visible from the user menu) to manage the catalog and accounts:
+## License
 
-- **Dashboard** – global metrics: catalog size, published/hidden/featured counts, users, and play activity.
-- **Artists** – search/filter/sort the full catalog (including hidden artists), import single artists from YouTube, batch-import artists (names, channel IDs, or channel URLs), edit metadata, feature, publish/hide, and delete.
-- **Songs** – browse the catalog, import a song from a YouTube ID/URL, import a full YouTube playlist into the catalog, edit titles/uploaders/thumbnails, feature, publish/hide, and delete.
-- **Users** – search accounts, grant/revoke the `admin` role, and activate/deactivate accounts (you cannot demote or deactivate yourself).
-
-Only content marked **published** is shown to regular users on browse/search/discover/recommendations. Hidden items remain in the library (e.g. playable in existing playlists) but are excluded from all user-facing discovery surfaces. Artist/song imports are admin-only; database browsing is available to admins at `/admin` (sqladmin) on the backend.
+[MIT](LICENSE)

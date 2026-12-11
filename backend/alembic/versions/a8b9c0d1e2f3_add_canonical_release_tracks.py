@@ -5,16 +5,16 @@ Revises: f7a8b9c0d1e2
 Create Date: 2026-11-27
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 
 from alembic import op
 
 revision: str = "a8b9c0d1e2f3"
-down_revision: Union[str, Sequence[str], None] = "f7a8b9c0d1e2"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "f7a8b9c0d1e2"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -54,16 +54,24 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(), nullable=False),
         sa.Column("id", sa.String(), nullable=False),
         sa.ForeignKeyConstraint(["release_id"], ["releases.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["recording_id"], ["recordings.id"], ondelete="SET NULL"),
+        sa.ForeignKeyConstraint(
+            ["recording_id"], ["recordings.id"], ondelete="SET NULL"
+        ),
         sa.ForeignKeyConstraint(["source_song_id"], ["songs.id"], ondelete="SET NULL"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint(
-            "release_id", "disc_number", "position",
+            "release_id",
+            "disc_number",
+            "position",
             name="uq_release_track_disc_position",
         ),
     )
-    op.create_index("ix_release_tracks_recording_id", "release_tracks", ["recording_id"])
-    op.create_index("ix_release_tracks_source_song_id", "release_tracks", ["source_song_id"])
+    op.create_index(
+        "ix_release_tracks_recording_id", "release_tracks", ["recording_id"]
+    )
+    op.create_index(
+        "ix_release_tracks_source_song_id", "release_tracks", ["source_song_id"]
+    )
 
 
 def downgrade() -> None:

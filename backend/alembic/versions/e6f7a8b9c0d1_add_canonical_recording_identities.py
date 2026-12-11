@@ -5,8 +5,8 @@ Revises: d3e5f7a9b1c2
 Create Date: 2026-11-27
 """
 
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Sequence, Union
 from uuid import uuid4
 
 import sqlalchemy as sa
@@ -14,9 +14,9 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "e6f7a8b9c0d1"
-down_revision: Union[str, Sequence[str], None] = "d3e5f7a9b1c2"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "d3e5f7a9b1c2"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -61,15 +61,16 @@ def upgrade() -> None:
         unique=False,
     )
 
-    op.add_column("songs", sa.Column("recording_id", sa.String(), nullable=True))
-    op.create_foreign_key(
-        "fk_songs_recording_id_recordings",
-        "songs",
-        "recordings",
-        ["recording_id"],
-        ["id"],
-        ondelete="SET NULL",
-    )
+    # Batch mode keeps this runnable on fresh SQLite databases.
+    with op.batch_alter_table("songs") as batch_op:
+        batch_op.add_column(sa.Column("recording_id", sa.String(), nullable=True))
+        batch_op.create_foreign_key(
+            "fk_songs_recording_id_recordings",
+            "recordings",
+            ["recording_id"],
+            ["id"],
+            ondelete="SET NULL",
+        )
     op.create_index("ix_songs_recording_id", "songs", ["recording_id"], unique=False)
 
     # Preserve every existing playable song. Each gets a provisional recording
@@ -142,8 +143,9 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_index("ix_songs_recording_id", table_name="songs")
-    op.drop_constraint("fk_songs_recording_id_recordings", "songs", type_="foreignkey")
-    op.drop_column("songs", "recording_id")
+    with op.batch_alter_table("songs") as batch_op:
+        batch_op.drop_constraint("fk_songs_recording_id_recordings", type_="foreignkey")
+        batch_op.drop_column("recording_id")
     op.drop_index(
         "ix_recording_identities_recording_id", table_name="recording_identities"
     )

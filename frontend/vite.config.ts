@@ -1,6 +1,8 @@
+/// <reference types="vitest/config" />
+import path from "node:path"
+
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react-swc"
-import path from "node:path"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 
@@ -10,8 +12,8 @@ export default defineConfig({
     // /auth/callback: the browser resolved ./assets/* against /auth/, the
     // server returned index.html (SPA fallback) as text/html, and module
     // scripts / the manifest failed to parse. The app is served from the
-    // domain root (and the Capacitor WebView loads the live site at its root),
-    // so "/" is correct for web and mobile.
+    // domain root,
+    // so "/" is correct.
     base: "/",
     plugins: [
         react(),
@@ -54,8 +56,28 @@ export default defineConfig({
     ],
     resolve: {
         alias: {
-            "@": path.resolve("./src"),
+            "@/app": path.resolve("./src/app"),
+            "@/features": path.resolve("./src/features"),
+            "@/shared": path.resolve("./src/shared"),
         },
+    },
+    build: {
+        rollupOptions: {
+            output: {
+                // Long-lived vendor chunks: app deploys don't invalidate them.
+                manualChunks: {
+                    react: ["react", "react-dom", "react-dom/client", "react-router-dom"],
+                    query: ["@tanstack/react-query", "axios"],
+                    motion: ["framer-motion"],
+                },
+            },
+        },
+    },
+    test: {
+        environment: "jsdom",
+        setupFiles: ["./src/test/setup.ts"],
+        include: ["src/**/*.test.{ts,tsx}"],
+        restoreMocks: true,
     },
     server: {
         proxy: {

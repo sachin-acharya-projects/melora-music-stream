@@ -1,0 +1,32 @@
+import type { BugReport } from "@sachin-acharya-projects/bug-reporter"
+import { ChevronRight } from "lucide-react"
+
+import { BugSeverityBadge } from "@/features/bug-reports/components/bug-severity-badge"
+import { BugStatusBadge } from "@/features/bug-reports/components/bug-status-badge"
+
+export function BugReportListItem({ report, onOpen }: { report: BugReport; onOpen: () => void }) {
+    return (
+        <button
+            type='button'
+            onClick={onOpen}
+            className='flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-black/5 focus-visible:bg-black/5 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5'
+        >
+            <div className='min-w-0 flex-1'>
+                <div className='flex flex-wrap items-center gap-2'>
+                    <p className='truncate font-semibold dark:text-white'>{report.title}</p>
+                    <BugSeverityBadge severity={report.severity} />
+                </div>
+                <p className='text-fg-muted mt-1 line-clamp-2 text-sm'>
+                    {report.description || "No description provided."}
+                </p>
+                <p className='text-ink-400 dark:text-ink-500 mt-1 text-xs'>
+                    {new Date(report.created_at).toLocaleString()}
+                </p>
+            </div>
+            <div className='flex shrink-0 items-center gap-3'>
+                <BugStatusBadge status={report.status} />
+                <ChevronRight className='text-ink-400 size-4' aria-hidden />
+            </div>
+        </button>
+    )
+}

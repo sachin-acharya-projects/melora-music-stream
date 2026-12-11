@@ -7,14 +7,15 @@ Exit codes:
     0  promoted, or already an admin (idempotent no-op)
     2  no user has that email yet (not registered)
 """
+
 from __future__ import annotations
 
 import argparse
 import sys
 from typing import TYPE_CHECKING
 
-from app.db.base import SessionLocal
-from app.services.roles import ensure_admin_role
+from app.db.session import SessionLocal
+from app.features.admin.roles import ensure_admin_role
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
