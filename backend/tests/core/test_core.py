@@ -89,15 +89,20 @@ class TestRedisClient:
         assert client.get("k") == {"a": 1}
 
 
-def test_health_degraded_when_database_fails(client: TestClient) -> None:
+def test_health_degraded_when_database_fails(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
     class BrokenSession:
         def execute(self, *_args: object) -> None:
             raise OperationalError("SELECT 1", {}, Exception("down"))  # noqa: TRY003
 
     app.dependency_overrides[get_db] = BrokenSession
-    response = client.get("/api/v1/health")
+    with caplog.at_level("WARNING", logger="app.features.health.router"):
+        response = client.get("/api/v1/health")
     assert response.status_code == 503
     assert response.json() == {"status": "degraded"}
+    # The reason must reach the logs, or a failing deploy shows a bare 503.
+    assert "database unavailable: OperationalError" in caplog.text
 
 
 def test_sqladmin_is_mounted_under_sqladmin(client: TestClient, db: Session) -> None:
