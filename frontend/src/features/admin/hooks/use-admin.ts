@@ -175,6 +175,7 @@ export function useBatchImportArtists() {
             void queryClient.invalidateQueries({ queryKey: adminKeys.artists() })
             void queryClient.invalidateQueries({ queryKey: adminKeys.dashboard() })
             void queryClient.invalidateQueries({ queryKey: artistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.detailAll })
             toast.success(
                 `Imported ${result.imported} artist${result.imported === 1 ? "" : "s"}${
                     result.already_exists ? `, ${result.already_exists} already in library` : ""
@@ -194,6 +195,7 @@ export function useAdminSongImport() {
             void queryClient.invalidateQueries({ queryKey: adminKeys.songs() })
             void queryClient.invalidateQueries({ queryKey: adminKeys.dashboard() })
             void queryClient.invalidateQueries({ queryKey: artistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.detailAll })
             toast.success(`Imported "${song.title}"`)
         },
         onError: (error: { response?: { status?: number } }) => {
@@ -213,6 +215,7 @@ export function useAdminPlaylistImport() {
             void queryClient.invalidateQueries({ queryKey: adminKeys.songs() })
             void queryClient.invalidateQueries({ queryKey: adminKeys.dashboard() })
             void queryClient.invalidateQueries({ queryKey: artistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.detailAll })
             toast.success(
                 `Playlist import done: ${result.imported} new, ${result.skipped_existing} already in library`,
             )
