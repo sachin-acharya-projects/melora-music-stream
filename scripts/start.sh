@@ -23,6 +23,17 @@ trap 'cleanup; exit 0' SIGTERM SIGINT
 
 cd "$BACKEND_DIR" || exit 1
 
+# The data volume outlives the image. Volumes created before the Python
+# processes ran unprivileged hold root-owned files (e.g. logs/app.log), which
+# the melora user can't open, and the image's build-time chown never reaches an
+# existing volume. Fix ownership on every start (only files that need it).
+DATA_DIR=/app/data
+mkdir -p "$DATA_DIR/downloads" "$DATA_DIR/cache" "$DATA_DIR/media/avatars" "$DATA_DIR/logs"
+find "$DATA_DIR" -xdev \! -user melora -exec chown melora:melora {} + || {
+    echo "Could not fix ownership of $DATA_DIR" >&2
+    exit 1
+}
+
 echo "Starting FastAPI backend on 127.0.0.1:8000..."
 "${RUN_AS[@]}" "$VENV_BIN/uvicorn" app.main:app \
     --host 127.0.0.1 --port 8000 \
