@@ -115,10 +115,14 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Each process entry point is imported alone, as it runs in the
+      # container: importing them together hides missing model registration.
       - name: Smoke test backend in image
-        run: >
-          docker run --rm --entrypoint python melora-ci:${{ github.sha }}
-          -c "import app.workers; from app.main import app as api; print(f'backend ok: {len(api.routes)} routes')"
+        run: |
+          for module in app.main app.workers.runner; do
+            docker run --rm --entrypoint python melora-ci:${{ github.sha }} -c \
+              "import $module; from sqlalchemy.orm import configure_mappers; configure_mappers(); print('$module ok')"
+          done
 
       - name: Smoke test frontend bundle in image
         run: >
