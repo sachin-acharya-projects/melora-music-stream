@@ -181,3 +181,34 @@ class TestSearchWildcardsAreLiteral:
         response = client.get(f"{BASE}/", params={"q": "_"}, headers=auth_headers)
         assert response.status_code == 200
         assert [p["name"] for p in response.json()] == ["a_b"]
+
+
+class TestPlaylistNameIsScopedToOwner:
+    """Adding to a playlist *by name* must only ever match the caller's own."""
+
+    def test_same_name_as_another_users_playlist_creates_own(
+        self, db: Session, test_user: UserModel
+    ) -> None:
+        other = UserModel(
+            id="other-user-id",
+            email="other@example.com",
+            username="other",
+            display_name="Other",
+            role="user",
+            is_active=True,
+        )
+        db.add(other)
+        db.add(PlaylistModel(name="Chill", user_id=other.id))
+        db.commit()
+
+        result = PlaylistSongService(db).add_song_to_playlist(
+            playlist_id_or_name="Chill",
+            song=Song(id="vid-1", title="T", uploader="U", thumbnail="t"),
+            user=test_user,
+        )
+
+        mine = db.get(PlaylistModel, result.playlist_id)
+        assert mine is not None
+        assert mine.user_id == test_user.id
+        others = db.query(PlaylistModel).filter(PlaylistModel.user_id == other.id)
+        assert [len(p.songs) for p in others] == [0]

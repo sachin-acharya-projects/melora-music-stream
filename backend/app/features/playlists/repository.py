@@ -53,9 +53,6 @@ class PlaylistRepository:
             self.db.query(PlaylistModel).filter(PlaylistModel.id == playlist_id).first()
         )
 
-    def get_by_name(self, name: str) -> PlaylistModel | None:
-        return self.db.query(PlaylistModel).filter(PlaylistModel.name == name).first()
-
     def get_owned_by_name(self, user_id: str, name: str) -> PlaylistModel | None:
         return (
             self.db.query(PlaylistModel)

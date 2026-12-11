@@ -89,12 +89,14 @@ class PlaybackService:
         ]
 
     def _upsert_song_if_needed(self, song: Song) -> None:
-        """Create or refresh a song record from playback data.
+        """Create a missing song record, or fill gaps in an existing one.
 
-        Artists are intentionally not synced here: playing from a search queue
-        must not register every channel that merely appears in results.
-        Existing rows are refreshed so durations recorded as zero by older
-        sources heal as songs are played.
+        The payload is client-controlled and songs are shared by every user,
+        so existing values are never overwritten, only missing ones (empty or
+        zero) are filled. That still heals durations recorded as zero by older
+        sources. Artists are intentionally not synced here: playing from a
+        search queue must not register every channel that merely appears in
+        results.
         """
         db_song = self.states.get_song(song.id)
         if db_song is None:
@@ -112,7 +114,7 @@ class PlaybackService:
         dirty = False
         for field in ("title", "uploader", "thumbnail", "duration"):
             value = getattr(song, field)
-            if value and value != getattr(db_song, field):
+            if value and not getattr(db_song, field):
                 setattr(db_song, field, value)
                 dirty = True
         if dirty:
