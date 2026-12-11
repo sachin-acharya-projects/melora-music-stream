@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query"
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
@@ -12,6 +13,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(() => tokenStorage.getAccessToken() !== null)
     const navigate = useNavigate()
+    const queryClient = useQueryClient()
+
+    // Drop everything tied to the signed-in user: the player queue and every
+    // cached server response (playlists, history, ...), so the next person on
+    // this device never sees the previous user's data.
+    const clearSession = useCallback(() => {
+        usePlayerStore.getState().reset()
+        queryClient.clear()
+        setUser(null)
+    }, [queryClient])
 
     const refreshUser = useCallback(async () => {
         try {
@@ -37,14 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [])
 
     // The HTTP layer could not refresh the session: drop into logged-out state.
-    useEffect(
-        () =>
-            onSessionExpired(() => {
-                usePlayerStore.getState().reset()
-                setUser(null)
-            }),
-        [],
-    )
+    useEffect(() => onSessionExpired(clearSession), [clearSession])
 
     const login = useCallback(() => {
         authApi.loginWithGoogle()
@@ -52,11 +56,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const logout = useCallback(async () => {
         await authApi.logout()
-        usePlayerStore.getState().reset()
-        setUser(null)
+        clearSession()
         void navigate("/")
         toast.info("Logged out")
-    }, [navigate])
+    }, [clearSession, navigate])
 
     const value = useMemo<AuthContextValue>(
         () => ({
