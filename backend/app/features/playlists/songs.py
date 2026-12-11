@@ -126,7 +126,7 @@ class PlaylistSongService:
         """Resolve by id, then by name; create by name when neither matches."""
         playlist = self.playlists.get(playlist_id_or_name)
         if playlist is None:
-            playlist = self.playlists.get_by_name(playlist_id_or_name)
+            playlist = self.playlists.get_owned_by_name(user.id, playlist_id_or_name)
 
         if playlist is None:
             playlist = PlaylistModel(name=playlist_id_or_name, user_id=user.id)

@@ -1,14 +1,16 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Song(BaseModel):
     """Song payload accepted from clients (queue sync, playlist adds...)."""
 
-    id: str
-    title: str
-    uploader: str
-    thumbnail: str
-    duration: int | None = 0
+    # Generous caps: real provider data is far smaller (YouTube titles are
+    # <= 100 chars); these only bound what a client can make us store.
+    id: str = Field(min_length=1, max_length=128)
+    title: str = Field(max_length=1000)
+    uploader: str = Field(max_length=500)
+    thumbnail: str = Field(max_length=2048)
+    duration: int | None = Field(default=0, ge=0)
 
 
 class SongOut(BaseModel):

@@ -1,6 +1,7 @@
 import "react-toastify/dist/ReactToastify.css"
 
 import { lazy, Suspense, useEffect } from "react"
+import { useLocation } from "react-router-dom"
 import { ToastContainer } from "react-toastify"
 
 import { AppRoutes } from "@/app/router/routes"
@@ -13,6 +14,7 @@ import { AudioPlayer, usePlayerStore } from "@/features/player"
 import { useApplyTheme, useThemeStore } from "@/features/theme"
 import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import { cn } from "@/shared/lib/cn"
+import { ErrorBoundary } from "@/shared/ui/error-boundary"
 import { FullPageSpinner } from "@/shared/ui/full-page-spinner"
 
 // The bug reporter (screenshot capture etc.) is heavy and optional: load it on demand.
@@ -25,6 +27,7 @@ export function AppShell() {
     const hasCurrentSong = usePlayerStore((s) => s.currentSong !== null)
     const mode = useThemeStore((s) => s.mode)
     const { isAuthenticated, isLoading } = useAuth()
+    const { pathname } = useLocation()
 
     useApplyTheme()
 
@@ -47,9 +50,12 @@ export function AppShell() {
                         (hasCurrentSong ? "pb-player-clearance" : "pb-tabbar-clearance"),
                 )}
             >
-                <Suspense fallback={<FullPageSpinner />}>
-                    <AppRoutes />
-                </Suspense>
+                {/* A crashing page shows an error panel; navigating away resets it. */}
+                <ErrorBoundary resetKey={pathname}>
+                    <Suspense fallback={<FullPageSpinner />}>
+                        <AppRoutes />
+                    </Suspense>
+                </ErrorBoundary>
             </main>
             {isAuthenticated && <AudioPlayer />}
             {isAuthenticated && BugReporterWidget && (

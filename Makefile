@@ -214,7 +214,7 @@ frontend-typecheck: ## Run frontend type checker
 
 ##@ Database Migrations
 
-.PHONY: migrate-create migrate-apply migrate-rollback migrate-current
+.PHONY: migrate-create migrate-apply migrate-rollback migrate-check migrate-current
 
 migrate-create: ## Create a new database migration (Usage: make migrate-create MESSAGE="description")
 	@printf "$(INFO) Creating new migration: $(MESSAGE)...\n"
@@ -230,6 +230,12 @@ migrate-rollback: ## Rollback the last migration
 	@printf "$(INFO) Rolling back last migration...\n"
 	cd $(BACKEND_DIR)
 	$(ALEMBIC) downgrade -1
+
+migrate-check: ## Apply migrations and verify models match them (DATABASE_URL, default SQLite)
+	@printf "$(INFO) Checking migrations against models...\n"
+	cd $(BACKEND_DIR)
+	$(ALEMBIC) upgrade head
+	$(ALEMBIC) check
 
 migrate-current: ## Show current migration version
 	@printf "$(INFO) Current migration version:\n"

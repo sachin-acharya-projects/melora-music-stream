@@ -40,8 +40,10 @@ class TimestampMixin:
 class UUIDMixin:
     """Mixin for UUID primary key"""
 
+    # No index=True: the primary key is already indexed; an extra ix_<table>_id
+    # index only costs writes.
     id: Mapped[str] = mapped_column(
-        String, primary_key=True, index=True, default=lambda: str(uuid.uuid4())
+        String, primary_key=True, default=lambda: str(uuid.uuid4())
     )
 
 

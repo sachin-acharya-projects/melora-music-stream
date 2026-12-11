@@ -148,7 +148,7 @@ class PlaylistImportService:
             return playlist
 
         if name:
-            playlist = self.playlists.get_by_name(name)
+            playlist = self.playlists.get_owned_by_name(user.id, name)
             if playlist is None:
                 playlist = PlaylistModel(name=name, user_id=user.id)
                 self.playlists.add(playlist)

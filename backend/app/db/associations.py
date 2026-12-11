@@ -134,6 +134,7 @@ album_favorites = Table(
     Column(
         "created_at",
         DateTime,
+        nullable=False,
         default=lambda: datetime.now(UTC),
     ),
 )
