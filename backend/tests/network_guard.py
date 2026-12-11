@@ -27,4 +27,4 @@ def _guarded_connect(self: socket.socket, address: Any) -> None:
 
 
 def install() -> None:
-    socket.socket.connect = _guarded_connect  # type: ignore[method-assign]
+    socket.socket.connect = _guarded_connect  # type: ignore[method-assign,assignment]

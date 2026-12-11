@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.integrations.ytmusic.client import ytmusic_service
@@ -21,7 +22,7 @@ SEARCH_RESULTS = {
 
 
 def test_search_records_history(
-    client: TestClient, auth_headers: dict[str, str], monkeypatch: object
+    client: TestClient, auth_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
         ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
@@ -35,7 +36,7 @@ def test_search_records_history(
 
 
 def test_history_dedupes_by_user(
-    client: TestClient, auth_headers: dict[str, str], monkeypatch: object
+    client: TestClient, auth_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
         ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
@@ -49,7 +50,7 @@ def test_history_dedupes_by_user(
 
 
 def test_delete_and_clear_history(
-    client: TestClient, auth_headers: dict[str, str], monkeypatch: object
+    client: TestClient, auth_headers: dict[str, str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
         ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
@@ -67,7 +68,9 @@ def test_delete_and_clear_history(
     assert client.get("/api/v1/search/history", headers=auth_headers).json() == []
 
 
-def test_history_requires_auth(client: TestClient, monkeypatch: object) -> None:
+def test_history_requires_auth(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(
         ytmusic_service, "search_all", lambda query: dict(SEARCH_RESULTS)
     )

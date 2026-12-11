@@ -5,6 +5,7 @@ Revises: 6c1d3e4f5a6b
 Create Date: 2026-08-12 12:00:00.000000
 
 """
+
 from collections import defaultdict
 
 import sqlalchemy as sa
@@ -48,7 +49,11 @@ def upgrade() -> None:
                 WHERE playlist_id = :playlist_id AND song_id = :song_id
                 """
             ),
-            {"position": positions[playlist_id], "playlist_id": playlist_id, "song_id": song_id},
+            {
+                "position": positions[playlist_id],
+                "playlist_id": playlist_id,
+                "song_id": song_id,
+            },
         )
         positions[playlist_id] += 1
 

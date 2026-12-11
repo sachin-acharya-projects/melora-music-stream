@@ -82,6 +82,7 @@ class TestMarkRead:
     ) -> None:
         seed_notifications(db, test_user.id, count=1)
         row = db.query(NotificationModel).first()
+        assert row is not None
         response = client.post(f"{BASE}/{row.id}/read", headers=auth_headers)
         assert response.status_code == 200
         assert response.json()["ok"] is True

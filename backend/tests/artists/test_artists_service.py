@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import DomainError
 from app.features.artists.catalog import ArtistCatalogService, serialize_artist
 from app.features.artists.discography import ArtistDiscographyService
 from app.features.artists.enrichment import ArtistEnricher
@@ -47,7 +48,7 @@ class TestGetOrCreateArtist:
         assert second.slug.startswith("ac-dc-")
 
     def test_empty_name_rejected(self, db: Session) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             ArtistCatalogService(db).get_or_create_artist("   ")
         assert exc_info.value.status_code == 400
 
@@ -225,7 +226,7 @@ class TestArtistQueries:
         assert [s.id for s in result.songs] == ["song1"]
 
     def test_get_artist_not_found(self, db: Session) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             ArtistCatalogService(db).get_artist_by_slug("nope", None)
         assert exc_info.value.status_code == 404
 

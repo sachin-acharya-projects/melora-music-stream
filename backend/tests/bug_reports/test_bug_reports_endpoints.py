@@ -4,6 +4,7 @@ import inspect
 from pathlib import Path
 
 import pytest
+from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -237,6 +238,7 @@ def test_admin_delete_missing_report_is_404(client, admin_headers):
 def test_bug_report_routes_are_sync():
     """Sync file/DB work must run in the threadpool, not on the event loop."""
     for route in [*router.routes, *admin_router.routes]:
+        assert isinstance(route, APIRoute)
         assert not inspect.iscoroutinefunction(route.endpoint), route.path
 
 

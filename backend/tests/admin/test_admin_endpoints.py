@@ -627,10 +627,10 @@ def test_artist_songs_exclude_unpublished(
     client, db: Session, auth_headers: dict[str, str]
 ) -> None:
     artist = make_artist(db, "Radiohead")
-    make_song(db, "song-1", "Radiohead")
+    visible = make_song(db, "song-1", "Radiohead")
     hidden = make_song(db, "song-2", "Radiohead")
     hidden.is_published = False
-    artist.songs.extend([db.get(SongModel, "song-1"), hidden])
+    artist.songs.extend([visible, hidden])
     db.commit()
 
     response = client.get(f"/api/v1/artists/{artist.slug}/songs", headers=auth_headers)

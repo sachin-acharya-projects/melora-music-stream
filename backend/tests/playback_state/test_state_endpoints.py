@@ -1,3 +1,5 @@
+from typing import Any
+
 from sqlalchemy.orm import Session
 
 from app.features.auth.service import AuthService
@@ -10,7 +12,7 @@ class TestGetPlaybackState:
         assert response.status_code == 401
 
     def test_returns_empty_state(
-        self, client, test_user: UserModel, auth_headers: dict
+        self, client, test_user: UserModel, auth_headers: dict[str, Any]
     ) -> None:
         response = client.get("/api/v1/state/", headers=auth_headers)
         assert response.status_code == 200
@@ -26,7 +28,7 @@ class TestUpdatePlaybackState:
         assert response.status_code == 401
 
     def test_creates_state(
-        self, client, test_user: UserModel, auth_headers: dict
+        self, client, test_user: UserModel, auth_headers: dict[str, Any]
     ) -> None:
         state = {
             "last_song_id": "song-1",
@@ -49,7 +51,7 @@ class TestUpdatePlaybackState:
         assert data["current_queue"][0]["id"] == "song-1"
 
     def test_updates_existing_state(
-        self, client, test_user: UserModel, auth_headers: dict
+        self, client, test_user: UserModel, auth_headers: dict[str, Any]
     ) -> None:
         state1 = {
             "last_song_id": "song-1",
@@ -77,7 +79,7 @@ class TestUpdatePlaybackState:
         assert len(data["recent_songs"]) == 1
 
     def test_per_user_isolation(
-        self, client, test_user: UserModel, auth_headers: dict, db: Session
+        self, client, test_user: UserModel, auth_headers: dict[str, Any], db: Session
     ) -> None:
         user2 = UserModel(
             id="user-2",

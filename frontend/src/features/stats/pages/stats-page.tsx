@@ -60,7 +60,11 @@ export default function StatsPage() {
             </div>
 
             <QueryState
-                query={{ ...statsQuery, isLoading: statsQuery.isLoading && !statsQuery.data }}
+                query={{
+                    isLoading: statsQuery.isLoading && !statsQuery.data,
+                    isError: statsQuery.isError,
+                    refetch: statsQuery.refetch,
+                }}
             >
                 <StatsSummary stats={stats} />
 

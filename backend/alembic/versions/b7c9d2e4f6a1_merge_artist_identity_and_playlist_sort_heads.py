@@ -8,18 +8,15 @@ This is a graph-only merge. Both parent migrations remain intact and are
 applied before this revision; no schema operations are needed here.
 """
 
-from typing import Sequence, Union
-
-from alembic import op
-
+from collections.abc import Sequence
 
 revision: str = "b7c9d2e4f6a1"
-down_revision: Union[str, Sequence[str], None] = (
+down_revision: str | Sequence[str] | None = (
     "a8c9d1e2f3b4",
     "2a4c6e8f1b3d",
 )
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -60,6 +60,6 @@ describe("AuthProvider", () => {
         expect(screen.getByText("user:sam")).toBeTruthy()
 
         await act(async () => resolveLogout())
-        await waitFor(() => expect(screen.getByText("anonymous")).toBeTruthy())
+        expect(await screen.findByText("anonymous")).toBeTruthy()
     })
 })

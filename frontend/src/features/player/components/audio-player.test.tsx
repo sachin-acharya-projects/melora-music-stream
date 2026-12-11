@@ -66,6 +66,8 @@ describe("AudioPlayer", () => {
         })
         act(() => usePlayerStore.getState().setPlaylist([song], 0))
         const { container } = renderPlayer()
+        // <audio> has no ARIA role, so there is no screen.* query for it.
+        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const audio = container.querySelector("audio")!
         await waitFor(() => expect(audio.getAttribute("src")).toBe("https://media.test/a.mp3"))
         expect(getStreamUrl).toHaveBeenCalledTimes(1)
@@ -91,6 +93,8 @@ describe("AudioPlayer", () => {
             usePlayerStore.getState().setRepeatMode("one")
         })
         const { container } = renderPlayer()
+        // <audio> has no ARIA role, so there is no screen.* query for it.
+        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
         const audio = container.querySelector("audio")!
         await waitFor(() => expect(audio.getAttribute("src")).toBeTruthy())
         fireEvent.ended(audio)

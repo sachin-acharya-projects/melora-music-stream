@@ -33,7 +33,13 @@ export default function Recommendations() {
                 <p className='text-fg-muted mt-1 text-sm'>Suggested from your listening history</p>
             </div>
 
-            <QueryState query={{ ...recommendationsQuery, isLoading: false }}>
+            <QueryState
+                query={{
+                    isLoading: false,
+                    isError: recommendationsQuery.isError,
+                    refetch: recommendationsQuery.refetch,
+                }}
+            >
                 <SongBrowser
                     songs={songs}
                     isLoading={recommendationsQuery.isLoading}

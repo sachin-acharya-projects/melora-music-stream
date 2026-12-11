@@ -202,7 +202,7 @@ export function useDiscoverPlaylists(
     q?: string,
 ) {
     return useQuery({
-        queryKey: ["playlists", "discover", q],
+        queryKey: ["playlists", "discover", limit, q],
         queryFn: () => playlistService.getDiscover(limit, q),
         enabled,
         placeholderData: (previousData) => previousData,

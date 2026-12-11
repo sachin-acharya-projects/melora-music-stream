@@ -70,7 +70,11 @@ export default function HistoryPage() {
             </div>
 
             <QueryState
-                query={{ ...historyQuery, isLoading: historyQuery.isLoading && items.length === 0 }}
+                query={{
+                    isLoading: historyQuery.isLoading && items.length === 0,
+                    isError: historyQuery.isError,
+                    refetch: historyQuery.refetch,
+                }}
                 isEmpty={items.length === 0}
                 empty={
                     <EmptyState

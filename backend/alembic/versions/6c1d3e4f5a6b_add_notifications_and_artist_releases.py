@@ -6,7 +6,7 @@ Create Date: 2026-08-09 12:00:00.000000
 
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 
@@ -14,9 +14,9 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "6c1d3e4f5a6b"
-down_revision: Union[str, None] = "5b8a1c2d9e4f"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = "5b8a1c2d9e4f"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -38,17 +38,25 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     with op.batch_alter_table("notifications", schema=None) as batch_op:
-        batch_op.create_index(batch_op.f("ix_notifications_channel"), ["channel"], unique=False)
-        batch_op.create_index(batch_op.f("ix_notifications_id"), ["id"], unique=False)
-        batch_op.create_index(batch_op.f("ix_notifications_type"), ["type"], unique=False)
         batch_op.create_index(
-            batch_op.f("ix_notifications_user_created"), ["user_id", "created_at"], unique=False
+            batch_op.f("ix_notifications_channel"), ["channel"], unique=False
+        )
+        batch_op.create_index(batch_op.f("ix_notifications_id"), ["id"], unique=False)
+        batch_op.create_index(
+            batch_op.f("ix_notifications_type"), ["type"], unique=False
+        )
+        batch_op.create_index(
+            batch_op.f("ix_notifications_user_created"),
+            ["user_id", "created_at"],
+            unique=False,
         )
         batch_op.create_index(
             batch_op.f("ix_notifications_user_id"), ["user_id"], unique=False
         )
         batch_op.create_index(
-            batch_op.f("ix_notifications_user_read"), ["user_id", "is_read"], unique=False
+            batch_op.f("ix_notifications_user_read"),
+            ["user_id", "is_read"],
+            unique=False,
         )
 
     op.create_table(
@@ -69,12 +77,18 @@ def upgrade() -> None:
         sa.UniqueConstraint("artist_id", "browse_id", name="uq_release_artist_browse"),
     )
     with op.batch_alter_table("releases", schema=None) as batch_op:
-        batch_op.create_index(batch_op.f("ix_releases_artist_id"), ["artist_id"], unique=False)
-        batch_op.create_index(batch_op.f("ix_releases_date"), ["release_date"], unique=False)
+        batch_op.create_index(
+            batch_op.f("ix_releases_artist_id"), ["artist_id"], unique=False
+        )
+        batch_op.create_index(
+            batch_op.f("ix_releases_date"), ["release_date"], unique=False
+        )
         batch_op.create_index(batch_op.f("ix_releases_id"), ["id"], unique=False)
 
     with op.batch_alter_table("users", schema=None) as batch_op:
-        batch_op.add_column(sa.Column("notification_settings", sa.JSON(), nullable=True))
+        batch_op.add_column(
+            sa.Column("notification_settings", sa.JSON(), nullable=True)
+        )
 
 
 def downgrade() -> None:

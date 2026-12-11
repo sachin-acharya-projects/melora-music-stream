@@ -59,7 +59,11 @@ export default function RecentlyPlayed() {
             </div>
 
             <QueryState
-                query={{ ...recentQuery, isLoading: recentQuery.isLoading && items.length === 0 }}
+                query={{
+                    isLoading: recentQuery.isLoading && items.length === 0,
+                    isError: recentQuery.isError,
+                    refetch: recentQuery.refetch,
+                }}
                 isEmpty={items.length === 0}
                 empty={
                     <EmptyState

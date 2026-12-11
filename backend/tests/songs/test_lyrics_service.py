@@ -2,7 +2,7 @@ import httpx
 import pytest
 
 from app.features.songs.lyrics import LyricsService
-from app.features.songs.lyrics_schemas import LyricsResponse
+from app.features.songs.lyrics_schemas import LyricLine, LyricsResponse
 from app.integrations.ytmusic.client import ytmusic_service
 
 
@@ -40,8 +40,8 @@ class TestGetLyrics:
                 lambda title, artist, duration: LyricsResponse(
                     synced=True,
                     lines=[
-                        {"time": 1.0, "text": "First"},
-                        {"time": 5.0, "text": "Second"},
+                        LyricLine(time=1.0, text="First"),
+                        LyricLine(time=5.0, text="Second"),
                     ],
                 )
             ),
@@ -66,7 +66,7 @@ class TestGetLyrics:
             LyricsService,
             "fetch_ytmusic",
             lambda self, title, artist: LyricsResponse(
-                synced=False, lines=[{"time": None, "text": "Fallback"}]
+                synced=False, lines=[LyricLine(time=None, text="Fallback")]
             ),
         )
 
@@ -127,7 +127,7 @@ class TestGetLyrics:
     ) -> None:
         captions = LyricsResponse(
             synced=True,
-            lines=[{"time": 1.0, "text": "Caption"}],
+            lines=[LyricLine(time=1.0, text="Caption")],
             source="captions",
         )
         monkeypatch.setattr(

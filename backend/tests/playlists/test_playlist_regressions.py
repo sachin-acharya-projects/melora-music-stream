@@ -40,12 +40,15 @@ REJECTED_URLS = [
 class TestImportUrlValidation:
     @pytest.mark.parametrize("url", YOUTUBE_URLS)
     def test_accepts_youtube_hosts(self, url: str) -> None:
-        assert PlaylistImport(url=url, name="Mix").url.host is not None
+        assert (
+            PlaylistImport.model_validate({"url": url, "name": "Mix"}).url.host
+            is not None
+        )
 
     @pytest.mark.parametrize("url", REJECTED_URLS)
     def test_rejects_other_urls(self, url: str) -> None:
         with pytest.raises(ValidationError):
-            PlaylistImport(url=url, name="Mix")
+            PlaylistImport.model_validate({"url": url, "name": "Mix"})
 
     @pytest.mark.parametrize("url", REJECTED_URLS)
     def test_endpoint_returns_422_without_calling_youtube(

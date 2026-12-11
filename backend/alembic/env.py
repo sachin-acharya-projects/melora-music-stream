@@ -4,11 +4,11 @@ from sqlalchemy.engine import Connection
 
 from alembic import context
 from app.core.config import settings
-from app.db.base import Base
-from app.db.session import engine
 
 # Import all models so they are registered with Base.metadata
 from app.db import registry  # noqa: F401
+from app.db.base import Base
+from app.db.session import engine
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -23,7 +23,9 @@ if config.attributes.get("connection") is None:
 # disable_existing_loggers=False keeps app loggers (app.integrations.cache.tiered, etc.)
 # enabled; the default True would silently disable every logger that is not
 # listed in alembic.ini.
-if config.config_file_name is not None and config.attributes.get("configure_logger", True):
+if config.config_file_name is not None and config.attributes.get(
+    "configure_logger", True
+):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata

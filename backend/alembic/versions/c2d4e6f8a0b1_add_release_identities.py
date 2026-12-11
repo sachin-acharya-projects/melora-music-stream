@@ -5,16 +5,18 @@ Revises: b7c9d2e4f6a1
 Create Date: 2026-11-27
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import sqlalchemy as sa
 
 from alembic import op
 
 revision: str = "c2d4e6f8a0b1"
-down_revision: Union[str, Sequence[str], None] = "b7c9d2e4f6a1"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "b7c9d2e4f6a1"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -72,8 +74,6 @@ def upgrade() -> None:
         sa.column("created_at", sa.DateTime()),
         sa.column("updated_at", sa.DateTime()),
     )
-    from uuid import uuid4
-    from datetime import UTC, datetime
 
     now = datetime.now(UTC).replace(tzinfo=None)
     rows = bind.execute(

@@ -44,7 +44,7 @@ CORS contains `*`.
 ## Checks
 
 ```bash
-uv run ruff check . && uv run ruff format --check . && uv run mypy app && uv run pytest
+uv run ruff check . && uv run ruff format --check . && uv run mypy app tests alembic && uv run pytest
 ```
 
 New migrations: `uv run alembic revision --autogenerate -m "..."`, then review

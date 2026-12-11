@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -9,15 +10,12 @@ from app.features.artists.catalog import ArtistCatalogService
 from app.features.history.schemas import HistoryRecordCreate
 from app.features.history.service import HistoryService
 from app.features.recommendations.moods import MOODS
-from app.features.recommendations.service import (
-    RecommendationsService,
-    _rec_cache,
-    youtube_service,
-    ytmusic_service,
-)
+from app.features.recommendations.service import RecommendationsService, _rec_cache
 from app.features.songs.schemas import Song
 from app.features.songs.service import SongService
 from app.features.users.models import UserModel
+from app.integrations.youtube.ytdlp import youtube_service
+from app.integrations.ytmusic.client import ytmusic_service
 
 
 def make_song(id_: str, uploader: str) -> Song:
@@ -74,7 +72,7 @@ def _mock_songs_for(query: str) -> list[dict[str, Any]]:
 
 
 @pytest.fixture(autouse=True)
-def mock_youtube_search(monkeypatch: pytest.MonkeyPatch) -> None:
+def mock_youtube_search(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Replace the network-backed YouTube search with a deterministic stub."""
 
     def fake_search(query: str) -> tuple[list[dict[str, Any]], bool]:

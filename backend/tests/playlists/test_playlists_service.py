@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import DomainError
 from app.features.playlists.collaborators import PlaylistCollaboratorService
 from app.features.playlists.models import PlaylistModel, PlaylistVisibility
 from app.features.playlists.schemas import PlaylistUpdate
@@ -202,7 +203,7 @@ class TestToggleFollow:
     ) -> None:
         playlist = make_playlist(db, "Private", admin_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).toggle_follow(playlist_id=playlist.id, user=test_user)
         assert exc_info.value.status_code == 404
 
@@ -211,14 +212,14 @@ class TestToggleFollow:
     ) -> None:
         playlist = make_playlist(db, "Mine", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).toggle_follow(playlist_id=playlist.id, user=test_user)
         assert exc_info.value.status_code == 400
 
 
 class TestGetPlaylistById:
     def test_not_found_raises(self, db: Session) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).get_playlist_by_id("nonexistent", None)
         assert exc_info.value.status_code == 404
 
@@ -235,7 +236,7 @@ class TestGetPlaylistById:
     ) -> None:
         playlist = make_playlist(db, "Secret", admin_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).get_playlist_by_id(playlist.id, test_user)
         assert exc_info.value.status_code == 404
 
@@ -365,7 +366,7 @@ class TestUpdatePlaylist:
         assert result.description == "A description"
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).update_playlist(
                 playlist_id="nonexistent",
                 user=test_user,
@@ -387,7 +388,7 @@ class TestUpdatePlaylist:
         db.commit()
         playlist = make_playlist(db, "Mine", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).update_playlist(
                 playlist_id=playlist.id,
                 user=intruder,
@@ -399,7 +400,7 @@ class TestUpdatePlaylist:
         make_playlist(db, "Name 1", test_user)
         p2 = make_playlist(db, "Name 2", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).update_playlist(
                 playlist_id=p2.id,
                 user=test_user,
@@ -418,7 +419,7 @@ class TestDeletePlaylist:
         assert result.message == "Playlist deleted"
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).delete_playlist(
                 playlist_id="nonexistent", user=test_user
             )
@@ -438,7 +439,7 @@ class TestDeletePlaylist:
         db.commit()
         playlist = make_playlist(db, "Mine", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistService(db).delete_playlist(playlist_id=playlist.id, user=intruder)
         assert exc_info.value.status_code == 403
 
@@ -478,7 +479,7 @@ class TestAddSongToPlaylist:
     ) -> None:
         playlist = make_playlist(db, "Mine", admin_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistSongService(db).add_song_to_playlist(
                 playlist_id_or_name=playlist.id, song=sample_song, user=test_user
             )
@@ -513,7 +514,7 @@ class TestRemoveSongFromPlaylist:
         assert result.message == "Song removed from playlist"
 
     def test_not_found_playlist_raises(self, db: Session, test_user: UserModel) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistSongService(db).remove_song_from_playlist(
                 playlist_id="nonexistent", song_id="song-1", user=test_user
             )
@@ -700,7 +701,7 @@ class TestToggleCollaborative:
         assert result.is_collaborative is False
 
     def test_not_found_raises(self, db: Session, test_user: UserModel) -> None:
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).toggle_collaborative(
                 playlist_id="missing", user=test_user
             )
@@ -712,7 +713,7 @@ class TestToggleCollaborative:
         playlist = make_playlist(db, "Mine", test_user)
         intruder = make_user(db, "intruder-id", "intruder")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).toggle_collaborative(
                 playlist_id=playlist.id, user=intruder
             )
@@ -769,7 +770,7 @@ class TestAddCollaborator:
     def test_owner_cannot_be_added(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Collab", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id=test_user.id,
@@ -781,7 +782,7 @@ class TestAddCollaborator:
     def test_unknown_user_raises(self, db: Session, test_user: UserModel) -> None:
         playlist = make_playlist(db, "Collab", test_user)
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id="missing-user",
@@ -795,7 +796,7 @@ class TestAddCollaborator:
         intruder = make_user(db, "intruder-id", "intruder")
         other = make_user(db, "other-id", "other")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).add_collaborator(
                 playlist_id=playlist.id,
                 user_id=other.id,
@@ -833,7 +834,7 @@ class TestRemoveCollaborator:
         playlist = make_playlist(db, "Collab", test_user)
         other = make_user(db, "other-id", "other")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).remove_collaborator(
                 playlist_id=playlist.id, user_id=other.id, user=test_user
             )
@@ -844,7 +845,7 @@ class TestRemoveCollaborator:
         other = make_user(db, "other-id", "other")
         intruder = make_user(db, "intruder-id", "intruder")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).remove_collaborator(
                 playlist_id=playlist.id, user_id=other.id, user=intruder
             )
@@ -858,7 +859,7 @@ class TestGetCollaborators:
         )
         other = make_user(db, "other-id", "other")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).get_collaborators(
                 playlist_id=playlist.id, user=other
             )
@@ -870,7 +871,7 @@ class TestGetCollaborators:
         playlist = make_playlist(db, "Private Collab", test_user)
         other = make_user(db, "other-id", "other")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistCollaboratorService(db).get_collaborators(
                 playlist_id=playlist.id, user=other
             )
@@ -928,7 +929,7 @@ class TestCollaborativeEditing:
             user=test_user,
         )
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistSongService(db).add_song_to_playlist(
                 playlist_id_or_name=playlist.id, song=sample_song, user=other
             )
@@ -964,7 +965,7 @@ class TestCollaborativeEditing:
         db.commit()
         other = make_user(db, "other-id", "other")
 
-        with pytest.raises(Exception) as exc_info:
+        with pytest.raises(DomainError) as exc_info:
             PlaylistSongService(db).add_song_to_playlist(
                 playlist_id_or_name=playlist.id, song=sample_song, user=other
             )

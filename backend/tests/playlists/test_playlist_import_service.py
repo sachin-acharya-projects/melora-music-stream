@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from sqlalchemy.orm import Session
 
@@ -9,7 +11,7 @@ from app.features.users.models import UserModel
 from app.integrations.youtube.ytdlp import YouTubeError, youtube_service
 
 
-def _entry(video_id: str | None, title: str) -> dict:
+def _entry(video_id: str | None, title: str) -> dict[str, Any]:
     return {
         "id": video_id,
         "title": title,
@@ -30,7 +32,9 @@ class TestImportPlaylist:
         )
 
         result = PlaylistImportService(db).import_playlist(
-            PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
+            PlaylistImport.model_validate(
+                {"url": "https://youtube.com/playlist?list=abc", "name": "Mix"}
+            ),
             test_user,
         )
 
@@ -54,7 +58,9 @@ class TestImportPlaylist:
         )
 
         result = PlaylistImportService(db).import_playlist(
-            PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
+            PlaylistImport.model_validate(
+                {"url": "https://youtube.com/playlist?list=abc", "name": "Mix"}
+            ),
             test_user,
         )
 
@@ -78,13 +84,17 @@ class TestImportPlaylist:
         )
 
         first = PlaylistImportService(db).import_playlist(
-            PlaylistImport(url="https://youtube.com/playlist?list=abc", id=playlist.id),
+            PlaylistImport.model_validate(
+                {"url": "https://youtube.com/playlist?list=abc", "id": playlist.id}
+            ),
             test_user,
         )
         assert first.count == 2
 
         second = PlaylistImportService(db).import_playlist(
-            PlaylistImport(url="https://youtube.com/playlist?list=abc", id=playlist.id),
+            PlaylistImport.model_validate(
+                {"url": "https://youtube.com/playlist?list=abc", "id": playlist.id}
+            ),
             test_user,
         )
         assert second.count == 0
@@ -142,7 +152,9 @@ class TestSyncPlaylist:
         )
 
         PlaylistImportService(db).import_playlist(
-            PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
+            PlaylistImport.model_validate(
+                {"url": "https://youtube.com/playlist?list=abc", "name": "Mix"}
+            ),
             test_user,
         )
         playlist = db.query(PlaylistModel).filter(PlaylistModel.name == "Mix").first()
@@ -159,7 +171,9 @@ class TestSyncPlaylist:
 
         with pytest.raises(DomainError) as exc:
             PlaylistImportService(db).import_playlist(
-                PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
+                PlaylistImport.model_validate(
+                    {"url": "https://youtube.com/playlist?list=abc", "name": "Mix"}
+                ),
                 test_user,
             )
         assert exc.value.status_code == 502
@@ -178,7 +192,9 @@ class TestSyncPlaylist:
 
         with pytest.raises(DomainError) as exc:
             PlaylistImportService(db).import_playlist(
-                PlaylistImport(url="https://youtube.com/playlist?list=abc", name="Mix"),
+                PlaylistImport.model_validate(
+                    {"url": "https://youtube.com/playlist?list=abc", "name": "Mix"}
+                ),
                 test_user,
             )
         assert exc.value.status_code == 400

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from sqlalchemy.orm import Session
 
@@ -14,7 +15,7 @@ def make_song(id_: str, uploader: str) -> Song:
     return Song(id=id_, title=f"Title {id_}", uploader=uploader, thumbnail="")
 
 
-def record(db: Session, user_id: str, song: Song, **kwargs) -> dict:
+def record(db: Session, user_id: str, song: Song, **kwargs) -> dict[str, Any]:
     return (
         HistoryService(db)
         .record_listen(user_id=user_id, data=HistoryRecordCreate(song=song, **kwargs))

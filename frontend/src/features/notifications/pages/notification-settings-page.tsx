@@ -52,8 +52,9 @@ export default function NotificationSettingsPage() {
 
             <QueryState
                 query={{
-                    ...settingsQuery,
                     isLoading: settingsQuery.isLoading && !settingsQuery.data,
+                    isError: settingsQuery.isError,
+                    refetch: settingsQuery.refetch,
                 }}
             >
                 <div className='flex flex-col gap-4'>

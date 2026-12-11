@@ -5,17 +5,18 @@ Revises: c2d3e4f5a6b7
 Create Date: 2026-12-02 14:02:24.720136
 
 """
-from typing import Sequence, Union
+
+from collections.abc import Sequence
+
+import sqlalchemy as sa
 
 from alembic import op
-import sqlalchemy as sa
-from sqlalchemy.dialects import sqlite
 
 # revision identifiers, used by Alembic.
-revision: str = 'dd5ede7f63c7'
-down_revision: Union[str, None] = 'c2d3e4f5a6b7'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+revision: str = "dd5ede7f63c7"
+down_revision: str | None = "c2d3e4f5a6b7"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -49,8 +50,6 @@ def downgrade() -> None:
     dialect = op.get_bind().dialect.name
     if dialect in {"postgresql", "sqlite"}:
         op.drop_index("ix_songs_uploader_lower", table_name="songs")
-    op.drop_index(
-        "ix_listening_history_user_played_at", table_name="listening_history"
-    )
+    op.drop_index("ix_listening_history_user_played_at", table_name="listening_history")
     with op.batch_alter_table("users") as batch_op:
         batch_op.drop_column("token_version")

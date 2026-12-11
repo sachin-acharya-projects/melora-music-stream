@@ -67,7 +67,11 @@ export default function NotificationsPage() {
             </div>
 
             <QueryState
-                query={{ ...notificationsQuery, isLoading: notificationsQuery.isLoading && !data }}
+                query={{
+                    isLoading: notificationsQuery.isLoading && !data,
+                    isError: notificationsQuery.isError,
+                    refetch: notificationsQuery.refetch,
+                }}
             >
                 <div className='flex flex-col gap-2'>
                     {items.length === 0 ? (

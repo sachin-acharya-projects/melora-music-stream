@@ -204,7 +204,7 @@ typecheck: backend-typecheck frontend-typecheck ## Run all type checkers
 backend-typecheck: ## Run backend type checker
 	@printf "$(INFO) Running MyPy...\n"
 	cd $(BACKEND_DIR)
-	$(MYPY) app
+	$(MYPY) app tests alembic
 
 frontend-typecheck: ## Run frontend type checker
 	@printf "$(INFO) Running frontend type checker...\n"

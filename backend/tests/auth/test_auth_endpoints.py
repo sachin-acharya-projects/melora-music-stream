@@ -1,4 +1,5 @@
 import time
+from typing import Any
 
 from starlette.requests import Request
 
@@ -11,7 +12,7 @@ from app.features.users.models import UserModel
 
 class TestAuthMe:
     def test_returns_current_user(
-        self, client, test_user: UserModel, auth_headers: dict
+        self, client, test_user: UserModel, auth_headers: dict[str, Any]
     ) -> None:
         response = client.get("/api/v1/auth/me", headers=auth_headers)
         assert response.status_code == 200
@@ -92,7 +93,7 @@ class TestAuthLogout:
         assert client.post("/api/v1/auth/logout").status_code == 401
 
     def test_logout_revokes_tokens(
-        self, client, test_user: UserModel, auth_headers: dict
+        self, client, test_user: UserModel, auth_headers: dict[str, Any]
     ) -> None:
         tokens = AuthService.create_tokens_for_user(test_user)
         response = client.post("/api/v1/auth/logout", headers=auth_headers)
@@ -138,7 +139,7 @@ class TestAuthLoginRequiresConfig:
         assert response.status_code == 500
 
 
-def _request_with_session(session: dict) -> Request:
+def _request_with_session(session: dict[str, Any]) -> Request:
     return Request(
         {
             "type": "http",

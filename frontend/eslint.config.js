@@ -8,6 +8,9 @@ import { defineConfig, globalIgnores } from "eslint/config"
 import jsxA11y from "eslint-plugin-jsx-a11y"
 import betterTailwind from "eslint-plugin-better-tailwindcss"
 import simpleImportSort from "eslint-plugin-simple-import-sort"
+import pluginQuery from "@tanstack/eslint-plugin-query"
+import vitest from "@vitest/eslint-plugin"
+import testingLibrary from "eslint-plugin-testing-library"
 import { readdirSync } from "node:fs"
 
 const A11Y_SEVERITY = "error"
@@ -88,6 +91,8 @@ export default defineConfig([
             reactRefresh.configs.vite,
             // Tailwind: canonical/deprecated/duplicate/conflicting/unknown classes.
             betterTailwind.configs["recommended-error"],
+            // TanStack Query: exhaustive query keys, stable client, property order, ...
+            pluginQuery.configs["flat/recommended"],
         ],
         plugins: { "simple-import-sort": simpleImportSort },
         languageOptions: {
@@ -117,6 +122,8 @@ export default defineConfig([
             ],
             // Quotes/apostrophes in JSX text are harmless; only `>` and `}` are ambiguous.
             "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
+            // Rest-destructuring a query result subscribes to every field (extra re-renders).
+            "@tanstack/query/no-rest-destructuring": "error",
             // Import sort (autofix: `pnpm lint:fix`).
             "simple-import-sort/imports": "error",
             "simple-import-sort/exports": "error",
@@ -135,8 +142,10 @@ export default defineConfig([
     },
     ...boundaries,
     {
-        // Tests stub prototypes, use no-op callbacks, and await act(async () => ...).
+        // Vitest + Testing Library rules for tests. Tests also stub prototypes,
+        // use no-op callbacks, and await act(async () => ...).
         files: ["**/*.test.{ts,tsx}", "src/test/**/*.{ts,tsx}"],
+        extends: [vitest.configs.recommended, testingLibrary.configs["flat/react"]],
         rules: {
             "@typescript-eslint/unbound-method": "off",
             "@typescript-eslint/no-empty-function": "off",

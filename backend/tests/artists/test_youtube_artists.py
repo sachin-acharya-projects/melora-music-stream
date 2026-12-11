@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 from sqlalchemy.orm import Session
 
@@ -14,7 +16,7 @@ CHANNEL_ONE = "UC" + "A" * 22
 CHANNEL_TWO = "UC" + "B" * 22
 
 
-def _channel(channel_id: str, name: str) -> dict:
+def _channel(channel_id: str, name: str) -> dict[str, Any]:
     return {
         "channel_id": channel_id,
         "name": name,
@@ -24,7 +26,7 @@ def _channel(channel_id: str, name: str) -> dict:
     }
 
 
-def _upload(video_id: str, title: str) -> dict:
+def _upload(video_id: str, title: str) -> dict[str, Any]:
     return {
         "id": video_id,
         "title": title,
@@ -227,12 +229,13 @@ def test_import_creates_artist_and_links_songs(db: Session, monkeypatch) -> None
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).one()
     assert artist is not None
     assert artist.external_ids.get("youtube_channel_id") == CHANNEL_ONE
     assert artist.thumbnail_url == "http://example.com/avatar.jpg"
     assert artist.bio == "French electronic music duo"
     assert artist.follower_count == 0
+    assert artist.channel_metadata is not None
     assert artist.channel_metadata["subscribers"] == 7_500_000
     assert artist.channel_metadata["view_count"] == 5_000_000_000
     assert artist.channel_metadata["handle"] == "@daftpunk"
@@ -268,7 +271,7 @@ def test_import_falls_back_to_provided_thumbnail(db: Session, monkeypatch) -> No
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).one()
     assert artist is not None
     assert artist.thumbnail_url == "http://avatar"
     assert artist.bio is None
@@ -306,7 +309,7 @@ def test_import_keeps_existing_bio_and_followers(db: Session, monkeypatch) -> No
         ),
     )
 
-    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.slug == result.slug).one()
     assert artist is not None
     assert artist.thumbnail_url == "http://example.com/avatar.jpg"
     assert artist.bio == "Existing bio"
@@ -605,13 +608,12 @@ def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> No
     )
 
     calls: list[str] = []
-    monkeypatch.setattr(
-        youtube_service,
-        "get_channel_uploads",
-        lambda channel_id, limit=50: (
-            calls.append(channel_id) or [_upload("upload-1", "One More Time")]
-        ),
-    )
+
+    def fake_uploads(channel_id: str, limit: int = 50) -> list[dict[str, Any]]:
+        calls.append(channel_id)
+        return [_upload("upload-1", "One More Time")]
+
+    monkeypatch.setattr(youtube_service, "get_channel_uploads", fake_uploads)
 
     first = [
         s.model_dump()
@@ -626,7 +628,7 @@ def test_get_artist_songs_caches_channel_uploads(db: Session, monkeypatch) -> No
     assert first == second
     assert calls == [CHANNEL_ONE]
 
-    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).one()
     assert "uploads_cache" in (artist.channel_metadata or {})
 
 
@@ -637,7 +639,7 @@ def test_get_artist_songs_refetches_after_cache_expiry(
         "Daft Punk", youtube_channel_id=CHANNEL_ONE
     )
 
-    def make_upload(video_id: str) -> dict:
+    def make_upload(video_id: str) -> dict[str, Any]:
         return _upload(video_id, f"Track {video_id}")
 
     monkeypatch.setattr(
@@ -648,7 +650,7 @@ def test_get_artist_songs_refetches_after_cache_expiry(
 
     [s.model_dump() for s in ArtistDiscographyService(db).get_artist_songs(artist.slug)]
 
-    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).one()
     artist.channel_metadata = {
         **(artist.channel_metadata or {}),
         "uploads_cache": {"fetched_at": 0, "items": [make_upload("upload-1")]},
@@ -675,16 +677,12 @@ def test_get_artist_albums_caches_channel_layout(db: Session, monkeypatch) -> No
     )
 
     playlist_calls: list[str] = []
-    monkeypatch.setattr(
-        youtube_service,
-        "get_channel_playlists",
-        lambda channel_id, limit=12: (
-            playlist_calls.append(channel_id)
-            or [
-                {"id": "PLone", "name": "Discovery", "url": "http://pl/one"},
-            ]
-        ),
-    )
+
+    def fake_playlists(channel_id: str, limit: int = 12) -> list[dict[str, Any]]:
+        playlist_calls.append(channel_id)
+        return [{"id": "PLone", "name": "Discovery", "url": "http://pl/one"}]
+
+    monkeypatch.setattr(youtube_service, "get_channel_playlists", fake_playlists)
     monkeypatch.setattr(
         youtube_service,
         "get_playlist_songs",
@@ -703,5 +701,5 @@ def test_get_artist_albums_caches_channel_layout(db: Session, monkeypatch) -> No
     assert first == second
     assert playlist_calls == [CHANNEL_ONE]
 
-    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).first()
+    artist = db.query(ArtistModel).filter(ArtistModel.id == artist.id).one()
     assert "albums_cache" in (artist.channel_metadata or {})

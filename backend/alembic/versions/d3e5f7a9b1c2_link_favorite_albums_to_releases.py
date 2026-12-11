@@ -5,16 +5,16 @@ Revises: c2d4e6f8a0b1
 Create Date: 2026-11-27
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 
 from alembic import op
 
 revision: str = "d3e5f7a9b1c2"
-down_revision: Union[str, Sequence[str], None] = "c2d4e6f8a0b1"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "c2d4e6f8a0b1"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -56,11 +56,7 @@ def upgrade() -> None:
         .where(releases.c.browse_id == albums.c.browse_id)
         .scalar_subquery()
     )
-    bind.execute(
-        albums.update()
-        .where(count_matches == 1)
-        .values(release_id=candidate)
-    )
+    bind.execute(albums.update().where(count_matches == 1).values(release_id=candidate))
 
 
 def downgrade() -> None:

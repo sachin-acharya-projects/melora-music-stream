@@ -134,7 +134,7 @@ def test_search_songs_normalizes(service: tuple[YTMusicService, FakeYTMusic]) ->
     assert songs == [_normalize_track(TRACK)]
 
 
-SEARCH_RESULTS = [
+SEARCH_RESULTS: list[dict[str, Any]] = [
     {"resultType": "song", **TRACK},
     {
         "resultType": "artist",

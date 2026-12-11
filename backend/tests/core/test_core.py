@@ -1,5 +1,7 @@
 """Config validation, Redis resilience, health and app wiring."""
 
+from typing import Any
+
 import pytest
 import redis
 from fastapi.testclient import TestClient
@@ -14,7 +16,8 @@ from app.integrations.cache.redis import CircuitBreaker, RedisClient
 from app.main import app
 from tests.fake_redis import FakeRedis
 
-SAFE = {
+# Raw env-style input; Settings validates and coerces it like real env vars.
+SAFE: dict[str, Any] = {
     "ENVIRONMENT": "production",
     "JWT_SECRET_KEY": "jwt-" + "x" * 40,
     "SESSION_SECRET_KEY": "session-" + "y" * 40,
@@ -35,7 +38,7 @@ class TestProductionSettings:
             {"SESSION_SECRET_KEY": SAFE["JWT_SECRET_KEY"]},
         ],
     )
-    def test_insecure_production_settings_fail(self, override: dict) -> None:
+    def test_insecure_production_settings_fail(self, override: dict[str, Any]) -> None:
         with pytest.raises(ValidationError, match="Refusing to start in production"):
             Settings(**{**SAFE, **override})
 

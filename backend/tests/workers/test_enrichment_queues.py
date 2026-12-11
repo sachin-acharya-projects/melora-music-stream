@@ -43,11 +43,7 @@ def _artist(db: Session, name: str = "Radiohead") -> ArtistModel:
 
 def _song(db: Session, song_id: str = "vid1", title: str = "Creep") -> SongModel:
     song = SongModel(id=song_id, title=title, uploader="Radiohead", duration=238)
-    song.artists = (
-        [_artist(db)]
-        if not db.query(ArtistModel).first()
-        else [db.query(ArtistModel).first()]
-    )
+    song.artists = [db.query(ArtistModel).first() or _artist(db)]
     db.add(song)
     db.commit()
     return song

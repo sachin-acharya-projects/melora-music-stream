@@ -166,6 +166,7 @@ class TestInbox:
             user=test_user, event_type="new_release", title="B"
         )
         row = db.query(NotificationModel).order_by(NotificationModel.created_at).first()
+        assert row is not None
         assert NotificationService(db).unread_count(user_id=test_user.id) == 2
         NotificationService(db).mark_read(user_id=test_user.id, notification_id=row.id)
         assert NotificationService(db).unread_count(user_id=test_user.id) == 1
@@ -186,6 +187,7 @@ class TestInbox:
             user=other, event_type="new_release", title="A"
         )
         row = db.query(NotificationModel).first()
+        assert row is not None
         assert (
             NotificationService(db).mark_read(
                 user_id=test_user.id, notification_id=row.id
@@ -254,6 +256,7 @@ class TestReleaseNotifications:
         notification = db.query(NotificationModel).one()
         assert notification.type == "new_release"
         assert notification.title == "New from Radiohead"
+        assert notification.data is not None
         assert notification.data["release_id"].startswith("release-radiohead")
 
     def test_notify_new_releases_is_idempotent(

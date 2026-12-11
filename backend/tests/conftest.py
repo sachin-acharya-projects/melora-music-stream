@@ -71,7 +71,7 @@ def client(db: Session) -> Generator[TestClient, None, None]:
     async def _noop_lifespan(_application: FastAPI):
         yield
 
-    app.router.lifespan_context = _noop_lifespan  # type: ignore[assignment]
+    app.router.lifespan_context = _noop_lifespan
 
     with TestClient(app, raise_server_exceptions=False) as c:
         yield c

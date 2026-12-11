@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access -- focus-trap tests assert on document.activeElement */
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { useRef, useState } from "react"
 import { describe, expect, it } from "vitest"
