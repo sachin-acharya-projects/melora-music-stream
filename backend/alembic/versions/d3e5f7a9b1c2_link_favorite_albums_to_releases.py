@@ -18,15 +18,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column("albums", sa.Column("release_id", sa.String(), nullable=True))
-    op.create_foreign_key(
-        "fk_albums_release_id_releases",
-        "albums",
-        "releases",
-        ["release_id"],
-        ["id"],
-        ondelete="SET NULL",
-    )
+    # Batch mode keeps this runnable on fresh SQLite databases.
+    with op.batch_alter_table("albums") as batch_op:
+        batch_op.add_column(sa.Column("release_id", sa.String(), nullable=True))
+        batch_op.create_foreign_key(
+            "fk_albums_release_id_releases",
+            "releases",
+            ["release_id"],
+            ["id"],
+            ondelete="SET NULL",
+        )
     op.create_index("ix_albums_release_id", "albums", ["release_id"], unique=False)
 
     # Backfill only when a browse ID maps to exactly one release globally.
@@ -64,5 +65,6 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     op.drop_index("ix_albums_release_id", table_name="albums")
-    op.drop_constraint("fk_albums_release_id_releases", "albums", type_="foreignkey")
-    op.drop_column("albums", "release_id")
+    with op.batch_alter_table("albums") as batch_op:
+        batch_op.drop_constraint("fk_albums_release_id_releases", type_="foreignkey")
+        batch_op.drop_column("release_id")

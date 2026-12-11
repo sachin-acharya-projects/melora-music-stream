@@ -4,31 +4,26 @@ from sqlalchemy.engine import Connection
 
 from alembic import context
 from app.core.config import settings
-from app.db.base import Base, engine
+from app.db.base import Base
+from app.db.session import engine
 
 # Import all models so they are registered with Base.metadata
-from app.db.models import (  # noqa: F401
-    AdminSettingsModel,
-    PlaybackStateModel,
-    PlaylistModel,
-    PlaylistPreferencesModel,
-    SongModel,
-    UserModel,
-)
+from app.db import registry  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
 # Set sqlalchemy.url dynamically from settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+if config.attributes.get("connection") is None:
+    config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-# disable_existing_loggers=False keeps app loggers (app.core.cache, etc.)
+# disable_existing_loggers=False keeps app loggers (app.integrations.cache.tiered, etc.)
 # enabled; the default True would silently disable every logger that is not
 # listed in alembic.ini.
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
@@ -76,9 +71,13 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    connectable = engine
+    # Callers (e.g. tests) may hand in their own connection.
+    provided = config.attributes.get("connection")
+    if provided is not None:
+        do_run_migrations(provided)
+        return
 
-    with connectable.connect() as connection:
+    with engine.connect() as connection:
         do_run_migrations(connection)
 
 

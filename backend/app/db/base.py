@@ -1,70 +1,39 @@
+"""Declarative base and shared model mixins."""
+
 import re
 import uuid
-from collections.abc import Generator
 from datetime import UTC, datetime
 from typing import Annotated
 
-from sqlalchemy import DateTime, String, create_engine, event
-from sqlalchemy.orm import (
-    DeclarativeBase,
-    Mapped,
-    Session,
-    declared_attr,
-    mapped_column,
-    sessionmaker,
-)
-
-from app.core.config import settings
-
-# For SQLite, allow the connection to be shared across threads and wait up to
-# 30s for a busy DB instead of failing fast with SQLITE_BUSY.
-_is_sqlite = settings.DATABASE_URL.startswith("sqlite")
-connect_args = (
-    {"check_same_thread": False, "timeout": 30} if _is_sqlite else {}
-)
-
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args=connect_args,
-    pool_pre_ping=True,
-)
+from sqlalchemy import DateTime, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
 
 
-def _set_sqlite_pragmas(dbapi_connection, _connection_record) -> None:  # noqa: ANN001
-    """Tune SQLite for concurrent reads/writes.
+def utcnow() -> datetime:
+    """Timezone-aware current UTC time."""
+    return datetime.now(UTC)
 
-    WAL lets readers proceed while a writer holds the lock and keeps our
-    threadpool workers from tripping over each other; busy_timeout is a second
-    line of defense on top of the sqlite3 ``timeout`` above.
+
+def utcnow_naive() -> datetime:
+    """Current UTC time without tzinfo, for comparisons with naive DB columns.
+
+    Most columns are ``DateTime`` without timezone, so SQLite (and Postgres
+    ``timestamp without time zone``) hand back naive values that are UTC by
+    convention. Compare against this, never against local time.
     """
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA journal_mode=WAL")
-    cursor.execute("PRAGMA synchronous=NORMAL")
-    cursor.execute("PRAGMA busy_timeout=30000")
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
-
-
-if _is_sqlite:
-    event.listen(engine, "connect", _set_sqlite_pragmas)
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 class Base(DeclarativeBase):
     """Core SQLAlchemy Declarative Base"""
 
-    pass
-
 
 class TimestampMixin:
     """Mixin for audit fields"""
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(UTC)
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC)
+        DateTime, default=utcnow, onupdate=utcnow
     )
 
 
@@ -101,11 +70,3 @@ class BaseModel(Base, TimestampMixin, UUIDMixin):
         # Handle CamelCase to snake_case and pluralize
         snake_name = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
         return f"{snake_name}s"
-
-
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()

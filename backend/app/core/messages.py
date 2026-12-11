@@ -23,7 +23,13 @@ class Messages:
     GOOGLE_OAUTH_NOT_CONFIGURED = (
         "Google OAuth is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET."
     )
-    OAUTH_AUTH_FAILED = "OAuth authentication failed: {error}"
+    OAUTH_AUTH_FAILED = "OAuth authentication failed"
+    OAUTH_LOGIN_EXPIRED = (
+        "OAuth login expired or was started more than once. "
+        "Close this page, go back to Melora, and click Continue with Google again."
+    )
+    INVALID_LOGIN_CODE = "Invalid or expired login code"
+    TOKEN_REVOKED = "Token has been revoked"
 
     # Users
     USER_NOT_FOUND = "User not found"
