@@ -175,10 +175,14 @@ backend-format: ## Format backend code
 	$(RUFF) format .
 	$(RUFF) check --fix --select I .
 
-.PHONY: format-check
-format-check: ## Verify formatting without changing files
+.PHONY: format-check backend-format-check frontend-format-check
+format-check: backend-format-check frontend-format-check ## Verify formatting without changing files
+
+backend-format-check: ## Verify backend formatting
 	cd $(BACKEND_DIR)
 	$(RUFF) format --check .
+
+frontend-format-check: ## Verify frontend formatting
 	cd $(FRONTEND_DIR)
 	$(NODE_PM) run format:check
 
@@ -230,9 +234,18 @@ migrate-current: ## Show current migration version
 	$(ALEMBIC) current
 
 
-##@ Frontend Build
+##@ Build
 
-.PHONY: frontend-build frontend-preview
+.PHONY: build backend-build frontend-build frontend-preview
+
+build: backend-build frontend-build ## Build backend and frontend
+
+# Python has no compile step; "build" means the app and workers import cleanly
+# from the lockfile with no .env, the same way they boot in the Docker image.
+backend-build: ## Verify the backend app and workers import cleanly
+	@printf "$(INFO) Checking backend build (import smoke test)...\n"
+	cd $(BACKEND_DIR)
+	$(UV_RUN) --frozen python -c "import app.workers; from app.main import app as api; print(f'backend ok: {len(api.routes)} routes')"
 
 frontend-build: ## Build frontend for production
 	@printf "$(INFO) Building frontend...\n"
@@ -308,19 +321,17 @@ docker-check: docker-build-backend ## Verify backend Docker image builds success
 
 .PHONY: check backend-check frontend-check
 
-check: backend-check frontend-check ## Run linting, type checking, and tests
+# Mirrors .github/workflows/ci.yml (minus the Docker image job: make docker-build-fullstack).
+check: backend-check frontend-check ## Run everything CI runs: lint, format, typecheck, test, build
+	@printf "$(SUCCESS) All checks passed.\n"
 
-backend-check: ## Run backend linting, type checking, and tests
+backend-check: ## Run backend lint, format check, typecheck, tests, and build
 	@printf "$(INFO) Running backend checks...\n"
-	$(MAKE) backend-lint backend-typecheck backend-test
-	cd $(BACKEND_DIR)
-	$(RUFF) format --check .
+	$(MAKE) backend-lint backend-format-check backend-typecheck backend-test backend-build
 
-frontend-check: ## Run frontend linting, type checking, and tests
+frontend-check: ## Run frontend lint, format check, typecheck, tests, and build
 	@printf "$(INFO) Running frontend checks...\n"
-	$(MAKE) frontend-lint frontend-typecheck frontend-test frontend-build
-	cd $(FRONTEND_DIR)
-	$(NODE_PM) run format:check
+	$(MAKE) frontend-lint frontend-format-check frontend-typecheck frontend-test frontend-build
 
 
 ##@ Cleanup

@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   backend:
-    name: Backend (ruff · mypy · pytest)
+    name: Backend (lint · format · typecheck · test · build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,8 +47,14 @@ jobs:
       - name: Pytest
         run: uv run pytest -q
 
+      # Python has no compile step: "build" = the app and workers import
+      # cleanly with no .env, the way they boot in the image.
+      - name: Build (import smoke test)
+        run: |
+          uv run --frozen python -c "import app.workers; from app.main import app as api; print(f'backend ok: {len(api.routes)} routes')"
+
   frontend:
-    name: Frontend (typecheck · lint · test · build)
+    name: Frontend (lint · format · typecheck · test · build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -84,3 +90,33 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  image:
+    name: Docker image (build · smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # The same root Dockerfile deploy.yml ships; built here so a broken image
+      # fails the PR instead of the deploy. Not pushed anywhere.
+      - name: Build full-stack image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: melora-ci:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test backend in image
+        run: >
+          docker run --rm --entrypoint python melora-ci:${{ github.sha }}
+          -c "import app.workers; from app.main import app as api; print(f'backend ok: {len(api.routes)} routes')"
+
+      - name: Smoke test frontend bundle in image
+        run: >
+          docker run --rm --entrypoint sh melora-ci:${{ github.sha }}
+          -c 'test -f /usr/share/nginx/html/index.html && echo "frontend bundle ok"'
