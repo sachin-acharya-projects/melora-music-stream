@@ -1,38 +1,23 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
 
 import { type RadioSeedType, recommendationsService } from "@/features/radio/api"
+import { radioQueries } from "@/features/radio/queries"
 import { API_LIMITS } from "@/shared/lib/constants"
 
 export function useRecommendations(limit: number = API_LIMITS.RECOMMENDATIONS) {
-    return useQuery({
-        queryKey: ["recommendations", limit],
-        queryFn: () => recommendationsService.getRecommendations(limit),
-        staleTime: 30 * 60 * 1000,
-    })
+    return useQuery(radioQueries.recommendations(limit))
 }
 
 export function useRadioMoods() {
-    return useQuery({
-        queryKey: ["radio", "moods"],
-        queryFn: () => recommendationsService.getRadioMoods(),
-        staleTime: Infinity,
-    })
+    return useQuery(radioQueries.moods())
 }
 
 export function useRadioGenres() {
-    return useQuery({
-        queryKey: ["radio", "genres"],
-        queryFn: () => recommendationsService.getRadioGenres(),
-        staleTime: Infinity,
-    })
+    return useQuery(radioQueries.genres())
 }
 
 export function useRadioSeeds() {
-    return useQuery({
-        queryKey: ["radio", "seeds"],
-        queryFn: () => recommendationsService.getRadioSeeds(),
-        staleTime: 30 * 60 * 1000,
-    })
+    return useQuery(radioQueries.seeds())
 }
 
 export function useGenerateRadio() {

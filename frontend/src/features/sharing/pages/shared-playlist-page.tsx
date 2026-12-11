@@ -3,8 +3,8 @@ import { isAxiosError } from "axios"
 import { Music2 } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
-import { playlistService } from "@/features/playlists"
 import { SharedSongItem } from "@/features/sharing/components/shared-song-item"
+import { sharingQueries } from "@/features/sharing/queries"
 import { useTitle } from "@/shared/hooks/use-title"
 import { formatDuration } from "@/shared/lib/format"
 import { ErrorState } from "@/shared/ui/error-state"
@@ -21,8 +21,7 @@ export default function SharedPlaylistPage() {
         error,
         refetch,
     } = useQuery({
-        queryKey: ["shared-playlist", token],
-        queryFn: () => playlistService.getSharedPlaylist(token),
+        ...sharingQueries.sharedPlaylist(token),
         enabled: !!token,
         retry: false,
     })

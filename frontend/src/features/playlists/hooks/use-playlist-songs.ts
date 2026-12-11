@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query"
+import { type QueryKey, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 
 import { usePageParam } from "@/features/playlists/hooks/use-page-param"
@@ -15,7 +15,7 @@ export const PLAYLIST_PAGE_SIZE = 10
 export function usePlaylistSongs(
     playlistId: string,
     playlist: PlaylistDetail | null | undefined,
-    queryKey: unknown[],
+    queryKey: QueryKey,
     isPaginated: boolean,
 ) {
     const queryClient = useQueryClient()

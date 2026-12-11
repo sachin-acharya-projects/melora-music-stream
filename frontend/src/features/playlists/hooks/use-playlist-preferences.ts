@@ -3,6 +3,7 @@ import { useState } from "react"
 import { toast } from "react-toastify"
 
 import { type PlaylistPreferences, playlistService } from "@/features/playlists/api"
+import { playlistsQueries } from "@/features/playlists/queries"
 
 export type PlaylistSongSortBy = PlaylistPreferences["sort_by"]
 export type PlaylistViewMode = PlaylistPreferences["view_mode"]
@@ -16,15 +17,14 @@ export function usePlaylistPreferences(playlistId: string) {
     const [loadedFor, setLoadedFor] = useState<string | null>(null)
 
     const preferencesQuery = useQuery({
-        queryKey: ["playlist-preferences", playlistId],
-        queryFn: () => playlistService.getPreferences(playlistId),
+        ...playlistsQueries.preferences(playlistId),
         enabled: Boolean(playlistId),
     })
     const save = useMutation({
         mutationFn: (payload: Parameters<typeof playlistService.updatePreferences>[1]) =>
             playlistService.updatePreferences(playlistId, payload),
         onSuccess: (preferences) => {
-            queryClient.setQueryData(["playlist-preferences", playlistId], preferences)
+            queryClient.setQueryData(playlistsQueries.preferences(playlistId).queryKey, preferences)
         },
         onError: () => toast.error("Failed to save playlist preferences"),
     })

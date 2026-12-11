@@ -92,7 +92,7 @@ export default defineConfig([
             // Tailwind: canonical/deprecated/duplicate/conflicting/unknown classes.
             betterTailwind.configs["recommended-error"],
             // TanStack Query: exhaustive query keys, stable client, property order, ...
-            pluginQuery.configs["flat/recommended"],
+            pluginQuery.configs["flat/recommended-strict"],
         ],
         plugins: { "simple-import-sort": simpleImportSort },
         languageOptions: {

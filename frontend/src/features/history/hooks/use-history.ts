@@ -1,21 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 
+import { artistsKeys } from "@/features/artists"
 import { historyService } from "@/features/history/api"
+import { historyKeys, historyQueries } from "@/features/history/queries"
+import { statsKeys } from "@/features/stats"
 import type { Song } from "@/shared/types"
 
 export function useHistory(options: { page?: number; page_size?: number } = {}) {
-    return useQuery({
-        queryKey: ["history", options],
-        queryFn: () => historyService.getAll(options),
-    })
+    return useQuery(historyQueries.list(options))
 }
 
 export function useRecentlyPlayed(options: { page?: number; page_size?: number } = {}) {
-    return useQuery({
-        queryKey: ["history", "recently-played", options],
-        queryFn: () => historyService.getRecentlyPlayed(options),
-    })
+    return useQuery(historyQueries.recentlyPlayed(options))
 }
 
 export function useRecordListen() {
@@ -25,9 +22,9 @@ export function useRecordListen() {
         mutationFn: ({ song, playDuration }: { song: Song; playDuration?: number }) =>
             historyService.record(song, playDuration),
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["history"] })
-            void queryClient.invalidateQueries({ queryKey: ["stats"] })
-            void queryClient.invalidateQueries({ queryKey: ["artist"] })
+            void queryClient.invalidateQueries({ queryKey: historyKeys.all })
+            void queryClient.invalidateQueries({ queryKey: statsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.detailAll })
         },
         onError: () => toast.error("Failed to record listen"),
     })

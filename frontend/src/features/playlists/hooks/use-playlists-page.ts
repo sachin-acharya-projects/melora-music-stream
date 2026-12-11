@@ -14,6 +14,7 @@ import {
     type PlaylistsTab,
     VALID_TABS,
 } from "@/features/playlists/lib/tabs"
+import { playlistsQueries } from "@/features/playlists/queries"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { useTitle } from "@/shared/hooks/use-title"
 
@@ -37,11 +38,7 @@ export function usePlaylistsPage() {
     useTitle(TITLES[tab])
 
     // The saved collection sort seeds the sort until the user picks another one.
-    const savedSort = useQuery({
-        queryKey: ["playlist-collection-sort"],
-        queryFn: playlistService.getCollectionSort,
-        staleTime: Infinity,
-    })
+    const savedSort = useQuery(playlistsQueries.collectionSort())
     const sort: PlaylistSortOptions = sortOverride ??
         savedSort.data ?? { sort_by: "created_at", order: "desc" }
 

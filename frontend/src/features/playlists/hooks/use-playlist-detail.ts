@@ -12,6 +12,7 @@ import {
     usePlaylists,
     useToggleCollaborative,
 } from "@/features/playlists/hooks/use-playlists"
+import { playlistsQueries } from "@/features/playlists/queries"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { useTitle } from "@/shared/hooks/use-title"
 
@@ -46,7 +47,7 @@ export function usePlaylistDetail(playlistId: string) {
     const songs = usePlaylistSongs(
         playlistId,
         playlist,
-        ["playlist", playlistId, detailOptions],
+        playlistsQueries.detail(playlistId, detailOptions).queryKey,
         preferences.isPaginated,
     )
     const bulk = usePlaylistBulkActions(playlistId, songs.songs)

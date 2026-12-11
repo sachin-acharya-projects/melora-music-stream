@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Loader2, Search, UserPlus } from "lucide-react"
 import { useState } from "react"
 
-import { playlistService } from "@/features/playlists/api"
+import { playlistsQueries } from "@/features/playlists/queries"
 import type {
     CollaboratorRole,
     PlaylistCollaborator,
@@ -24,8 +24,7 @@ export function CollaboratorInvite({ collaborators, isAdding, onInvite }: Collab
     const debouncedQuery = useDebounce(query.trim(), 300)
     const hasQuery = query.trim().length >= 2
     const searchQuery = useQuery({
-        queryKey: ["user-search", debouncedQuery],
-        queryFn: () => playlistService.searchUsers(debouncedQuery),
+        ...playlistsQueries.userSearch(debouncedQuery),
         enabled: debouncedQuery.length >= 2,
     })
     const results = searchQuery.isError ? [] : (searchQuery.data ?? [])

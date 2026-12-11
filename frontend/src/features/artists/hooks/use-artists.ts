@@ -6,21 +6,13 @@ import {
     type ArtistSortOptions,
     type FollowingFilterOptions,
 } from "@/features/artists/api"
+import { artistsKeys, artistsQueries } from "@/features/artists/queries"
 import { API_LIMITS } from "@/shared/lib/constants"
 import { MESSAGES } from "@/shared/lib/messages"
 
-const ARTISTS_PAGE_SIZE = 50
-
 export function useArtists(options: ArtistSortOptions = {}, enabled = true) {
     return useInfiniteQuery({
-        queryKey: ["artists", options],
-        queryFn: ({ pageParam }) =>
-            artistService.getAll({ ...options, page: pageParam, page_size: ARTISTS_PAGE_SIZE }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage, allPages) => {
-            const loadedCount = allPages.reduce((total, page) => total + page.items.length, 0)
-            return loadedCount < lastPage.total ? allPages.length + 1 : undefined
-        },
+        ...artistsQueries.list(options),
         placeholderData: (previousData) => previousData,
         enabled,
     })
@@ -28,57 +20,42 @@ export function useArtists(options: ArtistSortOptions = {}, enabled = true) {
 
 export function useFollowingArtists(options: FollowingFilterOptions = {}, enabled = true) {
     return useQuery({
-        queryKey: ["artists", "following", options],
-        queryFn: () => artistService.getFollowing(options),
+        ...artistsQueries.following(options),
         enabled,
     })
 }
 
 export function useFeaturedArtists(enabled = true) {
     return useQuery({
-        queryKey: ["artists", "featured"],
-        queryFn: () => artistService.getFeatured(),
+        ...artistsQueries.featured(),
         enabled,
     })
 }
 
 export function useSuggestedArtists(enabled = true) {
     return useInfiniteQuery({
-        queryKey: ["artists", "suggested"],
-        queryFn: ({ pageParam }) =>
-            artistService.getSuggested({
-                page: pageParam,
-                page_size: API_LIMITS.ARTIST_SUGGESTED_PAGE,
-            }),
-        initialPageParam: 1,
-        getNextPageParam: (lastPage, allPages) => {
-            if (lastPage.items.length < API_LIMITS.ARTIST_SUGGESTED_PAGE) return undefined
-            return allPages.length + 1
-        },
+        ...artistsQueries.suggested(),
         enabled,
     })
 }
 
 export function useArtistSongs(slug: string | null) {
     return useQuery({
-        queryKey: ["artist", slug, "songs"],
-        queryFn: () => (slug ? artistService.getSongs(slug) : null),
+        ...artistsQueries.songs(slug),
         enabled: !!slug,
     })
 }
 
 export function useArtist(slug: string | null) {
     return useQuery({
-        queryKey: ["artist", slug],
-        queryFn: () => (slug ? artistService.getBySlug(slug) : null),
+        ...artistsQueries.detail(slug),
         enabled: !!slug,
     })
 }
 
 export function useArtistAlbums(slug: string | null) {
     return useQuery({
-        queryKey: ["artist", slug, "albums"],
-        queryFn: () => (slug ? artistService.getAlbums(slug) : null),
+        ...artistsQueries.albums(slug),
         enabled: !!slug,
     })
 }
@@ -88,16 +65,14 @@ export function useArtistRecentlyPlayed(
     limit: number = API_LIMITS.ARTIST_RECENTLY_PLAYED,
 ) {
     return useQuery({
-        queryKey: ["artist", slug, "recently-played", limit],
-        queryFn: () => (slug ? artistService.getRecentlyPlayed(slug, limit) : null),
+        ...artistsQueries.recentlyPlayed(slug, limit),
         enabled: !!slug,
     })
 }
 
 export function useYouTubeArtists(query: string, enabled = true) {
     return useQuery({
-        queryKey: ["artists", "youtube", query],
-        queryFn: () => artistService.searchYouTube(query),
+        ...artistsQueries.youtube(query),
         enabled: enabled && !!query.trim(),
     })
 }
@@ -108,7 +83,7 @@ export function useImportYouTubeArtist() {
     return useMutation({
         mutationFn: artistService.importYouTube,
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.all })
         },
     })
 }
@@ -119,8 +94,8 @@ export function useFollowArtist() {
     return useMutation({
         mutationFn: artistService.toggleFollow,
         onSuccess: (result) => {
-            void queryClient.invalidateQueries({ queryKey: ["artists"] })
-            void queryClient.invalidateQueries({ queryKey: ["artist"] })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: artistsKeys.detailAll })
             toast.success(result.is_following ? "Following artist" : "Unfollowed artist")
         },
         onError: () => toast.error(MESSAGES.FOLLOW_UPDATE_FAILED),

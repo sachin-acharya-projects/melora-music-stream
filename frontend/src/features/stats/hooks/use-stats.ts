@@ -2,22 +2,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
 
 import { statsService } from "@/features/stats/api"
-import type { TopSongStat } from "@/features/stats/types"
+import { statsQueries } from "@/features/stats/queries"
 
 export function useStats() {
-    return useQuery({
-        queryKey: ["stats"],
-        queryFn: () => statsService.get(),
-        staleTime: 30 * 60 * 1000,
-    })
+    return useQuery(statsQueries.summary())
 }
 
 export function useTopSongs(limit = 10) {
     return useQuery({
-        queryKey: ["stats", "top-songs", limit],
-        queryFn: () => statsService.getTopSongs(limit),
-        staleTime: 30 * 60 * 1000,
-        placeholderData: (previous: TopSongStat[] | undefined) => previous,
+        ...statsQueries.topSongs(limit),
+        placeholderData: (previous) => previous,
     })
 }
 
@@ -27,7 +21,7 @@ export function useRecalculateStats() {
     return useMutation({
         mutationFn: statsService.recalculate,
         onSuccess: (data) => {
-            queryClient.setQueryData(["stats"], data)
+            queryClient.setQueryData(statsQueries.summary().queryKey, data)
             toast.success("Stats refreshed")
         },
         onError: () => toast.error("Failed to refresh stats"),

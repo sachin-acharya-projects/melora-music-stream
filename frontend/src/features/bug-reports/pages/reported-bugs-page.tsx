@@ -3,9 +3,9 @@ import { Bug } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 
-import { bugReportsService } from "@/features/bug-reports/api"
 import { BugReportDialog } from "@/features/bug-reports/components/bug-report-dialog"
 import { BugReportListItem } from "@/features/bug-reports/components/bug-report-list-item"
+import { bugReportsQueries } from "@/features/bug-reports/queries"
 import { useTitle } from "@/shared/hooks/use-title"
 import { QueryState } from "@/shared/ui/query-state"
 
@@ -15,10 +15,7 @@ export default function ReportedBugsPage() {
     const [selectedId, setSelectedId] = useState<string | null>(null)
     const navigate = useNavigate()
 
-    const reportsQuery = useQuery({
-        queryKey: ["bugs", "mine"],
-        queryFn: () => bugReportsService.getMyReports(),
-    })
+    const reportsQuery = useQuery(bugReportsQueries.mine())
 
     const reports = reportsQuery.data ?? []
     const selected = reports.find((report) => report.id === selectedId)

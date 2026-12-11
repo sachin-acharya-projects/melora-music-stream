@@ -2,7 +2,13 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { toast } from "react-toastify"
 
-import { searchApi, useSearch, useSearchHistory, useSearchSuggestions } from "@/features/search"
+import {
+    searchApi,
+    searchKeys,
+    useSearch,
+    useSearchHistory,
+    useSearchSuggestions,
+} from "@/features/search"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { MESSAGES } from "@/shared/lib/messages"
 
@@ -39,7 +45,7 @@ export function useHomeSearch() {
     const submit = (q: string) => {
         setSearchQuery(q)
         setSubmittedQuery(q)
-        void queryClient.invalidateQueries({ queryKey: ["search-history"] })
+        void queryClient.invalidateQueries({ queryKey: searchKeys.historyAll })
     }
 
     const refresh = async () => {

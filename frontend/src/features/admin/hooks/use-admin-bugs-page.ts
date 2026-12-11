@@ -7,9 +7,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "react-toastify"
 
+import { adminKeys, adminQueries, BUGS_PAGE_SIZE } from "@/features/admin/queries"
 import { bugReportsService } from "@/features/bug-reports"
-
-export const BUGS_PAGE_SIZE = 20
 
 /** State, query and mutations for the admin bug reports page. */
 export function useAdminBugsPage() {
@@ -20,18 +19,11 @@ export function useAdminBugsPage() {
     const [detail, setDetail] = useState<BugReport | null>(null)
     const [lightbox, setLightbox] = useState<string | null>(null)
 
-    const bugs = useQuery({
-        queryKey: ["admin", "bugs", { status: statusFilter, severity: severityFilter, page }],
-        queryFn: () =>
-            bugReportsService.listAll({
-                status: statusFilter || undefined,
-                severity: severityFilter || undefined,
-                page,
-                page_size: BUGS_PAGE_SIZE,
-            }),
-    })
+    const bugs = useQuery(
+        adminQueries.bugs({ status: statusFilter, severity: severityFilter, page }),
+    )
 
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin", "bugs"] })
+    const invalidate = () => queryClient.invalidateQueries({ queryKey: adminKeys.bugs() })
 
     const updateStatus = useMutation({
         mutationFn: ({ id, status }: { id: string; status: BugReportStatus }) =>

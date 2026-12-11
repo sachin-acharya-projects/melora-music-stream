@@ -1,11 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { discoverService } from "@/features/discover/api"
+import { discoverQueries } from "@/features/discover/queries"
 
 export function useDiscover() {
-    return useQuery({
-        queryKey: ["discover", "feed"],
-        queryFn: () => discoverService.getFeed(),
-        staleTime: 30 * 60 * 1000,
-    })
+    return useQuery(discoverQueries.feed())
 }

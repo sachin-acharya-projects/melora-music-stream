@@ -6,6 +6,7 @@ import {
     type PlaylistSortOptions,
     type PlaylistUpdatePayload,
 } from "@/features/playlists/api"
+import { playlistsKeys, playlistsQueries } from "@/features/playlists/queries"
 import { API_LIMITS } from "@/shared/lib/constants"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { Song } from "@/shared/types"
@@ -14,10 +15,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
     const queryClient = useQueryClient()
 
     const playlistsQuery = useQuery({
-        queryKey: ["playlists", options],
-        queryFn: () => playlistService.getAll(options),
+        ...playlistsQueries.list(options),
         enabled,
-        staleTime: 5 * 60 * 1000,
         placeholderData: (previousData) => previousData,
     })
 
@@ -32,7 +31,7 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
             visibility?: "private" | "public"
         }) => playlistService.create(name, description, visibility),
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
         },
     })
 
@@ -40,8 +39,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         mutationFn: ({ playlistId, song }: { playlistId: string; song: Song }) =>
             playlistService.addSong(playlistId, song),
         onSuccess: (_data, { playlistId }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
         },
     })
 
@@ -49,17 +48,17 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         mutationFn: ({ playlistId, songs }: { playlistId: string; songs: Song[] }) =>
             playlistService.addSongsBulk(playlistId, songs),
         onSuccess: (_data, { playlistId }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
         },
     })
 
     const importPlaylistMutation = useMutation({
         mutationFn: playlistService.import,
         onSuccess: (_data, { id }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
             if (id) {
-                void queryClient.invalidateQueries({ queryKey: ["playlist", id] })
+                void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
             }
             toast.success("Playlist imported successfully")
         },
@@ -70,8 +69,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         mutationFn: ({ id, name }: { id: string; name: string }) =>
             playlistService.rename(id, name),
         onSuccess: (_data, { id }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", id] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
             toast.success("Playlist renamed")
         },
         onError: () => toast.error("Failed to rename playlist"),
@@ -80,8 +79,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
     const deletePlaylistMutation = useMutation({
         mutationFn: playlistService.delete,
         onSuccess: (_data, id) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", id] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
             toast.success("Playlist deleted")
         },
         onError: () => toast.error("Failed to delete playlist"),
@@ -94,7 +93,7 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
             }
         },
         onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
             toast.success("Playlists deleted")
         },
         onError: () => toast.error("Failed to delete some playlists"),
@@ -104,8 +103,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         mutationFn: ({ id, payload }: { id: string; payload: PlaylistUpdatePayload }) =>
             playlistService.update(id, payload),
         onSuccess: (_data, { id }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", id] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
             toast.success("Playlist updated")
         },
         onError: () => toast.error("Failed to update playlist"),
@@ -118,8 +117,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
             }
         },
         onSuccess: (_data, { playlistId }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
             toast.success("Songs removed from playlist")
         },
         onError: () => toast.error("Failed to remove some songs"),
@@ -129,8 +128,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
         mutationFn: ({ playlistId, songIds }: { playlistId: string; songIds: string[] }) =>
             playlistService.reorder(playlistId, songIds),
         onSuccess: (_data, { playlistId }) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
         },
         onError: () => toast.error("Failed to save playlist order"),
     })
@@ -138,8 +137,8 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
     const syncPlaylistMutation = useMutation({
         mutationFn: (playlistId: string) => playlistService.sync(playlistId),
         onSuccess: (result, playlistId) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
             if (result.count > 0) {
                 toast.success(`Synced ${result.count} new ${result.count === 1 ? "song" : "songs"}`)
             } else {
@@ -181,17 +180,14 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
 
 export function usePlaylist(id: string | null, options: PlaylistSortOptions = {}) {
     return useQuery({
-        queryKey: ["playlist", id, options],
-        queryFn: () => (id ? playlistService.getById(id, options) : null),
+        ...playlistsQueries.detail(id, options),
         enabled: !!id,
     })
 }
 
 export function usePlaylistOptions() {
     return useQuery({
-        queryKey: ["playlist-options"],
-        queryFn: playlistService.getOptions,
-        staleTime: 5 * 60 * 1000,
+        ...playlistsQueries.options(),
         placeholderData: (previousData) => previousData,
     })
 }
@@ -202,8 +198,7 @@ export function useDiscoverPlaylists(
     q?: string,
 ) {
     return useQuery({
-        queryKey: ["playlists", "discover", limit, q],
-        queryFn: () => playlistService.getDiscover(limit, q),
+        ...playlistsQueries.discover(limit, q),
         enabled,
         placeholderData: (previousData) => previousData,
     })
@@ -211,8 +206,7 @@ export function useDiscoverPlaylists(
 
 export function useFollowingPlaylists(enabled = true, q?: string) {
     return useQuery({
-        queryKey: ["playlists", "following", q],
-        queryFn: () => playlistService.getFollowing(q),
+        ...playlistsQueries.following(q),
         enabled,
         placeholderData: (previousData) => previousData,
     })
@@ -224,8 +218,8 @@ export function useFollowPlaylist() {
     return useMutation({
         mutationFn: playlistService.toggleFollow,
         onSuccess: (result, playlistId) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
             toast.success(result.is_following ? "Following playlist" : "Unfollowed playlist")
         },
         onError: () => toast.error(MESSAGES.FOLLOW_UPDATE_FAILED),
@@ -236,15 +230,14 @@ export function useCollaborators(playlistId: string | null) {
     const queryClient = useQueryClient()
 
     const collaboratorsQuery = useQuery({
-        queryKey: ["collaborators", playlistId],
-        queryFn: () => (playlistId ? playlistService.getCollaborators(playlistId) : []),
+        ...playlistsQueries.collaborators(playlistId),
         enabled: !!playlistId,
     })
 
     const invalidate = (id: string) => {
-        void queryClient.invalidateQueries({ queryKey: ["collaborators", id] })
-        void queryClient.invalidateQueries({ queryKey: ["playlist", id] })
-        void queryClient.invalidateQueries({ queryKey: ["playlists"] })
+        void queryClient.invalidateQueries({ queryKey: playlistsKeys.collaborators(id) })
+        void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
+        void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
     }
 
     const addCollaboratorMutation = useMutation({
@@ -287,8 +280,8 @@ export function useToggleCollaborative() {
     return useMutation({
         mutationFn: playlistService.toggleCollaborative,
         onSuccess: (result, playlistId) => {
-            void queryClient.invalidateQueries({ queryKey: ["playlists"] })
-            void queryClient.invalidateQueries({ queryKey: ["playlist", playlistId] })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(playlistId) })
             toast.success(
                 result.is_collaborative ? "Collaboration enabled" : "Collaboration disabled",
             )

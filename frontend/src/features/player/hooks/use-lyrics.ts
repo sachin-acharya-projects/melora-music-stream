@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 
-import { playerApi } from "@/features/player/api"
+import { playerQueries } from "@/features/player/queries"
 
 export function useLyrics(songId: string | null) {
     return useQuery({
-        queryKey: ["lyrics", songId],
-        queryFn: () => (songId ? playerApi.getLyrics(songId) : null),
+        ...playerQueries.lyrics(songId),
         enabled: !!songId,
-        staleTime: Infinity,
     })
 }
