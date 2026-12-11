@@ -92,8 +92,11 @@ export function usePlaylists(options: PlaylistSortOptions = {}, enabled = true) 
                 await playlistService.delete(id)
             }
         },
-        onSuccess: () => {
+        onSuccess: (_data, ids) => {
             void queryClient.invalidateQueries({ queryKey: playlistsKeys.all })
+            for (const id of ids) {
+                void queryClient.invalidateQueries({ queryKey: playlistsKeys.detail(id) })
+            }
             toast.success("Playlists deleted")
         },
         onError: () => toast.error("Failed to delete some playlists"),

@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { toast } from "react-toastify"
 
 import {
@@ -26,6 +26,13 @@ export function useHomeSearch() {
     const queryClient = useQueryClient()
 
     const searchQueryResult = useSearch(activeQuery)
+
+    // The backend records history while serving the search, so refresh it
+    // once a response has actually arrived (cache hits don't record anything).
+    const { dataUpdatedAt } = searchQueryResult
+    useEffect(() => {
+        if (dataUpdatedAt) void queryClient.invalidateQueries({ queryKey: searchKeys.historyAll })
+    }, [dataUpdatedAt, queryClient])
     const { data: suggestions } = useSearchSuggestions(searchQuery)
     const { data: history } = useSearchHistory()
     const result = searchQueryResult.data
@@ -45,7 +52,6 @@ export function useHomeSearch() {
     const submit = (q: string) => {
         setSearchQuery(q)
         setSubmittedQuery(q)
-        void queryClient.invalidateQueries({ queryKey: searchKeys.historyAll })
     }
 
     const refresh = async () => {
