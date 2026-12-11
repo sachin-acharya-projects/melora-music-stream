@@ -19,7 +19,8 @@ class AlbumModel(BaseModel):
     ``audio_playlist_id`` is what playback uses.
     """
 
-    browse_id: Mapped[str] = mapped_column(String, unique=True, index=True)
+    # Uniqueness comes from uq_albums_browse_id in __table_args__.
+    browse_id: Mapped[str] = mapped_column(String, index=True)
     audio_playlist_id: Mapped[str | None] = mapped_column(String, nullable=True)
     title: Mapped[str] = mapped_column(String)
     artist_name: Mapped[str | None] = mapped_column(String, nullable=True)

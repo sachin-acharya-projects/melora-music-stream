@@ -57,6 +57,56 @@ jobs:
         run: |
           uv run --frozen python -c "import app.workers; from app.main import app as api; print(f'backend ok: {len(api.routes)} routes')"
 
+  migrations:
+    name: Migrations (upgrade · check · roundtrip on Postgres)
+    runs-on: ubuntu-latest
+    # Tests build the schema with create_all, so they never exercise the
+    # migrations. This job does, on the same Postgres major as production.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: melora
+          POSTGRES_PASSWORD: melora
+          POSTGRES_DB: melora
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U melora"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://melora:melora@localhost:5432/melora
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.11"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Upgrade to head
+        run: uv run alembic upgrade head
+
+      # Fails when models and migrations disagree (a model change shipped
+      # without its migration).
+      - name: Models match migrations
+        run: uv run alembic check
+
+      - name: Latest migration downgrades and re-applies
+        run: |
+          uv run alembic downgrade -1
+          uv run alembic upgrade head
+
   frontend:
     name: Frontend (lint · format · typecheck · test · build)
     runs-on: ubuntu-latest
