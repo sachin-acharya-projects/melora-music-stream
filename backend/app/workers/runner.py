@@ -18,6 +18,11 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import ensure_data_dirs, settings
 from app.core.logging import setup_logging
+
+# Register every ORM model before any query runs. Models reference each other
+# by name (relationship("PlaylistModel")), which only resolves once the target
+# module is imported; each process entry point must do this explicitly.
+from app.db import registry  # noqa: F401
 from app.db.session import SessionLocal
 from app.workers import (
     genre_resolution,

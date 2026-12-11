@@ -14,6 +14,10 @@ import argparse
 import sys
 from typing import TYPE_CHECKING
 
+# Register every ORM model before any query runs. Models reference each other
+# by name (relationship("PlaylistModel")), which only resolves once the target
+# module is imported; each process entry point must do this explicitly.
+from app.db import registry  # noqa: F401
 from app.db.session import SessionLocal
 from app.features.admin.roles import ensure_admin_role
 

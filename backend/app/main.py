@@ -17,6 +17,11 @@ from app.api.router import api_router
 from app.core.config import ensure_data_dirs, settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
+
+# Register every ORM model before any query runs. Models reference each other
+# by name (relationship("PlaylistModel")), which only resolves once the target
+# module is imported; each process entry point must do this explicitly.
+from app.db import registry  # noqa: F401
 from app.db.session import engine
 from app.features.admin.roles import bootstrap_root_admin
 from app.features.health.router import router as health_router
