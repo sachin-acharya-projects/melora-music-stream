@@ -1,9 +1,10 @@
+import { Link } from "react-router-dom"
+
 import { ShortcutHelp } from "@/features/player/components/shortcut-help"
 import type { PlaylistItem } from "@/features/player/types"
 import { cn } from "@/shared/lib/cn"
 import { slugify } from "@/shared/lib/format"
 import { SongThumb } from "@/shared/ui/song-thumb"
-import { Link } from "react-router-dom"
 
 export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isPlaying: boolean }) {
     return (
@@ -16,7 +17,7 @@ export function NowPlayingArtwork({ song, isPlaying }: { song: PlaylistItem; isP
             >
                 <SongThumb song={song} />
                 {isPlaying && (
-                    <div className='pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/60 via-black/0 to-black/0 pb-10'>
+                    <div className='pointer-events-none absolute inset-0 flex items-end justify-center bg-linear-to-t from-black/60 via-black/0 to-black/0 pb-10'>
                         <div className='flex h-10 items-end gap-1.5' aria-hidden>
                             <div className='animate-music-bar-1 bg-brand-400 w-1.5 rounded-full' />
                             <div className='animate-music-bar-2 bg-brand-400 w-1.5 rounded-full' />

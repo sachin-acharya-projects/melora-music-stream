@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { useDebounce } from "@/shared/hooks/use-debounce"
 
 describe("useDebounce", () => {
@@ -11,11 +12,11 @@ describe("useDebounce", () => {
             initialProps: { v: "a" },
         })
         rerender({ v: "ab" })
-        act(() => vi.advanceTimersByTime(200))
+        void act(() => vi.advanceTimersByTime(200))
         rerender({ v: "abc" })
-        act(() => vi.advanceTimersByTime(200))
+        void act(() => vi.advanceTimersByTime(200))
         expect(result.current).toBe("a")
-        act(() => vi.advanceTimersByTime(100))
+        void act(() => vi.advanceTimersByTime(100))
         expect(result.current).toBe("abc")
     })
 })

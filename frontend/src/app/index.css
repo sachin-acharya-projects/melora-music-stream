@@ -251,32 +251,32 @@
     }
 }
 
-.animate-music-bar-1 {
+@utility animate-music-bar-1 {
     animation: music-bar-1 0.8s ease-in-out infinite;
 }
-.animate-music-bar-2 {
+@utility animate-music-bar-2 {
     animation: music-bar-2 0.8s ease-in-out infinite 0.2s;
 }
-.animate-music-bar-3 {
+@utility animate-music-bar-3 {
     animation: music-bar-3 0.8s ease-in-out infinite 0.4s;
 }
 
-.pt-safe {
+@utility pt-safe {
     padding-top: env(safe-area-inset-top);
 }
-.pb-safe {
+@utility pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
 }
-.pl-safe {
+@utility pl-safe {
     padding-left: env(safe-area-inset-left);
 }
-.pr-safe {
+@utility pr-safe {
     padding-right: env(safe-area-inset-right);
 }
-.pt-safe-overlay {
+@utility pt-safe-overlay {
     padding-top: calc(env(safe-area-inset-top) + 4rem);
 }
-.pb-safe-player {
+@utility pb-safe-player {
     padding-bottom: calc(env(safe-area-inset-bottom) + 7rem);
 }
 

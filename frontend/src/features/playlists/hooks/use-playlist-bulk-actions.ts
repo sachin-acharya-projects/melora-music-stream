@@ -1,12 +1,13 @@
-import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { usePlayerStore } from "@/features/player"
+import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { useQueueStore } from "@/features/queue"
 import { useSongSelection } from "@/shared/hooks/use-song-selection"
 import { downloadSongs } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { Song } from "@/shared/types"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 /** Song selection inside a playlist and the bulk actions of the selection bar. */
 export function usePlaylistBulkActions(playlistId: string, songs: Song[]) {

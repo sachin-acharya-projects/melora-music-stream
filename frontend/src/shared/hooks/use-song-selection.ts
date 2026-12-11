@@ -1,5 +1,6 @@
-import type { Song } from "@/shared/types"
 import { useCallback, useState } from "react"
+
+import type { Song } from "@/shared/types"
 
 export function useSongSelection() {
     const [selectedSongIds, setSelectedSongIds] = useState<string[]>([])

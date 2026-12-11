@@ -1,14 +1,15 @@
-import { SongCard } from "@/shared/ui/song-card"
-import { usePlayerStore } from "@/features/player"
+import { Clock } from "lucide-react"
+import { useState } from "react"
+
+import type { HistoryItem } from "@/features/history"
 import { useRecentlyPlayed } from "@/features/history"
+import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong, Song } from "@/shared/types"
-import type { HistoryItem } from "@/features/history"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { Pagination } from "@/shared/ui/pagination"
 import { QueryState } from "@/shared/ui/query-state"
-import { Clock } from "lucide-react"
-import { useState } from "react"
+import { SongCard } from "@/shared/ui/song-card"
 
 const ITEMS_PER_PAGE = 50
 

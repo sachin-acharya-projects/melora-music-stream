@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react"
+import { type RefObject, useEffect, useRef } from "react"
 
 /** Calls `handler` on pointer-down outside `ref` (and on Escape) while `enabled`. */
 export function useClickOutside<T extends HTMLElement>(

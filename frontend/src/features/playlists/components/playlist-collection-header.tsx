@@ -1,14 +1,15 @@
-import { PlaylistCollectionTabs } from "@/features/playlists/components/playlist-collection-tabs"
+import { Search } from "lucide-react"
+
 import type { PlaylistSortOptions } from "@/features/playlists/api"
+import { PlaylistCollectionTabs } from "@/features/playlists/components/playlist-collection-tabs"
 import { OUTLINE_BUTTON } from "@/features/playlists/lib/styles"
 import {
-    TAB_LABELS,
     type PlaylistMembership,
     type PlaylistsTab,
+    TAB_LABELS,
 } from "@/features/playlists/lib/tabs"
 import { cn } from "@/shared/lib/cn"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
-import { Search } from "lucide-react"
 
 const COLLECTION_SORT_OPTIONS: SortSelectOption[] = [
     { value: "created_at:desc", label: "Recently added" },
@@ -67,7 +68,7 @@ export function PlaylistCollectionHeader(props: PlaylistCollectionHeaderProps) {
                 )}
                 {onSearchChange && (
                     <div className='relative w-56 shrink-0'>
-                        <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                        <Search className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                         <input
                             type='search'
                             aria-label='Search playlists'
@@ -104,7 +105,7 @@ export function PlaylistCollectionHeader(props: PlaylistCollectionHeaderProps) {
                         onClick={props.onOpenSearchAdd}
                         className={cn(OUTLINE_BUTTON, "h-11")}
                     >
-                        <Search className='text-primary h-4 w-4' /> Search & Add
+                        <Search className='text-primary size-4' /> Search & Add
                     </button>
                 </div>
             </div>

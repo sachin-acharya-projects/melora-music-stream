@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { historyItemToSong, uniqueSongs } from "@/features/home/lib/song-mappers"
+
 import type { HistoryItem } from "@/features/history"
+import { historyItemToSong, uniqueSongs } from "@/features/home/lib/song-mappers"
 
 const s = (id: string) => ({ id, title: id, uploader: "u", thumbnail: "", duration: 1 })
 

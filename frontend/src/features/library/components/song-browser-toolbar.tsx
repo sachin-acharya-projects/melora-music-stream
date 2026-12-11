@@ -1,8 +1,9 @@
+import { LayoutList, Search } from "lucide-react"
+
 import type { ViewMode } from "@/features/theme"
 import { cn } from "@/shared/lib/cn"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
-import { LayoutList, Search } from "lucide-react"
 
 const SONG_SORT_OPTIONS: SortSelectOption[] = [
     { value: "title:asc", label: "Title A–Z" },
@@ -38,7 +39,7 @@ export function SongBrowserToolbar({
     return (
         <div className='mb-5 flex flex-wrap items-center justify-between gap-4'>
             <div className='relative'>
-                <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                <Search className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                 <input
                     type='text'
                     aria-label='Search songs'
@@ -65,7 +66,7 @@ export function SongBrowserToolbar({
                         isPaginated ? "Disable pagination to view all songs" : "Enable pagination"
                     }
                 >
-                    <LayoutList className='h-4 w-4' />
+                    <LayoutList className='size-4' />
                     <span>{isPaginated ? "Paginated" : "Show All"}</span>
                 </button>
                 <ViewToggle view={viewMode} onChange={onViewModeChange} />

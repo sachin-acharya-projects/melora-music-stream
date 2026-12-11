@@ -1,9 +1,10 @@
-import { AuthProvider } from "@/features/auth"
-import { createQueryClient } from "@/app/query-client"
 import { QueryClientProvider } from "@tanstack/react-query"
 import { MotionConfig } from "framer-motion"
-import { lazy, Suspense, type ReactNode } from "react"
+import { lazy, type ReactNode, Suspense } from "react"
 import { BrowserRouter } from "react-router-dom"
+
+import { createQueryClient } from "@/app/query-client"
+import { AuthProvider } from "@/features/auth"
 
 const queryClient = createQueryClient()
 

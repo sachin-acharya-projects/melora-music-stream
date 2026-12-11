@@ -1,10 +1,11 @@
+import { Loader2, Plus } from "lucide-react"
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import type { Song } from "@/shared/types"
 import { Dialog } from "@/shared/ui/dialog"
-import { Loader2, Plus } from "lucide-react"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 export function AddToPlaylistDialog({ songs, onClose }: { songs: Song[]; onClose: () => void }) {
     const { playlists, createPlaylist, addSongsBulk, isAddingBulk, isCreating } = usePlaylists()
@@ -20,7 +21,7 @@ export function AddToPlaylistDialog({ songs, onClose }: { songs: Song[]; onClose
                 const created = await createPlaylist({ name })
                 playlistId = created.id
             }
-            await addSongsBulk({ playlistId: playlistId!, songs })
+            await addSongsBulk({ playlistId: playlistId, songs })
             toast.success(
                 `Added ${songs.length} ${songs.length === 1 ? "song" : "songs"} to ${name}`,
             )
@@ -55,9 +56,9 @@ export function AddToPlaylistDialog({ songs, onClose }: { songs: Song[]; onClose
                 className='focus-visible:ring-ring mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50'
             >
                 {loading ? (
-                    <Loader2 className='h-4 w-4 animate-spin' />
+                    <Loader2 className='size-4 animate-spin' />
                 ) : (
-                    <Plus className='h-4 w-4' />
+                    <Plus className='size-4' />
                 )}
                 Add to playlist
             </button>

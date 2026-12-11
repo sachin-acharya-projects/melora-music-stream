@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import { Loader2 } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 const SIZES = {
     sm: "h-4 w-4",

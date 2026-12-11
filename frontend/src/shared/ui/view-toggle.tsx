@@ -16,7 +16,7 @@ export function ViewToggle({ view, onChange }: ViewToggleProps) {
                         : "text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
                 }`}
             >
-                <LayoutGrid className='h-4 w-4' />
+                <LayoutGrid className='size-4' />
                 Grid
             </button>
             <button
@@ -27,7 +27,7 @@ export function ViewToggle({ view, onChange }: ViewToggleProps) {
                         : "text-fg-muted hover:text-ink-700 dark:hover:text-ink-200"
                 }`}
             >
-                <List className='h-4 w-4' />
+                <List className='size-4' />
                 List
             </button>
         </div>

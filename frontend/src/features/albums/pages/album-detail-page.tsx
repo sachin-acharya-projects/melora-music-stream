@@ -1,3 +1,6 @@
+import { ArrowLeft, Disc3 } from "lucide-react"
+import { Link, useParams } from "react-router-dom"
+
 import { AlbumHeader } from "@/features/albums/components/album-header"
 import { useAlbumDetail } from "@/features/albums/hooks/use-albums"
 import { usePlayerStore } from "@/features/player"
@@ -5,8 +8,6 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
 import { SongRow } from "@/shared/ui/song-row"
-import { ArrowLeft, Disc3 } from "lucide-react"
-import { Link, useParams } from "react-router-dom"
 
 export default function AlbumDetailPage() {
     const { browseId } = useParams<{ browseId: string }>()
@@ -27,7 +28,7 @@ export default function AlbumDetailPage() {
                 to='/'
                 className='text-fg-muted hover:text-primary mb-6 inline-flex items-center gap-2 text-sm'
             >
-                <ArrowLeft className='h-4 w-4' />
+                <ArrowLeft className='size-4' />
                 Back to search
             </Link>
 

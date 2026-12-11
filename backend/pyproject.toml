@@ -79,6 +79,8 @@ select = [
     "TRY",  # tryceratops
     "B028", # No explicit stacklevel keyword argument in warnings.warn()
     "PL",   # Pylint
+    "ASYNC", # flake8-async
+    "PERF", # Perflint
 ]
 ignore = [
     "E501",    # line too long (handled by formatter)

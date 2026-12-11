@@ -1,3 +1,8 @@
+import "react-toastify/dist/ReactToastify.css"
+
+import { lazy, Suspense, useEffect } from "react"
+import { ToastContainer } from "react-toastify"
+
 import { AppRoutes } from "@/app/router/routes"
 import { Background } from "@/app/shell/background"
 import { MobileHeader } from "@/app/shell/mobile-header"
@@ -6,12 +11,9 @@ import { Navbar } from "@/app/shell/navbar"
 import { useAuth } from "@/features/auth"
 import { AudioPlayer, usePlayerStore } from "@/features/player"
 import { useApplyTheme, useThemeStore } from "@/features/theme"
+import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import { cn } from "@/shared/lib/cn"
 import { FullPageSpinner } from "@/shared/ui/full-page-spinner"
-import { BUG_REPORTER_ENABLED } from "@/shared/config"
-import { lazy, Suspense, useEffect } from "react"
-import { ToastContainer } from "react-toastify"
-import "react-toastify/dist/ReactToastify.css"
 
 // The bug reporter (screenshot capture etc.) is heavy and optional: load it on demand.
 const BugReporterWidget = BUG_REPORTER_ENABLED

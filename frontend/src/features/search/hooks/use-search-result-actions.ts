@@ -1,7 +1,8 @@
+import { useState } from "react"
+
 import { topResultKey, topResultToSong } from "@/features/search/lib/top-result"
 import type { SearchTopResult } from "@/features/search/types"
 import type { Song } from "@/shared/types"
-import { useState } from "react"
 
 interface Options {
     onPlayTopResult: (top: SearchTopResult) => void

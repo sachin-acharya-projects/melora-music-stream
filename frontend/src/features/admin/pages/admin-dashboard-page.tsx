@@ -1,3 +1,5 @@
+import { ListMusic, Mic2, PlayCircle, Users } from "lucide-react"
+
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminPageHeader } from "@/features/admin/components/common/admin-page-header"
 import { AdminMetricTile } from "@/features/admin/components/dashboard/admin-metric-tile"
@@ -6,7 +8,6 @@ import { dashboardMetrics, publishedPercent } from "@/features/admin/lib/dashboa
 import { useTitle } from "@/shared/hooks/use-title"
 import { QueryState } from "@/shared/ui/query-state"
 import { StatsCard } from "@/shared/ui/stats-card"
-import { ListMusic, Mic2, PlayCircle, Users } from "lucide-react"
 
 export default function AdminDashboardPage() {
     useTitle("Admin")

@@ -1,4 +1,4 @@
-import { Music2, Mic2 } from "lucide-react"
+import { Mic2, Music2 } from "lucide-react"
 import { useState } from "react"
 
 interface AdminThumbProps {
@@ -16,9 +16,9 @@ export function AdminThumb({ src, alt, variant = "square", className = "" }: Adm
         const Icon = variant === "song" ? Music2 : Mic2
         return (
             <div
-                className={`from-primary/20 flex shrink-0 items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20 ${className}`}
+                className={`from-primary/20 flex shrink-0 items-center justify-center bg-linear-to-br via-purple-500/20 to-blue-500/20 ${className}`}
             >
-                <Icon className='text-ink-400 h-1/3 w-1/3' />
+                <Icon className='text-ink-400 size-1/3' />
             </div>
         )
     }

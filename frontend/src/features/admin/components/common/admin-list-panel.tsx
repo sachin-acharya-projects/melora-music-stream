@@ -1,8 +1,9 @@
-import { EmptyState } from "@/shared/ui/empty-state"
-import { Pagination } from "@/shared/ui/pagination"
-import { QueryState, type QueryLike } from "@/shared/ui/query-state"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
+
+import { EmptyState } from "@/shared/ui/empty-state"
+import { Pagination } from "@/shared/ui/pagination"
+import { type QueryLike, QueryState } from "@/shared/ui/query-state"
 
 interface AdminListPanelProps {
     query: QueryLike

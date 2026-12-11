@@ -1,6 +1,7 @@
+import { AlertTriangle, RotateCw } from "lucide-react"
+
 import { Button } from "@/shared/ui/button"
 import { EmptyState } from "@/shared/ui/empty-state"
-import { AlertTriangle, RotateCw } from "lucide-react"
 
 interface ErrorStateProps {
     title?: string
@@ -25,7 +26,7 @@ export function ErrorState({
                 action={
                     onRetry ? (
                         <Button onClick={onRetry}>
-                            <RotateCw className='h-4 w-4' aria-hidden />
+                            <RotateCw className='size-4' aria-hidden />
                             Try again
                         </Button>
                     ) : null

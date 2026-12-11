@@ -1,8 +1,9 @@
+import { useState } from "react"
+
 import { AdminField } from "@/features/admin/components/common/admin-field"
 import { AdminFormDialog } from "@/features/admin/components/common/admin-form-dialog"
 import { useAdminArtistActions } from "@/features/admin/hooks/use-admin"
 import type { AdminArtist } from "@/features/admin/types"
-import { useState } from "react"
 
 export function EditArtistDialog({
     artist,

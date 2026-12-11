@@ -1,11 +1,12 @@
+import { motion } from "framer-motion"
+import { Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, X } from "lucide-react"
+import { Link } from "react-router-dom"
+
 import { cycleRepeatMode } from "@/features/player/lib/player-actions"
 import { usePlayerStore } from "@/features/player/store"
 import { cn } from "@/shared/lib/cn"
 import { formatDuration, slugify } from "@/shared/lib/format"
 import { Spinner } from "@/shared/ui/spinner"
-import { motion } from "framer-motion"
-import { Pause, Play, Repeat, Repeat1, SkipBack, SkipForward, X } from "lucide-react"
-import { Link } from "react-router-dom"
 
 const RING = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 const SKIP = cn(
@@ -38,23 +39,23 @@ export function MiniPlayer({
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
-            className='bottom-mini-player-offset z-mini-player md:bottom-mini-player-offset-md fixed right-3 left-3 flex flex-col overflow-hidden rounded-2xl border bg-white/95 p-4 shadow-2xl backdrop-blur-md md:right-6 md:left-auto md:w-80 dark:border-white/10 dark:bg-black/95'
+            className='bottom-mini-player-offset z-mini-player md:bottom-mini-player-offset-md fixed inset-x-3 flex flex-col overflow-hidden rounded-2xl border bg-white/95 p-4 shadow-2xl backdrop-blur-md md:right-6 md:left-auto md:w-80 dark:border-white/10 dark:bg-black/95'
         >
             <div className='flex items-start justify-between gap-4'>
                 <div className='group relative flex flex-1 gap-3 overflow-hidden'>
-                    <div className='relative h-12 w-12 shrink-0 overflow-hidden rounded-lg'>
+                    <div className='relative size-12 shrink-0 overflow-hidden rounded-lg'>
                         {currentSong.thumbnail ? (
                             <img
                                 src={currentSong.thumbnail}
                                 alt=''
                                 referrerPolicy='no-referrer'
                                 className={cn(
-                                    "h-full w-full object-cover transition-all group-hover:scale-105",
+                                    "size-full object-cover transition-all group-hover:scale-105",
                                     isLoading ? "opacity-40" : "opacity-100",
                                 )}
                             />
                         ) : (
-                            <div className='from-primary/20 flex h-full w-full items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20' />
+                            <div className='from-primary/20 flex size-full items-center justify-center bg-linear-to-br via-purple-500/20 to-blue-500/20' />
                         )}
                         {isLoading && (
                             <div className='absolute inset-0 flex items-center justify-center'>
@@ -92,7 +93,7 @@ export function MiniPlayer({
                         RING,
                     )}
                 >
-                    <X className='h-4 w-4' />
+                    <X className='size-4' />
                 </button>
             </div>
 
@@ -110,14 +111,14 @@ export function MiniPlayer({
                     )}
                 >
                     {repeatMode === "one" ? (
-                        <Repeat1 className='h-4 w-4' />
+                        <Repeat1 className='size-4' />
                     ) : (
-                        <Repeat className='h-4 w-4' />
+                        <Repeat className='size-4' />
                     )}
                 </button>
 
                 <button type='button' onClick={playPrevious} aria-label='Previous' className={SKIP}>
-                    <SkipBack className='h-5 w-5 fill-current' />
+                    <SkipBack className='size-5 fill-current' />
                 </button>
 
                 <button
@@ -126,21 +127,21 @@ export function MiniPlayer({
                     disabled={isLoading}
                     aria-label={isPlaying ? "Pause" : "Play"}
                     className={cn(
-                        "bg-primary-hover hover:bg-primary-active flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform active:scale-90 disabled:opacity-50",
+                        "bg-primary-hover hover:bg-primary-active flex size-10 cursor-pointer items-center justify-center rounded-full text-white transition-transform active:scale-90 disabled:opacity-50",
                         RING,
                     )}
                 >
                     {isLoading ? (
-                        <Spinner size='sm' className='h-5 w-5 text-white' />
+                        <Spinner size='sm' className='size-5 text-white' />
                     ) : isPlaying ? (
-                        <Pause className='h-5 w-5 fill-current' />
+                        <Pause className='size-5 fill-current' />
                     ) : (
-                        <Play className='h-5 w-5 translate-x-0.5 fill-current' />
+                        <Play className='size-5 translate-x-0.5 fill-current' />
                     )}
                 </button>
 
                 <button type='button' onClick={playNext} aria-label='Next' className={SKIP}>
-                    <SkipForward className='h-5 w-5 fill-current' />
+                    <SkipForward className='size-5 fill-current' />
                 </button>
             </div>
 

@@ -1,3 +1,7 @@
+import { useQuery } from "@tanstack/react-query"
+import { Loader2, Search, UserPlus } from "lucide-react"
+import { useState } from "react"
+
 import { playlistService } from "@/features/playlists/api"
 import type {
     CollaboratorRole,
@@ -6,9 +10,6 @@ import type {
 } from "@/features/playlists/types"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { Avatar } from "@/shared/ui/avatar"
-import { useQuery } from "@tanstack/react-query"
-import { Loader2, Search, UserPlus } from "lucide-react"
-import { useState } from "react"
 
 interface CollaboratorInviteProps {
     collaborators: PlaylistCollaborator[]
@@ -44,7 +45,7 @@ export function CollaboratorInvite({ collaborators, isAdding, onInvite }: Collab
         <div className='mb-5 flex flex-col gap-2'>
             <div className='flex gap-2'>
                 <div className='relative flex-1'>
-                    <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                    <Search className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                     <input
                         type='text'
                         aria-label='Search users'
@@ -69,7 +70,7 @@ export function CollaboratorInvite({ collaborators, isAdding, onInvite }: Collab
                 <div className='overflow-hidden rounded-xl border dark:border-white/10'>
                     {searching ? (
                         <div className='text-ink-500 flex items-center justify-center gap-2 py-4 text-sm'>
-                            <Loader2 className='h-4 w-4 animate-spin' /> Searching...
+                            <Loader2 className='size-4 animate-spin' /> Searching...
                         </div>
                     ) : results.length === 0 ? (
                         <p className='text-ink-500 py-4 text-center text-sm'>No users found</p>
@@ -100,7 +101,7 @@ export function CollaboratorInvite({ collaborators, isAdding, onInvite }: Collab
                                         disabled={alreadyAdded || isAdding}
                                         className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
                                     >
-                                        <UserPlus className='h-3.5 w-3.5' />
+                                        <UserPlus className='size-3.5' />
                                         {alreadyAdded ? "Added" : "Invite"}
                                     </button>
                                 </div>

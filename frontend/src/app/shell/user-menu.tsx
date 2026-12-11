@@ -1,10 +1,11 @@
+import { Bug, LogOut, type LucideIcon, Settings, Shield, User } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+
 import { useAuth } from "@/features/auth"
 import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import { Avatar } from "@/shared/ui/avatar"
 import { DropdownMenu } from "@/shared/ui/dropdown-menu"
 import { DropdownMenuItem } from "@/shared/ui/dropdown-menu-item"
-import { Bug, LogOut, Settings, Shield, User, type LucideIcon } from "lucide-react"
-import { useNavigate } from "react-router-dom"
 
 const ITEM =
     "rounded-none px-4 py-2 font-normal text-neutral-700 data-[highlighted]:bg-neutral-100 dark:text-neutral-300 dark:data-[highlighted]:bg-neutral-800 gap-2"
@@ -41,7 +42,7 @@ export function UserMenu() {
                     type='button'
                     aria-label='User menu'
                     title='User menu'
-                    className='focus-visible:ring-ring flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-neutral-200 focus-visible:ring-2 focus-visible:outline-none dark:bg-neutral-700'
+                    className='focus-visible:ring-ring flex size-9 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-neutral-200 focus-visible:ring-2 focus-visible:outline-none dark:bg-neutral-700'
                 >
                     <Avatar
                         src={user?.avatar_url}
@@ -62,16 +63,16 @@ export function UserMenu() {
                     .filter((link) => link.show)
                     .map(({ to, label, icon: Icon }) => (
                         <DropdownMenuItem key={to} className={ITEM} onSelect={() => navigate(to)}>
-                            <Icon className='h-4 w-4' />
+                            <Icon className='size-4' />
                             {label}
                         </DropdownMenuItem>
                     ))}
                 <DropdownMenuItem
                     destructive
-                    className='text-primary-hover data-[highlighted]:bg-primary-soft dark:text-brand-400 dark:data-[highlighted]:bg-brand-900/20 gap-2 rounded-none px-4 py-2 font-normal'
+                    className='text-primary-hover data-highlighted:bg-primary-soft dark:text-brand-400 dark:data-highlighted:bg-brand-900/20 gap-2 rounded-none px-4 py-2 font-normal'
                     onSelect={() => void logout()}
                 >
-                    <LogOut className='h-4 w-4' />
+                    <LogOut className='size-4' />
                     Sign out
                 </DropdownMenuItem>
             </div>

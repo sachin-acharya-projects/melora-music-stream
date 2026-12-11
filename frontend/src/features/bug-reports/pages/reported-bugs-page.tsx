@@ -1,12 +1,13 @@
-import { BugReportDialog } from "@/features/bug-reports/components/bug-report-dialog"
-import { BugReportListItem } from "@/features/bug-reports/components/bug-report-list-item"
-import { QueryState } from "@/shared/ui/query-state"
-import { useTitle } from "@/shared/hooks/use-title"
-import { bugReportsService } from "@/features/bug-reports/api"
 import { useQuery } from "@tanstack/react-query"
 import { Bug } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+
+import { bugReportsService } from "@/features/bug-reports/api"
+import { BugReportDialog } from "@/features/bug-reports/components/bug-report-dialog"
+import { BugReportListItem } from "@/features/bug-reports/components/bug-report-list-item"
+import { useTitle } from "@/shared/hooks/use-title"
+import { QueryState } from "@/shared/ui/query-state"
 
 export default function ReportedBugsPage() {
     useTitle("Reported Bugs")
@@ -25,8 +26,8 @@ export default function ReportedBugsPage() {
     return (
         <div className='mx-auto max-w-3xl px-4 pt-4 pb-40'>
             <div className='mb-8 flex items-center gap-4'>
-                <span className='bg-primary flex h-14 w-14 items-center justify-center rounded-2xl text-white'>
-                    <Bug className='h-7 w-7' />
+                <span className='bg-primary flex size-14 items-center justify-center rounded-2xl text-white'>
+                    <Bug className='size-7' />
                 </span>
                 <div>
                     <h1 className='text-3xl font-bold dark:text-white'>
@@ -41,8 +42,8 @@ export default function ReportedBugsPage() {
             <QueryState query={reportsQuery}>
                 {reports.length === 0 ? (
                     <div className='border-line bg-surface flex flex-col items-center gap-4 rounded-2xl border py-16 text-center'>
-                        <span className='bg-brand-100 dark:bg-brand-950 flex h-16 w-16 items-center justify-center rounded-full'>
-                            <Bug className='text-primary h-7 w-7' />
+                        <span className='bg-brand-100 dark:bg-brand-950 flex size-16 items-center justify-center rounded-full'>
+                            <Bug className='text-primary size-7' />
                         </span>
                         <p className='text-fg-muted text-sm'>You haven't reported any bugs yet</p>
                         <p className='text-fg-subtle text-xs'>

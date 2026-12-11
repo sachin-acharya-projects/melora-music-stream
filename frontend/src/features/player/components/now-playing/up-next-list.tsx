@@ -1,3 +1,7 @@
+import { Reorder } from "framer-motion"
+import { Target } from "lucide-react"
+import { toast } from "react-toastify"
+
 import { QueueItemMenu } from "@/features/player/components/queue-item-menu"
 import { useActiveQueueItem } from "@/features/player/hooks/use-active-queue-item"
 import { usePlayerStore } from "@/features/player/store"
@@ -5,9 +9,6 @@ import type { PlaylistItem } from "@/features/player/types"
 import { cn } from "@/shared/lib/cn"
 import { downloadSong } from "@/shared/lib/download"
 import { SongRow } from "@/shared/ui/song-row"
-import { Reorder } from "framer-motion"
-import { Target } from "lucide-react"
-import { toast } from "react-toastify"
 
 function playQueueItem(item: PlaylistItem, index: number) {
     usePlayerStore.setState({
@@ -44,7 +45,7 @@ export function UpNextList({ onAddToPlaylist }: { onAddToPlaylist: (item: Playli
                     )}
                     title='Scroll to current song'
                 >
-                    <Target className={cn("h-4 w-4", isCurrentOffscreen && "animate-pulse")} />
+                    <Target className={cn("size-4", isCurrentOffscreen && "animate-pulse")} />
                     Now playing
                 </button>
                 <span className='text-ink-500 ml-auto text-sm'>{playlist.length} songs</span>

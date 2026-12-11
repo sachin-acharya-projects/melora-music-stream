@@ -1,3 +1,5 @@
+import { Search, Youtube } from "lucide-react"
+
 import { ArtistGrid } from "@/features/artists/components/artists-browser/artist-grid"
 import { LoadMoreButton } from "@/features/artists/components/artists-browser/load-more-button"
 import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
@@ -6,7 +8,6 @@ import type { ArtistsPageController } from "@/features/artists/hooks/use-artists
 import { ARTIST_GRID } from "@/features/artists/lib/artists-page-config"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
-import { Search, Youtube } from "lucide-react"
 
 /** YouTube tab: imported YouTube artists, or YouTube search results while searching. */
 export function YouTubeArtistsPanel({ page }: { page: ArtistsPageController }) {

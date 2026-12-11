@@ -1,11 +1,12 @@
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
+
 import { authApi } from "@/features/auth/api"
 import { AuthContext } from "@/features/auth/auth-context"
 import type { AuthContextValue, User } from "@/features/auth/types"
 import { usePlayerStore } from "@/features/player"
 import { onSessionExpired, tokenStorage } from "@/shared/api/token-storage"
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
-import { useNavigate } from "react-router-dom"
-import { toast } from "react-toastify"
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null)
@@ -53,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await authApi.logout()
         usePlayerStore.getState().reset()
         setUser(null)
-        navigate("/")
+        void navigate("/")
         toast.info("Logged out")
     }, [navigate])
 

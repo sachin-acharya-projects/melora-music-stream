@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import { useArtistImport } from "@/features/artists/hooks/use-artist-import"
 import {
     useArtists,
@@ -10,7 +12,6 @@ import { useArtistsUrlState } from "@/features/artists/hooks/use-artists-url-sta
 import type { FollowingSource } from "@/features/artists/lib/artists-page-config"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import type { Artist } from "@/shared/types"
-import { useState } from "react"
 
 /** Controller for the artists page: URL state, search, the three tabs' queries. */
 export function useArtistsPage() {

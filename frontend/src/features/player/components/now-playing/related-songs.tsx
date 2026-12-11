@@ -1,11 +1,12 @@
-import { useRelatedSongs } from "@/features/player/hooks/use-related-songs"
-import { usePlayerStore } from "@/features/player/store"
-import type { Song } from "@/shared/types"
-import { formatDuration } from "@/shared/lib/format"
-import { QueryState } from "@/shared/ui/query-state"
-import { SongThumb } from "@/shared/ui/song-thumb"
 import { ListPlus, Play, Sparkles } from "lucide-react"
 import { toast } from "react-toastify"
+
+import { useRelatedSongs } from "@/features/player/hooks/use-related-songs"
+import { usePlayerStore } from "@/features/player/store"
+import { formatDuration } from "@/shared/lib/format"
+import type { Song } from "@/shared/types"
+import { QueryState } from "@/shared/ui/query-state"
+import { SongThumb } from "@/shared/ui/song-thumb"
 
 const ICON_BUTTON =
     "cursor-pointer rounded-full p-1.5 text-ink-400 transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -43,7 +44,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
             >
                 <div className='flex items-center justify-between gap-3'>
                     <div className='flex items-center gap-2'>
-                        <Sparkles className='text-primary h-4 w-4 shrink-0' />
+                        <Sparkles className='text-primary size-4 shrink-0' />
                         <div className='flex flex-col gap-0.5'>
                             <h3 id='related-songs-heading' className='text-fg text-sm font-bold'>
                                 Play something similar
@@ -57,7 +58,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                         className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none'
                         title='Play all similar songs'
                     >
-                        <Play className='h-3.5 w-3.5 fill-current' /> Play all
+                        <Play className='size-3.5 fill-current' /> Play all
                     </button>
                 </div>
                 <ul className='flex flex-col gap-1'>
@@ -66,7 +67,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                             key={song.id}
                             className='group hover:bg-ink-50 flex items-center gap-3 rounded-xl p-2 transition-colors dark:hover:bg-white/5'
                         >
-                            <div className='h-10 w-10 shrink-0 overflow-hidden rounded-lg'>
+                            <div className='size-10 shrink-0 overflow-hidden rounded-lg'>
                                 <SongThumb song={song} />
                             </div>
                             <div className='min-w-0 flex-1'>
@@ -85,7 +86,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                                 title='Play'
                                 aria-label={`Play ${song.title}`}
                             >
-                                <Play className='h-4 w-4 fill-current' />
+                                <Play className='size-4 fill-current' />
                             </button>
                             <button
                                 type='button'
@@ -97,7 +98,7 @@ export function RelatedSongs({ songId }: { songId: string }) {
                                 title='Play next'
                                 aria-label={`Play ${song.title} next`}
                             >
-                                <ListPlus className='h-4 w-4' />
+                                <ListPlus className='size-4' />
                             </button>
                         </li>
                     ))}

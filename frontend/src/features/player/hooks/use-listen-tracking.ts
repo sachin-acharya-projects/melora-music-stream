@@ -1,7 +1,8 @@
+import { useEffect, useState } from "react"
+
 import { useRecordListen, useUpdatePlayDuration } from "@/features/history"
 import { ListenTracker } from "@/features/player/lib/listen-tracker"
 import { usePlayerStore } from "@/features/player/store"
-import { useEffect, useState } from "react"
 
 /**
  * Wires the ListenTracker to the history mutations and to track changes in
@@ -15,7 +16,7 @@ export function useListenTracking(): ListenTracker {
         () =>
             new ListenTracker({
                 record: () => Promise.resolve(null),
-                updateDuration: () => {},
+                updateDuration: () => undefined,
             }),
     )
 

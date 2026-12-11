@@ -1,5 +1,5 @@
 import { Check, X } from "lucide-react"
-import { useState, type FormEvent } from "react"
+import { type FormEvent, useState } from "react"
 
 interface PlaylistCardRenameFormProps {
     initialName: string
@@ -24,14 +24,14 @@ export function PlaylistCardRenameForm({
                 aria-label='Playlist name'
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className='w-full rounded border px-2 py-1 text-sm dark:border-white/10 dark:bg-black dark:text-white'
+                className='w-full rounded-sm border px-2 py-1 text-sm dark:border-white/10 dark:bg-black dark:text-white'
             />
             <button
                 type='submit'
                 aria-label='Save name'
                 className='cursor-pointer text-emerald-500'
             >
-                <Check className='h-4 w-4' />
+                <Check className='size-4' />
             </button>
             <button
                 type='button'
@@ -39,7 +39,7 @@ export function PlaylistCardRenameForm({
                 onClick={onCancel}
                 className='text-primary cursor-pointer'
             >
-                <X className='h-4 w-4' />
+                <X className='size-4' />
             </button>
         </form>
     )

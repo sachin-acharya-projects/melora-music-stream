@@ -1,6 +1,7 @@
-import { cn } from "@/shared/lib/cn"
 import { DropdownMenu as Menu } from "radix-ui"
 import type { ReactNode } from "react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface DropdownMenuProps {
     trigger: ReactNode

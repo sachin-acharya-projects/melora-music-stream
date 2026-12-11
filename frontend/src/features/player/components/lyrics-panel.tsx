@@ -1,9 +1,10 @@
-import { useLyrics } from "@/features/player/hooks/use-lyrics"
-import { usePlayerStore } from "@/features/player/store"
-import { cn } from "@/shared/lib/cn"
-import { type PlaylistItem } from "@/features/player/types"
 import { Captions, Loader2, Music2 } from "lucide-react"
 import { useEffect, useMemo, useRef } from "react"
+
+import { useLyrics } from "@/features/player/hooks/use-lyrics"
+import { usePlayerStore } from "@/features/player/store"
+import { type PlaylistItem } from "@/features/player/types"
+import { cn } from "@/shared/lib/cn"
 
 const LAST_LINE_FALLBACK_SECONDS = 2.5
 const CHARS_PER_SECOND = 16
@@ -82,7 +83,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isLoading) {
         return (
             <div className='flex flex-col items-center gap-3 py-16'>
-                <Loader2 className='text-primary-hover h-8 w-8 animate-spin' />
+                <Loader2 className='text-primary-hover size-8 animate-spin' />
                 <p className='text-fg-muted text-sm'>Loading lyrics...</p>
             </div>
         )
@@ -91,7 +92,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
     if (lyricsQuery.isError || lines.length === 0) {
         return (
             <div className='flex flex-col items-center gap-2 py-16 text-center'>
-                <Music2 className='text-ink-400 h-8 w-8' />
+                <Music2 className='text-ink-400 size-8' />
                 <p className='text-fg-muted text-sm font-medium'>No lyrics found</p>
                 <p className='text-ink-400 text-xs'>Lyrics couldn't be found for this track.</p>
             </div>
@@ -106,7 +107,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                         title='Captions are auto-generated from the video and may differ from the official lyrics.'
                         className='flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
                     >
-                        <Captions className='h-3 w-3' /> Auto-generated captions
+                        <Captions className='size-3' /> Auto-generated captions
                     </span>
                 ) : (
                     <p className='text-fg-muted text-xs font-medium'>
@@ -138,7 +139,7 @@ export function LyricsPanel({ song }: { song: PlaylistItem }) {
                                     if (line.time !== null) seekTo(line.time)
                                 }}
                                 className={cn(
-                                    "focus-visible:ring-ring w-full text-left text-base leading-relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-text",
+                                    "focus-visible:ring-ring w-full text-left text-base/relaxed transition-colors duration-300 focus-visible:ring-2 focus-visible:outline-none disabled:cursor-text",
                                     isActive
                                         ? "text-ink-700 dark:text-ink-100 font-medium"
                                         : seekable

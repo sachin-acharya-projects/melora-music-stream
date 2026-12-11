@@ -1,5 +1,6 @@
-import { SEVERITY_LABELS, SEVERITY_STYLES } from "@/features/bug-reports/lib/labels"
 import type { BugReportSeverity } from "@sachin-acharya-projects/bug-reporter"
+
+import { SEVERITY_LABELS, SEVERITY_STYLES } from "@/features/bug-reports/lib/labels"
 
 export function BugSeverityBadge({ severity }: { severity: BugReportSeverity }) {
     return (

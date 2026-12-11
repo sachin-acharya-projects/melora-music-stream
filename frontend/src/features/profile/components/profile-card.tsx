@@ -1,6 +1,7 @@
+import { LogOut, Music } from "lucide-react"
+
 import type { User } from "@/features/auth"
 import { Avatar } from "@/shared/ui/avatar"
-import { LogOut, Music } from "lucide-react"
 
 export function ProfileCard({ user, onLogout }: { user: User; onLogout: () => void }) {
     return (
@@ -31,7 +32,7 @@ export function ProfileCard({ user, onLogout }: { user: User; onLogout: () => vo
 
                         <div className='flex flex-wrap gap-2'>
                             <span className='inline-flex items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'>
-                                <Music className='h-4 w-4' />
+                                <Music className='size-4' />
                                 {user.role}
                             </span>
                             {user.oauth_provider && (
@@ -66,7 +67,7 @@ export function ProfileCard({ user, onLogout }: { user: User; onLogout: () => vo
                         onClick={onLogout}
                         className='border-brand-200 text-primary-hover hover:bg-primary-soft dark:border-brand-800 dark:text-brand-400 dark:hover:bg-brand-900/20 flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 transition-colors'
                     >
-                        <LogOut className='h-4 w-4' />
+                        <LogOut className='size-4' />
                         Sign out
                     </button>
                 </div>

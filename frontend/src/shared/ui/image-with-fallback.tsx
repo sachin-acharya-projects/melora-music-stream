@@ -1,6 +1,7 @@
-import { cn } from "@/shared/lib/cn"
 import { Music2 } from "lucide-react"
 import { type ReactNode, useState } from "react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface ImageWithFallbackProps {
     src?: string | null
@@ -25,12 +26,12 @@ export function ImageWithFallback({
                 role='img'
                 aria-label={alt}
                 className={cn(
-                    "from-primary/20 flex items-center justify-center bg-gradient-to-br via-purple-500/20 to-blue-500/20",
+                    "from-primary/20 flex items-center justify-center bg-linear-to-br via-purple-500/20 to-blue-500/20",
                     className,
                     fallbackClassName,
                 )}
             >
-                {fallback ?? <Music2 className='text-ink-400 h-1/3 w-1/3' />}
+                {fallback ?? <Music2 className='text-ink-400 size-1/3' />}
             </div>
         )
     }

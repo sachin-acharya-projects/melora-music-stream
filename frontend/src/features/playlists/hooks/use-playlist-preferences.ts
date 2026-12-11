@@ -1,7 +1,8 @@
-import { playlistService, type PlaylistPreferences } from "@/features/playlists/api"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "react-toastify"
+
+import { type PlaylistPreferences, playlistService } from "@/features/playlists/api"
 
 export type PlaylistSongSortBy = PlaylistPreferences["sort_by"]
 export type PlaylistViewMode = PlaylistPreferences["view_mode"]

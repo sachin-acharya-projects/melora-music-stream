@@ -1,7 +1,8 @@
+import { Activity, Clock, TrendingUp } from "lucide-react"
+
 import type { StatsData } from "@/features/stats/types"
 import { formatPlayTime, formatTotalPlayTime } from "@/shared/lib/format"
 import { StatsCard } from "@/shared/ui/stats-card"
-import { Activity, Clock, TrendingUp } from "lucide-react"
 
 export function StatsSummary({ stats }: { stats: StatsData }) {
     const last30 = stats.plays_last_30_days ?? []

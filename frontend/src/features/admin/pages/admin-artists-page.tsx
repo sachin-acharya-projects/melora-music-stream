@@ -1,3 +1,5 @@
+import { Import, Plus, Youtube } from "lucide-react"
+
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminArtistRow } from "@/features/admin/components/artists/admin-artist-row"
 import { AdminArtistsToolbar } from "@/features/admin/components/artists/admin-artists-toolbar"
@@ -10,7 +12,6 @@ import { AdminPageHeader } from "@/features/admin/components/common/admin-page-h
 import { useAdminArtistsPage } from "@/features/admin/hooks/use-admin-artists-page"
 import { useTitle } from "@/shared/hooks/use-title"
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
-import { Import, Plus, Youtube } from "lucide-react"
 
 export default function AdminArtistsPage() {
     useTitle("Admin · Artists")

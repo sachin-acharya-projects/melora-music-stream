@@ -1,10 +1,11 @@
+import { Search, Sparkles } from "lucide-react"
+
 import { GenreMixActions } from "@/features/radio/components/genre-mix-actions"
 import { SeedChip } from "@/features/radio/components/seed-chip"
 import type { GenrePicker } from "@/features/radio/hooks/use-genre-picker"
 import type { RadioStationController } from "@/features/radio/hooks/use-radio-station"
-import { QueryState, type QueryLike } from "@/shared/ui/query-state"
+import { type QueryLike, QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { Search, Sparkles } from "lucide-react"
 
 const OUTLINE_BUTTON =
     "flex h-9 cursor-pointer items-center gap-2 rounded-xl border bg-surface px-4 text-sm font-medium transition-all hover:border-brand-300 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white"
@@ -43,7 +44,7 @@ export function GenreBrowser({ query, genreCount, picker, radio }: GenreBrowserP
                 }
             >
                 <div className='relative mb-4'>
-                    <Search className='text-ink-400 pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                    <Search className='text-ink-400 pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                     <input
                         type='text'
                         aria-label='Filter genres'
@@ -86,7 +87,7 @@ export function GenreBrowser({ query, genreCount, picker, radio }: GenreBrowserP
                     disabled={genreCount === 0}
                     className={`mt-4 ${OUTLINE_BUTTON}`}
                 >
-                    <Sparkles className='text-primary h-4 w-4' />
+                    <Sparkles className='text-primary size-4' />
                     Surprise me
                 </button>
             </QueryState>

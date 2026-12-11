@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
-import { ListenTracker, listenThresholdSeconds } from "@/features/player/lib/listen-tracker"
+
+import { listenThresholdSeconds, ListenTracker } from "@/features/player/lib/listen-tracker"
 import { usePlayerStore } from "@/features/player/store"
 import type { Song } from "@/shared/types"
 

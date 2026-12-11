@@ -1,11 +1,12 @@
+import type { BugReport, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+import { Trash2 } from "lucide-react"
+
 import { FailedRequestCard } from "@/features/admin/components/bugs/failed-request-card"
 import { BUG_STATUS_OPTIONS } from "@/features/admin/lib/bug-status-options"
 import { failedRequestsOf } from "@/features/admin/lib/failed-request"
 import { BugSeverityBadge, BugStatusBadge } from "@/features/bug-reports"
 import { Dialog } from "@/shared/ui/dialog"
 import { SortSelect } from "@/shared/ui/sort-select"
-import type { BugReport, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
-import { Trash2 } from "lucide-react"
 
 interface AdminBugDialogProps {
     report: BugReport | null
@@ -48,7 +49,7 @@ export function AdminBugDialog({
                         <div className='border-ink-200 mb-4 overflow-hidden rounded-xl border dark:border-white/10'>
                             <button
                                 type='button'
-                                onClick={() => onViewScreenshot(report.screenshot_url as string)}
+                                onClick={() => onViewScreenshot(report.screenshot_url!)}
                                 className='group relative block w-full cursor-zoom-in'
                                 title='View full size'
                             >
@@ -104,7 +105,7 @@ export function AdminBugDialog({
                             disabled={isDeleting}
                             className='border-brand-200 text-primary-hover hover:bg-primary-soft focus-visible:ring-ring dark:border-brand-900 dark:hover:bg-brand-950 flex h-11 cursor-pointer items-center gap-1.5 rounded-xl border bg-white px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50 dark:bg-black'
                         >
-                            <Trash2 className='h-4 w-4' aria-hidden />
+                            <Trash2 className='size-4' aria-hidden />
                             Delete
                         </button>
                     </div>

@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+
 import { GenreBrowser } from "@/features/radio/components/genre-browser"
 import { LibrarySeeds } from "@/features/radio/components/library-seeds"
 import { MoodGrid } from "@/features/radio/components/mood-grid"
@@ -12,7 +14,6 @@ import {
 import { useTitle } from "@/shared/hooks/use-title"
 import { QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { useMemo } from "react"
 
 export default function RadioPage() {
     useTitle("Radio")
@@ -45,7 +46,7 @@ export default function RadioPage() {
                 query={moodsQuery}
                 loading={
                     <div className='flex justify-center py-20'>
-                        <Spinner size='xl' className='text-primary-hover h-10 w-10' />
+                        <Spinner size='xl' className='text-primary-hover size-10' />
                     </div>
                 }
             >

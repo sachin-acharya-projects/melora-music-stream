@@ -1,3 +1,8 @@
+import { Bell, CheckCheck } from "lucide-react"
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
+
 import { NotificationItem } from "@/features/notifications/components/notification-item"
 import {
     useMarkAllNotificationsRead,
@@ -8,10 +13,6 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { Container } from "@/shared/ui/container"
 import { Pagination } from "@/shared/ui/pagination"
 import { QueryState } from "@/shared/ui/query-state"
-import { Bell, CheckCheck } from "lucide-react"
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { toast } from "react-toastify"
 
 const ITEMS_PER_PAGE = 20
 
@@ -28,7 +29,8 @@ export default function NotificationsPage() {
 
     const handleOpen = (notification: Notification) => {
         const artistSlug = notification.data?.artist_slug
-        if (artistSlug) navigate(`/artists/${encodeURIComponent(String(artistSlug))}`)
+        if (typeof artistSlug === "string" && artistSlug)
+            void navigate(`/artists/${encodeURIComponent(artistSlug)}`)
     }
 
     const handleMarkAll = () => {
@@ -59,7 +61,7 @@ export default function NotificationsPage() {
                     disabled={markAll.isPending || (data?.unread_count ?? 0) === 0}
                     className='bg-surface hover:border-brand-200 focus-visible:ring-ring flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-all focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:text-white'
                 >
-                    <CheckCheck className='text-primary h-4 w-4' aria-hidden />
+                    <CheckCheck className='text-primary size-4' aria-hidden />
                     Mark all as read
                 </button>
             </div>
@@ -71,7 +73,7 @@ export default function NotificationsPage() {
                     {items.length === 0 ? (
                         <div className='border-ink-200 bg-surface flex flex-col items-center gap-3 rounded-2xl border px-6 py-16 shadow-sm dark:border-white/10'>
                             <Bell
-                                className='text-ink-300 h-10 w-10 dark:text-neutral-600'
+                                className='text-ink-300 size-10 dark:text-neutral-600'
                                 aria-hidden
                             />
                             <p className='text-fg-muted text-sm'>

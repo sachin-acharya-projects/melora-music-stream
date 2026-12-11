@@ -1,7 +1,7 @@
 import type { SearchHistoryEntry, SearchResults } from "@/features/search/types"
-import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
+import type { Song } from "@/shared/types"
 
 const EMPTY_SEARCH: SearchResults = {
     top_result: null,
@@ -46,7 +46,7 @@ export const searchApi = {
 }
 
 export const searchHistoryApi = {
-    getRecent: async (limit: number = 10): Promise<SearchHistoryEntry[]> => {
+    getRecent: async (limit = 10): Promise<SearchHistoryEntry[]> => {
         const { data } = await http.get<SearchHistoryEntry[]>(ENDPOINTS.SEARCH_HISTORY.BASE, {
             params: { limit },
         })

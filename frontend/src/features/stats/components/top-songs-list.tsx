@@ -1,8 +1,9 @@
+import { Music2 } from "lucide-react"
+import { useState } from "react"
+
 import { statSongToSong } from "@/features/stats/lib/stat-song"
 import type { TopSongStat } from "@/features/stats/types"
 import { Pagination } from "@/shared/ui/pagination"
-import { Music2 } from "lucide-react"
-import { useState } from "react"
 
 const SONGS_PER_PAGE = 10
 
@@ -45,11 +46,11 @@ export function TopSongsList({ songs, onPlay }: TopSongsListProps) {
                                         loading='lazy'
                                         decoding='async'
                                         referrerPolicy='no-referrer'
-                                        className='h-10 w-10 shrink-0 rounded-lg object-cover'
+                                        className='size-10 shrink-0 rounded-lg object-cover'
                                     />
                                 ) : (
-                                    <span className='from-brand-400 to-brand-600 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br'>
-                                        <Music2 className='h-5 w-5 text-white' aria-hidden />
+                                    <span className='from-brand-400 to-brand-600 flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br'>
+                                        <Music2 className='size-5 text-white' aria-hidden />
                                     </span>
                                 )}
                                 <span className='min-w-0 flex-1'>

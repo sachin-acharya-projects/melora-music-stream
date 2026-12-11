@@ -1,15 +1,16 @@
+import { AnimatePresence, motion } from "framer-motion"
+import { LayoutGrid, List, Search } from "lucide-react"
+
 import type { ArtistSortField } from "@/features/artists/api"
 import type { ArtistsPageController } from "@/features/artists/hooks/use-artists-page"
 import {
     ARTIST_SORT_OPTIONS,
     ARTISTS_TABS,
-    TAB_LABELS,
     type SortOrder,
+    TAB_LABELS,
 } from "@/features/artists/lib/artists-page-config"
 import { cn } from "@/shared/lib/cn"
 import { SortSelect } from "@/shared/ui/sort-select"
-import { AnimatePresence, motion } from "framer-motion"
-import { LayoutGrid, List, Search } from "lucide-react"
 
 const LAYOUT_TRANSITION = { layout: { duration: 0.2, ease: "easeOut" } } as const
 
@@ -58,7 +59,7 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                     transition={LAYOUT_TRANSITION}
                     className='relative w-56 shrink-0'
                 >
-                    <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                    <Search className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                     <input
                         type='text'
                         aria-label='Search artists'
@@ -98,9 +99,9 @@ export function ArtistsPageHeader({ page }: { page: ArtistsPageController }) {
                                 transition={{ duration: 0.15 }}
                             >
                                 {hasActiveSort ? (
-                                    <LayoutGrid className='text-primary h-4 w-4' />
+                                    <LayoutGrid className='text-primary size-4' />
                                 ) : (
-                                    <List className='text-primary h-4 w-4' />
+                                    <List className='text-primary size-4' />
                                 )}
                                 {hasActiveSort ? "Featured" : "View All Artists"}
                             </motion.span>

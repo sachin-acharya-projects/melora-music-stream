@@ -1,6 +1,7 @@
+import { Music2 } from "lucide-react"
+
 import { formatDuration } from "@/shared/lib/format"
 import type { Song } from "@/shared/types"
-import { Music2 } from "lucide-react"
 
 export function SharedSongItem({ song, position }: { song: Song; position: number }) {
     return (
@@ -15,11 +16,11 @@ export function SharedSongItem({ song, position }: { song: Song; position: numbe
                     loading='lazy'
                     decoding='async'
                     referrerPolicy='no-referrer'
-                    className='h-12 w-12 shrink-0 rounded-lg object-cover'
+                    className='size-12 shrink-0 rounded-lg object-cover'
                 />
             ) : (
-                <div className='bg-ink-200 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg dark:bg-white/10'>
-                    <Music2 className='text-ink-400 dark:text-ink-500 h-5 w-5' />
+                <div className='bg-ink-200 flex size-12 shrink-0 items-center justify-center rounded-lg dark:bg-white/10'>
+                    <Music2 className='text-ink-400 dark:text-ink-500 size-5' />
                 </div>
             )}
             <div className='min-w-0 flex-1'>

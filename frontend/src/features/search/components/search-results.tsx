@@ -1,3 +1,5 @@
+import type { MouseEvent } from "react"
+
 import { AddToPlaylistModal } from "@/features/playlists"
 import { AlbumResults } from "@/features/search/components/search-results/album-results"
 import { ArtistResults } from "@/features/search/components/search-results/artist-results"
@@ -8,7 +10,6 @@ import { useAlbumFavoriteToggle } from "@/features/search/hooks/use-album-favori
 import { useSearchResultActions } from "@/features/search/hooks/use-search-result-actions"
 import type { SearchResults as SearchResultsData, SearchTopResult } from "@/features/search/types"
 import type { Song } from "@/shared/types"
-import type { MouseEvent } from "react"
 
 interface SearchResultsProps {
     results: SearchResultsData

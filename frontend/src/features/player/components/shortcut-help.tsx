@@ -1,7 +1,8 @@
-import { cn } from "@/shared/lib/cn"
 import { Keyboard } from "lucide-react"
-import { useClickOutside } from "@/shared/hooks/use-click-outside"
 import { useRef, useState } from "react"
+
+import { useClickOutside } from "@/shared/hooks/use-click-outside"
+import { cn } from "@/shared/lib/cn"
 
 const SHORTCUTS: { keys: string[]; label: string }[] = [
     { keys: ["Space"], label: "Play / pause" },
@@ -29,7 +30,7 @@ export function ShortcutHelp() {
                 )}
                 title='Keyboard shortcuts'
             >
-                <Keyboard className='h-5 w-5' />
+                <Keyboard className='size-5' />
             </button>
             {open && (
                 <div className='border-ink-100 absolute top-full right-0 z-30 mt-2 w-52 rounded-xl border bg-white p-3 shadow-xl dark:border-white/10 dark:bg-black'>
@@ -45,7 +46,7 @@ export function ShortcutHelp() {
                                     {shortcut.keys.map((key) => (
                                         <kbd
                                             key={key}
-                                            className='border-line bg-ink-50 text-ink-600 dark:text-ink-200 rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium dark:bg-white/5'
+                                            className='border-line bg-ink-50 text-ink-600 dark:text-ink-200 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium dark:bg-white/5'
                                         >
                                             {key}
                                         </kbd>

@@ -1,5 +1,6 @@
-import type { Song } from "@/shared/types"
 import { create } from "zustand"
+
+import type { Song } from "@/shared/types"
 
 interface QueueItem extends Song {
     format: "audio" | "video"

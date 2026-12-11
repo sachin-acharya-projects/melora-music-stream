@@ -14,7 +14,7 @@ export function LoadMoreButton({ onClick, isLoading }: LoadMoreButtonProps) {
                 disabled={isLoading}
                 className='bg-primary-hover hover:bg-primary-active flex h-11 cursor-pointer items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white transition-all disabled:cursor-wait disabled:opacity-60'
             >
-                {isLoading && <Loader2 className='h-4 w-4 animate-spin' />}
+                {isLoading && <Loader2 className='size-4 animate-spin' />}
                 Load more artists
             </button>
         </div>

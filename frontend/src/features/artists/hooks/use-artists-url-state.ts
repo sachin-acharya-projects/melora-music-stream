@@ -1,11 +1,12 @@
+import { useNavigate, useSearchParams } from "react-router-dom"
+
 import type { ArtistSortField, ArtistSortOptions } from "@/features/artists/api"
 import {
     ARTISTS_TABS,
-    VALID_SORT_FIELDS,
     type ArtistsTab,
     type SortOrder,
+    VALID_SORT_FIELDS,
 } from "@/features/artists/lib/artists-page-config"
-import { useNavigate, useSearchParams } from "react-router-dom"
 
 /** Tab and sort of the artists page, persisted in the URL (?view, ?sort_by, ?order). */
 export function useArtistsUrlState() {

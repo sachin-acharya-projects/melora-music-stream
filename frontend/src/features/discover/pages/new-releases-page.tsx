@@ -1,12 +1,13 @@
-import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
+import { Music2, Play } from "lucide-react"
+import { Link } from "react-router-dom"
+
 import { useDiscover } from "@/features/discover/hooks/use-discover"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { EmptyState } from "@/shared/ui/empty-state"
+import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { Music2, Play } from "lucide-react"
-import { Link } from "react-router-dom"
 
 export default function NewReleases() {
     useTitle("New Releases")
@@ -70,16 +71,16 @@ export default function NewReleases() {
                                 <ImageWithFallback
                                     src={album.thumbnail}
                                     alt={album.title}
-                                    className='h-full w-full transition-transform duration-300 group-hover:scale-105'
+                                    className='size-full transition-transform duration-300 group-hover:scale-105'
                                 />
                                 <button
                                     type='button'
                                     onClick={() => playAlbum(index)}
                                     disabled={!album.songs.length}
                                     aria-label={`Play ${album.title}`}
-                                    className='bg-primary absolute right-3 bottom-3 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 disabled:hidden max-md:opacity-100'
+                                    className='bg-primary absolute right-3 bottom-3 flex size-10 cursor-pointer items-center justify-center rounded-full text-white opacity-0 shadow-lg transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 disabled:hidden max-md:opacity-100'
                                 >
-                                    <Play className='h-5 w-5 fill-current' />
+                                    <Play className='size-5 fill-current' />
                                 </button>
                             </div>
                             <div className='min-w-0'>

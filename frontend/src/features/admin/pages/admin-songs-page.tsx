@@ -1,3 +1,5 @@
+import { ListMusic, Plus } from "lucide-react"
+
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminHeaderButton } from "@/features/admin/components/common/admin-header-button"
 import { AdminListPanel } from "@/features/admin/components/common/admin-list-panel"
@@ -12,7 +14,6 @@ import { useAdminSongsPage } from "@/features/admin/hooks/use-admin-songs-page"
 import { PUBLISHED_TABS } from "@/features/admin/lib/filters"
 import { useTitle } from "@/shared/hooks/use-title"
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
-import { ListMusic, Plus } from "lucide-react"
 
 export default function AdminSongsPage() {
     useTitle("Admin · Songs")

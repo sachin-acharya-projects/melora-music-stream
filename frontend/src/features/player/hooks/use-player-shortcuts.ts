@@ -1,5 +1,6 @@
-import { usePlayerStore } from "@/features/player/store"
 import { useEffect } from "react"
+
+import { usePlayerStore } from "@/features/player/store"
 
 const SEEK_STEP_SECONDS = 10
 const VOLUME_STEP = 0.1

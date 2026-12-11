@@ -1,5 +1,6 @@
-import { STATUS_LABELS, STATUS_STYLES } from "@/features/bug-reports/lib/labels"
 import type { BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+
+import { STATUS_LABELS, STATUS_STYLES } from "@/features/bug-reports/lib/labels"
 
 export function BugStatusBadge({ status }: { status: BugReportStatus }) {
     return (

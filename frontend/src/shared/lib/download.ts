@@ -1,6 +1,7 @@
+import { toast } from "react-toastify"
+
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
-import { toast } from "react-toastify"
 
 function filenameFromDisposition(header: unknown, fallback: string): string {
     if (typeof header !== "string") return fallback

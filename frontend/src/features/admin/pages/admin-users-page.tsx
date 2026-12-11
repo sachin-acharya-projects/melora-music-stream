@@ -1,4 +1,5 @@
-import { useAuth } from "@/features/auth"
+import { User as UserIcon } from "lucide-react"
+
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminListPanel } from "@/features/admin/components/common/admin-list-panel"
 import { AdminPageHeader } from "@/features/admin/components/common/admin-page-header"
@@ -6,8 +7,8 @@ import { AdminSearchInput } from "@/features/admin/components/common/admin-searc
 import { AdminUserRow } from "@/features/admin/components/users/admin-user-row"
 import { useAdminUserActions, useAdminUsers } from "@/features/admin/hooks/use-admin"
 import { ADMIN_PAGE_SIZE, useAdminListState } from "@/features/admin/hooks/use-admin-list-state"
+import { useAuth } from "@/features/auth"
 import { useTitle } from "@/shared/hooks/use-title"
-import { User as UserIcon } from "lucide-react"
 
 export default function AdminUsersPage() {
     useTitle("Admin · Users")

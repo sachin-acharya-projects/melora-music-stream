@@ -1,9 +1,10 @@
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { AdminField } from "@/features/admin/components/common/admin-field"
 import { AdminFormDialog } from "@/features/admin/components/common/admin-form-dialog"
 import { useBatchImportArtists } from "@/features/admin/hooks/use-admin"
 import { parseBatchLines, summarizeBatch } from "@/features/admin/lib/batch-import"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 const MAX_BATCH = 50
 
@@ -47,7 +48,7 @@ export function BatchImportArtistsDialog({
         >
             <p className='text-fg-muted mb-3 text-sm'>
                 One per line — an artist name, a YouTube channel ID, or a channel URL (e.g.{" "}
-                <code className='rounded bg-black/5 px-1 dark:bg-white/10'>@dafpunk</code>).
+                <code className='rounded-sm bg-black/5 px-1 dark:bg-white/10'>@dafpunk</code>).
             </p>
             <div className='mb-3'>
                 <AdminField

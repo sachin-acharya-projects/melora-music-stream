@@ -1,7 +1,8 @@
-import { useAuth } from "@/features/auth"
-import { FullPageSpinner } from "@/shared/ui/full-page-spinner"
 import type { ReactNode } from "react"
 import { Navigate } from "react-router-dom"
+
+import { useAuth } from "@/features/auth"
+import { FullPageSpinner } from "@/shared/ui/full-page-spinner"
 
 export type RouteAccess = "public" | "public-only" | "protected" | "admin"
 

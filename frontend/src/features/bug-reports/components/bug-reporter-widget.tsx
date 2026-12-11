@@ -1,7 +1,8 @@
+import { BugReporter } from "@sachin-acharya-projects/bug-reporter"
+
 import { getFailedNetworkRequests } from "@/shared/api/http"
 import { tokenStorage } from "@/shared/api/token-storage"
 import { API_BASE_URL, BUG_REPORTER_ENABLED } from "@/shared/config"
-import { BugReporter } from "@sachin-acharya-projects/bug-reporter"
 
 const CONFIG = {
     apiBaseUrl: API_BASE_URL,

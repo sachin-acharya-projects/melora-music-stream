@@ -1,9 +1,10 @@
+import { RotateCcw, RotateCw } from "lucide-react"
+import type { KeyboardEvent } from "react"
+
 import { useScrubber } from "@/features/player/hooks/use-scrubber"
 import { seekBy } from "@/features/player/lib/player-actions"
 import { usePlayerStore } from "@/features/player/store"
 import { formatDuration } from "@/shared/lib/format"
-import { RotateCcw, RotateCw } from "lucide-react"
-import type { KeyboardEvent } from "react"
 
 const SKIP_SECONDS = 15
 const SKIP_BUTTON =
@@ -34,7 +35,7 @@ export function NowPlayingProgress() {
                     title='Back 15 seconds'
                     aria-label='Back 15 seconds'
                 >
-                    <RotateCcw className='h-5 w-5' />
+                    <RotateCcw className='size-5' />
                 </button>
 
                 <div
@@ -57,7 +58,7 @@ export function NowPlayingProgress() {
                         />
                     </div>
                     <div
-                        className='bg-primary-hover absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-md transition-transform group-hover/scrub:scale-125'
+                        className='bg-primary-hover absolute top-1/2 size-4 -translate-1/2 rounded-full shadow-md transition-transform group-hover/scrub:scale-125'
                         style={{ left: `${progressRatio * 100}%` }}
                     />
                     {previewTime !== null && (
@@ -79,7 +80,7 @@ export function NowPlayingProgress() {
                     title='Forward 15 seconds'
                     aria-label='Forward 15 seconds'
                 >
-                    <RotateCw className='h-5 w-5' />
+                    <RotateCw className='size-5' />
                 </button>
             </div>
 

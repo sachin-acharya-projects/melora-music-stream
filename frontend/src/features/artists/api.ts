@@ -1,4 +1,3 @@
-import type { Artist, ArtistSong } from "@/shared/types"
 import type {
     ArtistAlbumsResponse,
     ArtistDetail,
@@ -10,6 +9,7 @@ import type {
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
+import type { Artist, ArtistSong } from "@/shared/types"
 
 export type ArtistSortField =
     "name" | "follower_count" | "monthly_listeners" | "created_at" | "plays"

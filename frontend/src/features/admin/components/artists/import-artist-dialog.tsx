@@ -1,11 +1,12 @@
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { AdminThumb } from "@/features/admin/components/admin-thumb"
 import { AdminSearchInput } from "@/features/admin/components/common/admin-search-input"
 import { useImportYouTubeArtist, useYouTubeArtists, type YouTubeArtist } from "@/features/artists"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { Dialog } from "@/shared/ui/dialog"
 import { Spinner } from "@/shared/ui/spinner"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
     const [query, setQuery] = useState("")
@@ -68,7 +69,7 @@ export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
                                 <AdminThumb
                                     src={artist.thumbnail}
                                     alt={artist.name}
-                                    className='h-11 w-11 rounded-lg'
+                                    className='size-11 rounded-lg'
                                 />
                                 <div className='min-w-0 flex-1'>
                                     <p className='truncate text-sm font-semibold dark:text-white'>
@@ -88,7 +89,7 @@ export function ImportArtistDialog({ onClose }: { onClose: () => void }) {
                                     className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50'
                                 >
                                     {importingId === artist.channel_id && (
-                                        <Spinner size='sm' className='h-3 w-3 text-white' />
+                                        <Spinner size='sm' className='size-3 text-white' />
                                     )}
                                     Import
                                 </button>

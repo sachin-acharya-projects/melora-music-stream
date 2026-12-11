@@ -1,9 +1,10 @@
+import { Heart, Music2, Play } from "lucide-react"
+
 import { toFavoritePayload } from "@/features/albums/api"
 import { useFavoriteAlbum, useUnfavoriteAlbum } from "@/features/albums/hooks/use-albums"
 import type { AlbumDetail } from "@/features/albums/types"
 import { cn } from "@/shared/lib/cn"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { Heart, Music2, Play } from "lucide-react"
 
 interface AlbumHeaderProps {
     album: AlbumDetail
@@ -41,7 +42,7 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                     src={album.thumbnail_url}
                     alt={album.title}
                     className='aspect-square w-full rounded-lg'
-                    fallback={<Music2 className='text-ink-400 h-12 w-12' />}
+                    fallback={<Music2 className='text-ink-400 size-12' />}
                 />
             </div>
             <div className='flex flex-col justify-end gap-3'>
@@ -55,7 +56,7 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                         disabled={!canPlay}
                         className='bg-primary hover:bg-primary-hover flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 font-medium text-white transition-colors disabled:opacity-50'
                     >
-                        <Play className='h-4 w-4 fill-current' />
+                        <Play className='size-4 fill-current' />
                         Play all
                     </button>
                     <button
@@ -65,7 +66,7 @@ export function AlbumHeader({ album, isFavorite, canPlay, onPlayAll }: AlbumHead
                         className='flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition-colors dark:border-white/10'
                     >
                         <Heart
-                            className={cn("h-4 w-4", isFavorite && "text-primary fill-current")}
+                            className={cn("size-4", isFavorite && "text-primary fill-current")}
                         />
                         {isFavorite ? "Favorited" : "Favorite"}
                     </button>

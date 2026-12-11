@@ -5,7 +5,7 @@ export function SelectedBadge({ className }: { className?: string }) {
         <div
             aria-hidden
             className={cn(
-                "bg-primary-hover flex items-center justify-center rounded text-[10px] text-white",
+                "bg-primary-hover flex items-center justify-center rounded-sm text-[10px] text-white",
                 className,
             )}
         >

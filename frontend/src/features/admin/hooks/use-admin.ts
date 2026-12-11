@@ -1,11 +1,12 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { toast } from "react-toastify"
+
 import {
-    adminService,
     type AdminArtistQuery,
+    adminService,
     type AdminSongQuery,
     type AdminUserQuery,
 } from "@/features/admin/api"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "react-toastify"
 
 export function useAdminDashboard() {
     return useQuery({
@@ -39,10 +40,10 @@ export function useAdminArtistActions() {
     const queryClient = useQueryClient()
 
     const invalidate = () => {
-        queryClient.invalidateQueries({ queryKey: ["admin", "artists"] })
-        queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
-        queryClient.invalidateQueries({ queryKey: ["artists"] })
-        queryClient.invalidateQueries({ queryKey: ["artist"] })
+        void queryClient.invalidateQueries({ queryKey: ["admin", "artists"] })
+        void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: ["artists"] })
+        void queryClient.invalidateQueries({ queryKey: ["artist"] })
     }
 
     const updateArtist = useMutation({
@@ -96,10 +97,10 @@ export function useAdminSongActions() {
     const queryClient = useQueryClient()
 
     const invalidate = () => {
-        queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
-        queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
-        queryClient.invalidateQueries({ queryKey: ["artists"] })
-        queryClient.invalidateQueries({ queryKey: ["artist"] })
+        void queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
+        void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+        void queryClient.invalidateQueries({ queryKey: ["artists"] })
+        void queryClient.invalidateQueries({ queryKey: ["artist"] })
     }
 
     const updateSong = useMutation({
@@ -161,8 +162,8 @@ export function useAdminUserActions() {
             update: Parameters<typeof adminService.updateUser>[1]
         }) => adminService.updateUser(id, update),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["admin", "users"] })
-            queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "users"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
         },
         onError: (error: { response?: { status?: number } }) => {
             const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data
@@ -181,9 +182,9 @@ export function useBatchImportArtists() {
         mutationFn: ({ items, thumbnail }: { items: string[]; thumbnail?: string | null }) =>
             adminService.batchImportArtists(items, thumbnail),
         onSuccess: (result) => {
-            queryClient.invalidateQueries({ queryKey: ["admin", "artists"] })
-            queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
-            queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+            void queryClient.invalidateQueries({ queryKey: ["artists"] })
             toast.success(
                 `Imported ${result.imported} artist${result.imported === 1 ? "" : "s"}${
                     result.already_exists ? `, ${result.already_exists} already in library` : ""
@@ -200,9 +201,9 @@ export function useAdminSongImport() {
     return useMutation({
         mutationFn: (url: string) => adminService.importSong(url),
         onSuccess: (song) => {
-            queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
-            queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
-            queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+            void queryClient.invalidateQueries({ queryKey: ["artists"] })
             toast.success(`Imported "${song.title}"`)
         },
         onError: (error: { response?: { status?: number } }) => {
@@ -219,9 +220,9 @@ export function useAdminPlaylistImport() {
     return useMutation({
         mutationFn: (url: string) => adminService.importPlaylist(url),
         onSuccess: (result) => {
-            queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
-            queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
-            queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "songs"] })
+            void queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] })
+            void queryClient.invalidateQueries({ queryKey: ["artists"] })
             toast.success(
                 `Playlist import done: ${result.imported} new, ${result.skipped_existing} already in library`,
             )

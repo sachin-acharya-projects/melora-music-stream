@@ -1,9 +1,10 @@
+import { Music2 } from "lucide-react"
+
 import { HomeNotice } from "@/features/home/components/home-notice"
 import { HomeSectionHeading } from "@/features/home/components/home-section-heading"
 import { HomeSongSection } from "@/features/home/components/home-song-section"
 import { useHomeFeed } from "@/features/home/hooks/use-home-feed"
 import type { Song } from "@/shared/types"
-import { Music2 } from "lucide-react"
 
 type PlaySongs = (songs: Song[], index: number, context?: string) => void
 

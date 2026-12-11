@@ -27,7 +27,7 @@ export function Avatar({ src, name, size = 40, className = "" }: AvatarProps) {
     if (showImage) {
         return (
             <img
-                src={src as string}
+                src={src}
                 alt={name || "User avatar"}
                 onError={() => setImageError(true)}
                 referrerPolicy='no-referrer'
@@ -42,12 +42,12 @@ export function Avatar({ src, name, size = 40, className = "" }: AvatarProps) {
             aria-label={name || "User avatar"}
             className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${
                 initials
-                    ? "from-primary bg-gradient-to-br to-rose-700"
+                    ? "from-primary bg-linear-to-br to-rose-700"
                     : "bg-neutral-300 dark:bg-neutral-700"
             } ${className}`}
             style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}
         >
-            {initials || <User className='h-1/2 w-1/2 text-neutral-500 dark:text-neutral-400' />}
+            {initials || <User className='size-1/2 text-neutral-500 dark:text-neutral-400' />}
         </div>
     )
 }

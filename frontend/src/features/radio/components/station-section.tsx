@@ -1,6 +1,7 @@
+import { Shuffle } from "lucide-react"
+
 import type { RadioStationController } from "@/features/radio/hooks/use-radio-station"
 import { SongSection } from "@/shared/ui/song-section"
-import { Shuffle } from "lucide-react"
 
 export function StationSection({ radio }: { radio: RadioStationController }) {
     const { station } = radio
@@ -16,7 +17,7 @@ export function StationSection({ radio }: { radio: RadioStationController }) {
                     onClick={radio.shuffleStation}
                     className='bg-primary-hover hover:bg-primary-active flex h-10 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-all active:scale-95'
                 >
-                    <Shuffle className='h-4 w-4' />
+                    <Shuffle className='size-4' />
                     Shuffle station
                 </button>
             </div>

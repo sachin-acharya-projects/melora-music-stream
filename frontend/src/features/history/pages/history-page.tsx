@@ -1,3 +1,7 @@
+import { History as HistoryIcon } from "lucide-react"
+import { useMemo, useState } from "react"
+import { toast } from "react-toastify"
+
 import { HistoryDayGroup } from "@/features/history/components/history-day-group"
 import { useHistory } from "@/features/history/hooks/use-history"
 import { groupHistoryByDay, historyItemToSong } from "@/features/history/lib/history-format"
@@ -11,9 +15,6 @@ import { Container } from "@/shared/ui/container"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { Pagination } from "@/shared/ui/pagination"
 import { QueryState } from "@/shared/ui/query-state"
-import { History as HistoryIcon } from "lucide-react"
-import { useMemo, useState } from "react"
-import { toast } from "react-toastify"
 
 const ITEMS_PER_PAGE = 20
 

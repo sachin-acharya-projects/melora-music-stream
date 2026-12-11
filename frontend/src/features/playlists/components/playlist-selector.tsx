@@ -1,7 +1,8 @@
-import { type PlaylistOption } from "@/features/playlists/api"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
+
+import { type PlaylistOption } from "@/features/playlists/api"
 
 interface PlaylistSelectorProps {
     playlists: PlaylistOption[]
@@ -73,7 +74,7 @@ export function PlaylistSelector({
                         className='text-ink-400 hover:text-ink-600 absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer p-1 dark:hover:text-white'
                     >
                         <ChevronDown
-                            className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                            className={`size-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
                         />
                     </button>
                 )}

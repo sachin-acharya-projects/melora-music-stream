@@ -1,8 +1,9 @@
+import { ChevronDown, GitMerge, Loader2 } from "lucide-react"
+import { useId } from "react"
+
 import type { MergeState } from "@/features/playlists/hooks/use-playlist-menu"
 import type { Playlist } from "@/shared/types"
 import { Dialog } from "@/shared/ui/dialog"
-import { ChevronDown, GitMerge, Loader2 } from "lucide-react"
-import { useId } from "react"
 
 interface MergePlaylistDialogProps {
     merge: MergeState
@@ -60,7 +61,7 @@ export function MergePlaylistDialog({
                                     </option>
                                 ))}
                         </select>
-                        <ChevronDown className='text-ink-400 pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2' />
+                        <ChevronDown className='text-ink-400 pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2' />
                     </div>
                     <p className='text-ink-400 text-xs'>Songs already in the target are skipped.</p>
                 </div>
@@ -80,9 +81,9 @@ export function MergePlaylistDialog({
                         className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50'
                     >
                         {isLoading ? (
-                            <Loader2 className='h-4 w-4 animate-spin' />
+                            <Loader2 className='size-4 animate-spin' />
                         ) : (
-                            <GitMerge className='h-4 w-4' />
+                            <GitMerge className='size-4' />
                         )}
                         Merge
                     </button>

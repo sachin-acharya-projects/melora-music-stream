@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react"
 import { ListMusic } from "lucide-react"
 import { describe, expect, it, vi } from "vitest"
+
 import { SongRow } from "@/shared/ui/song-row"
 
 const song = { id: "1", title: "Track", uploader: "Band", thumbnail: "", duration: 125 }

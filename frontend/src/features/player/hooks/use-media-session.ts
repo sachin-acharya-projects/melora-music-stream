@@ -1,5 +1,6 @@
-import { usePlayerStore } from "@/features/player/store"
 import { useEffect } from "react"
+
+import { usePlayerStore } from "@/features/player/store"
 
 const SUPPORTED = typeof navigator !== "undefined" && "mediaSession" in navigator
 const SEEK_STEP_SECONDS = 10

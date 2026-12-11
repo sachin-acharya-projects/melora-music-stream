@@ -1,3 +1,5 @@
+import { useMemo } from "react"
+
 import {
     toFavoritePayload,
     useAlbumFavorites,
@@ -5,7 +7,6 @@ import {
     useUnfavoriteAlbum,
 } from "@/features/albums"
 import type { SearchAlbumItem } from "@/features/search/types"
-import { useMemo } from "react"
 
 /** Which search albums are in "My Albums", and a toggle for them. */
 export function useAlbumFavoriteToggle() {

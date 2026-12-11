@@ -1,12 +1,13 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios"
-import { API_BASE_URL } from "@/shared/config"
+
+import { ENDPOINTS } from "@/shared/api/endpoints"
 import {
     AUTH_ERROR_STORAGE_KEY,
     notifySessionExpired,
-    tokenStorage,
     type TokenResponse,
+    tokenStorage,
 } from "@/shared/api/token-storage"
-import { ENDPOINTS } from "@/shared/api/endpoints"
+import { API_BASE_URL } from "@/shared/config"
 import { MESSAGES } from "@/shared/lib/messages"
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"
 
@@ -47,6 +48,8 @@ function truncate(value: unknown, maxLength = 1000): string | null {
         try {
             text = JSON.stringify(value)
         } catch {
+            // JSON.stringify threw (BigInt, circular ref): best-effort fallback.
+            // eslint-disable-next-line @typescript-eslint/no-base-to-string
             text = String(value)
         }
     }
@@ -63,7 +66,7 @@ function recordFailure(error: AxiosError): void {
     const response = error.response
     recentFailures.push({
         timestamp: new Date().toISOString(),
-        method: (config?.method?.toUpperCase() ?? "GET") as string,
+        method: config?.method?.toUpperCase() ?? "GET",
         url,
         status: response?.status ?? null,
         duration_ms:
@@ -112,23 +115,18 @@ async function refreshToken(): Promise<string> {
 }
 
 // Request interceptor - add auth token
-http.interceptors.request.use(
-    (config) => {
-        const token = tokenStorage.getAccessToken()
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`
-        }
-        const withMetadata = config as InternalAxiosRequestConfig & {
-            metadata?: { startTime?: number }
-        }
-        withMetadata.metadata = withMetadata.metadata ?? {}
-        withMetadata.metadata.startTime = Date.now()
-        return config
-    },
-    (error) => {
-        return Promise.reject(error)
-    },
-)
+http.interceptors.request.use((config) => {
+    const token = tokenStorage.getAccessToken()
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`
+    }
+    const withMetadata = config as InternalAxiosRequestConfig & {
+        metadata?: { startTime?: number }
+    }
+    withMetadata.metadata = withMetadata.metadata ?? {}
+    withMetadata.metadata.startTime = Date.now()
+    return config
+})
 
 // Response interceptor - rewrite thumbnail URLs to the backend proxy
 http.interceptors.response.use(

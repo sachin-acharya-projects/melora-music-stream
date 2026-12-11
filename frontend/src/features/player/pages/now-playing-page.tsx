@@ -1,4 +1,6 @@
-import { AddToPlaylistModal } from "@/features/playlists"
+import { motion } from "framer-motion"
+import { useState } from "react"
+
 import { LyricsPanel } from "@/features/player/components/lyrics-panel"
 import { NowPlayingArtwork } from "@/features/player/components/now-playing/now-playing-artwork"
 import { NowPlayingEmpty } from "@/features/player/components/now-playing/now-playing-empty"
@@ -6,16 +8,15 @@ import { NowPlayingProgress } from "@/features/player/components/now-playing/now
 import { PlaybackControls } from "@/features/player/components/now-playing/playback-controls"
 import { RelatedSongs } from "@/features/player/components/now-playing/related-songs"
 import {
-    SidePanelTabs,
     type SidePanelTab,
+    SidePanelTabs,
 } from "@/features/player/components/now-playing/side-panel-tabs"
 import { UpNextList } from "@/features/player/components/now-playing/up-next-list"
 import { usePlayerShortcuts } from "@/features/player/hooks/use-player-shortcuts"
 import { usePlayerStore } from "@/features/player/store"
 import type { PlaylistItem } from "@/features/player/types"
+import { AddToPlaylistModal } from "@/features/playlists"
 import { useTitle } from "@/shared/hooks/use-title"
-import { motion } from "framer-motion"
-import { useState } from "react"
 
 export default function NowPlayingPage() {
     const currentSong = usePlayerStore((s) => s.currentSong)

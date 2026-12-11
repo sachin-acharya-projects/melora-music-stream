@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { formatRelativeTime } from "@/features/notifications/lib/relative-time"
 
 const now = new Date("2026-01-01T12:00:00Z").getTime()

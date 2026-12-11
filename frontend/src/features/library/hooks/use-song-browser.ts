@@ -1,3 +1,6 @@
+import { useMemo, useState } from "react"
+import { toast } from "react-toastify"
+
 import {
     filterAndSortSongs,
     type SongSortField,
@@ -7,8 +10,6 @@ import { usePlayerStore } from "@/features/player"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { ArtistSong } from "@/shared/types"
-import { useMemo, useState } from "react"
-import { toast } from "react-toastify"
 
 export const SONG_BROWSER_PAGE_SIZE = 10
 

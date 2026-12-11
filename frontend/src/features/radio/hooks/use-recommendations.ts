@@ -1,5 +1,6 @@
-import { recommendationsService, type RadioSeedType } from "@/features/radio/api"
 import { useMutation, useQuery } from "@tanstack/react-query"
+
+import { type RadioSeedType, recommendationsService } from "@/features/radio/api"
 import { API_LIMITS } from "@/shared/lib/constants"
 
 export function useRecommendations(limit: number = API_LIMITS.RECOMMENDATIONS) {

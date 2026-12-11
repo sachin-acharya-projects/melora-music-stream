@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import type { LucideIcon } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface AdminHeaderButtonProps {
     label: string
@@ -25,7 +26,7 @@ export function AdminHeaderButton({
                     : "border-ink-200 hover:border-brand-300 border bg-white dark:border-white/10 dark:bg-black dark:text-white",
             )}
         >
-            <Icon className='h-4 w-4' aria-hidden />
+            <Icon className='size-4' aria-hidden />
             {label}
         </button>
     )

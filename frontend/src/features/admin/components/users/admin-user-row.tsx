@@ -1,8 +1,9 @@
+import { BadgeCheck, ShieldOff, User as UserIcon } from "lucide-react"
+
 import { AdminBadge } from "@/features/admin/components/common/admin-badge"
 import { AdminListRow } from "@/features/admin/components/common/admin-list-row"
 import type { AdminUser } from "@/features/admin/types"
 import { cn } from "@/shared/lib/cn"
-import { BadgeCheck, ShieldOff, User as UserIcon } from "lucide-react"
 
 interface AdminUserRowProps {
     user: AdminUser
@@ -30,12 +31,12 @@ export function AdminUserRow({
     return (
         <AdminListRow
             media={
-                <span className='flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-200 dark:bg-neutral-700'>
+                <span className='flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-200 dark:bg-neutral-700'>
                     {user.avatar_url ? (
-                        <img src={user.avatar_url} alt='' className='h-full w-full object-cover' />
+                        <img src={user.avatar_url} alt='' className='size-full object-cover' />
                     ) : (
                         <UserIcon
-                            className='h-6 w-6 text-neutral-500 dark:text-neutral-300'
+                            className='size-6 text-neutral-500 dark:text-neutral-300'
                             aria-hidden
                         />
                     )}
@@ -62,12 +63,12 @@ export function AdminUserRow({
                         >
                             {isAdmin ? (
                                 <span className='flex items-center gap-1 rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-purple-700'>
-                                    <ShieldOff className='h-3.5 w-3.5' aria-hidden />
+                                    <ShieldOff className='size-3.5' aria-hidden />
                                     Revoke
                                 </span>
                             ) : (
                                 <span className='text-ink-600 dark:text-ink-300 flex items-center gap-1 rounded-lg bg-black/5 px-3 py-1.5 text-xs font-semibold transition-colors hover:bg-purple-100 hover:text-purple-600 dark:bg-white/10 dark:hover:bg-purple-950 dark:hover:text-purple-400'>
-                                    <BadgeCheck className='h-3.5 w-3.5' aria-hidden />
+                                    <BadgeCheck className='size-3.5' aria-hidden />
                                     Make admin
                                 </span>
                             )}

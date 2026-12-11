@@ -1,13 +1,14 @@
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
+
+import { usePlayerStore } from "@/features/player"
 import { playlistService } from "@/features/playlists/api"
 import { usePlaylistMenu } from "@/features/playlists/hooks/use-playlist-menu"
 import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import type { PlaylistsTab } from "@/features/playlists/lib/tabs"
-import { usePlayerStore } from "@/features/player"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { Playlist } from "@/shared/types"
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
-import { toast } from "react-toastify"
 
 export type CreatePlaylistMode = "create" | "import"
 
@@ -36,7 +37,7 @@ export function usePlaylistCollection(playlists: Playlist[], view: PlaylistsTab)
             const songs = details.flatMap((detail) => detail.songs)
             if (songs.length > 0) {
                 setPlaylist(songs, 0, openId ?? null)
-                navigate(`/playlists?playlist=${openId}`)
+                void navigate(`/playlists?playlist=${openId}`)
             }
         } catch {
             toast.error(MESSAGES.SEARCH_PLAY_FAILED)
@@ -50,7 +51,7 @@ export function usePlaylistCollection(playlists: Playlist[], view: PlaylistsTab)
             try {
                 const detail = await playlistService.getById(playlist.id, { page_size: 500 })
                 setPlaylist(detail.songs, 0, playlist.id)
-                navigate(`/playlists?view=${view}&playlist=${playlist.id}`)
+                void navigate(`/playlists?view=${view}&playlist=${playlist.id}`)
             } catch {
                 toast.error(MESSAGES.SEARCH_PLAY_FAILED)
             }
@@ -75,7 +76,9 @@ export function usePlaylistCollection(playlists: Playlist[], view: PlaylistsTab)
         isBulkDeleteOpen,
         setIsBulkDeleteOpen,
         confirmBulkDelete: () => {
-            deletePlaylistsBulk(selectedIds)
+            // The mutation's onError already toasts; swallow the rejection so
+            // mutateAsync doesn't surface as an unhandled promise rejection.
+            deletePlaylistsBulk(selectedIds).catch(() => undefined)
             setIsBulkDeleteOpen(false)
             clearSelection()
         },

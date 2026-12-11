@@ -1,9 +1,10 @@
+import type { ReactNode } from "react"
+
 import { cn } from "@/shared/lib/cn"
 import { formatDuration } from "@/shared/lib/format"
 import { PlayingBars } from "@/shared/ui/song-row/playing-bars"
 import type { SongRowProps } from "@/shared/ui/song-row/types"
 import { SongThumb } from "@/shared/ui/song-thumb"
-import type { ReactNode } from "react"
 
 export function SongRowQueue({
     song,
@@ -33,7 +34,7 @@ export function SongRowQueue({
                 aria-current={active ? "true" : undefined}
                 className='focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-xl text-left focus-visible:ring-2 focus-visible:outline-none'
             >
-                <div className='relative h-14 w-14 shrink-0 overflow-hidden rounded-xl'>
+                <div className='relative size-14 shrink-0 overflow-hidden rounded-xl'>
                     <SongThumb song={song} />
                     {active && playing && <PlayingBars />}
                 </div>

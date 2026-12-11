@@ -1,20 +1,21 @@
-import { playlistService, type PlaylistSortOptions } from "@/features/playlists/api"
-import {
-    useDiscoverPlaylists,
-    useFollowPlaylist,
-    useFollowingPlaylists,
-    usePlaylists,
-} from "@/features/playlists/hooks/use-playlists"
-import {
-    VALID_TABS,
-    type PlaylistMembership,
-    type PlaylistsTab,
-} from "@/features/playlists/lib/tabs"
-import { useDebounce } from "@/shared/hooks/use-debounce"
-import { useTitle } from "@/shared/hooks/use-title"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { useSearchParams } from "react-router-dom"
+
+import { playlistService, type PlaylistSortOptions } from "@/features/playlists/api"
+import {
+    useDiscoverPlaylists,
+    useFollowingPlaylists,
+    useFollowPlaylist,
+    usePlaylists,
+} from "@/features/playlists/hooks/use-playlists"
+import {
+    type PlaylistMembership,
+    type PlaylistsTab,
+    VALID_TABS,
+} from "@/features/playlists/lib/tabs"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { useTitle } from "@/shared/hooks/use-title"
 
 const TITLES: Record<PlaylistsTab, string> = {
     mine: "My Playlists",
@@ -96,9 +97,9 @@ export function usePlaylistsPage() {
             playlistService
                 .updateCollectionSort({
                     sort_by: next.sort_by as "name" | "created_at",
-                    order: next.order as "asc" | "desc",
+                    order: next.order!,
                 })
-                .catch(() => {})
+                .catch(() => undefined)
         },
         activePlaylistId,
         activePlaylist,

@@ -1,6 +1,7 @@
+import { CheckCircle2, EyeOff, Shield, Star, TrendingUp } from "lucide-react"
+
 import type { AdminMetric } from "@/features/admin/components/dashboard/admin-metric-tile"
 import type { AdminDashboard } from "@/features/admin/types"
-import { CheckCircle2, EyeOff, Shield, Star, TrendingUp } from "lucide-react"
 
 export const publishedPercent = (published: number, total: number): number =>
     total ? Math.round((published / total) * 100) : 0

@@ -1,15 +1,16 @@
-import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
-import { PlaylistSelector, usePlaylists } from "@/features/playlists"
+import { Reorder } from "framer-motion"
+import { Download, Loader2, Play, Plus, Trash2 } from "lucide-react"
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { usePlayerStore } from "@/features/player"
+import { PlaylistSelector, usePlaylists } from "@/features/playlists"
 import { useQueueStore } from "@/features/queue/store"
 import { useTitle } from "@/shared/hooks/use-title"
 import { downloadSong } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
-import { Reorder } from "framer-motion"
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { SongRow } from "@/shared/ui/song-row"
-import { Download, Loader2, Play, Plus, Trash2 } from "lucide-react"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 export default function QueuePage() {
     useTitle("Download Queue")
@@ -49,7 +50,7 @@ export default function QueuePage() {
                 playlistId = newPlaylist.id
             }
 
-            await addSongsBulk({ playlistId: playlistId!, songs: queue })
+            await addSongsBulk({ playlistId: playlistId, songs: queue })
 
             toast.success(`Added ${queue.length} songs to ${playlistInput}`)
             setPlaylistInput("")
@@ -62,7 +63,7 @@ export default function QueuePage() {
         return (
             <div className='flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center'>
                 <div className='bg-ink-100 rounded-full p-6 dark:bg-white/5'>
-                    <Trash2 className='text-ink-400 h-12 w-12' />
+                    <Trash2 className='text-ink-400 size-12' />
                 </div>
                 <div>
                     <h2 className='text-2xl font-bold dark:text-white'>Your queue is empty</h2>
@@ -87,7 +88,7 @@ export default function QueuePage() {
                         onClick={handlePlayAll}
                         className='bg-primary-hover hover:bg-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white transition-colors focus-visible:ring-2 focus-visible:outline-none'
                     >
-                        <Play className='h-4 w-4 fill-current' />
+                        <Play className='size-4 fill-current' />
                         Play All
                     </button>
 
@@ -105,9 +106,9 @@ export default function QueuePage() {
                             className='flex min-w-25 cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50'
                         >
                             {isPlaylistActionLoading ? (
-                                <Loader2 className='h-4 w-4 animate-spin' />
+                                <Loader2 className='size-4 animate-spin' />
                             ) : (
-                                <Plus className='h-4 w-4' />
+                                <Plus className='size-4' />
                             )}
                             <span>Add All</span>
                         </button>

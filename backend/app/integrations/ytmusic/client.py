@@ -471,9 +471,11 @@ class YTMusicService:
 
         categories: list[dict[str, Any]] = []
         for section, items in sections.items():
-            for item in items or []:
-                if isinstance(item, dict):
-                    categories.append({"category": section, **item})
+            categories.extend(
+                {"category": section, **item}
+                for item in items or []
+                if isinstance(item, dict)
+            )
             if len(categories) >= settings.YT_MUSIC_CATALOG_CATEGORY_LIMIT:
                 break
 

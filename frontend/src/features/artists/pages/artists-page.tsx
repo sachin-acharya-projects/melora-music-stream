@@ -1,10 +1,11 @@
+import { AnimatePresence, motion } from "framer-motion"
+
 import { ArtistsPageHeader } from "@/features/artists/components/artists-browser/artists-page-header"
 import { LibraryArtistsPanel } from "@/features/artists/components/artists-browser/library-artists-panel"
 import { YouTubeArtistsPanel } from "@/features/artists/components/artists-browser/youtube-artists-panel"
 import { useArtistsPage } from "@/features/artists/hooks/use-artists-page"
 import { artistsPageTitle, CONTENT_MOTION } from "@/features/artists/lib/artists-page-config"
 import { useTitle } from "@/shared/hooks/use-title"
-import { AnimatePresence, motion } from "framer-motion"
 
 export default function ArtistsPage() {
     const page = useArtistsPage()

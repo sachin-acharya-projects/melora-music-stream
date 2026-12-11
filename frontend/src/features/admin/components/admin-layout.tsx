@@ -1,8 +1,9 @@
-import { useAuth } from "@/features/auth"
-import { useTitle } from "@/shared/hooks/use-title"
-import { BUG_REPORTER_ENABLED } from "@/shared/config"
 import { BarChart3, Bug, LayoutDashboard, ListMusic, Mic2, Shield, Users } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
+
+import { useAuth } from "@/features/auth"
+import { BUG_REPORTER_ENABLED } from "@/shared/config"
+import { useTitle } from "@/shared/hooks/use-title"
 
 const NAV_ITEMS = [
     { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
@@ -24,7 +25,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         <div className='mx-auto flex w-full max-w-none items-start gap-8 px-4 pt-10 pb-40 md:px-6 lg:px-8'>
             <aside className='sticky top-20 hidden h-[calc(100dvh-6rem)] w-56 shrink-0 flex-col gap-1 md:flex'>
                 <div className='mb-4 flex items-center gap-2 px-2'>
-                    <Shield className='text-primary h-5 w-5' />
+                    <Shield className='text-primary size-5' />
                     <h2 className='text-lg font-bold dark:text-white'>Admin</h2>
                 </div>
                 {NAV_ITEMS.map((item) => {
@@ -42,7 +43,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                                     : "text-ink-600 dark:text-ink-300 hover:bg-black/5 dark:hover:bg-white/10"
                             }`}
                         >
-                            <Icon className='h-4 w-4' />
+                            <Icon className='size-4' />
                             {item.label}
                         </Link>
                     )
@@ -58,7 +59,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
             <main className='min-w-0 flex-1'>
                 <div className='mb-6 flex items-center gap-2 md:hidden'>
-                    <Shield className='text-primary h-5 w-5' />
+                    <Shield className='text-primary size-5' />
                     <h2 className='text-lg font-bold dark:text-white'>Admin</h2>
                 </div>
                 {children}
@@ -66,10 +67,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
             <Link
                 to='/'
-                className='z-nav fixed right-6 bottom-6 hidden h-13 w-13 cursor-pointer items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur transition-transform hover:scale-105 md:flex dark:bg-white/10 dark:text-white'
+                className='z-nav fixed right-6 bottom-6 hidden size-13 cursor-pointer items-center justify-center rounded-full bg-white/80 shadow-lg backdrop-blur-sm transition-transform hover:scale-105 md:flex dark:bg-white/10 dark:text-white'
                 title='Back to Melora'
             >
-                <BarChart3 className='h-5 w-5' />
+                <BarChart3 className='size-5' />
             </Link>
 
             <nav className='z-nav border-line pb-safe fixed inset-x-0 bottom-0 border-t bg-white/95 backdrop-blur-md md:hidden dark:bg-black/95'>
@@ -90,7 +91,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                                         active ? "bg-primary-hover text-white" : "text-fg-muted"
                                     }`}
                                 >
-                                    <Icon className='h-4 w-4' />
+                                    <Icon className='size-4' />
                                 </span>
                                 <span
                                     className={`text-[10px] font-medium ${

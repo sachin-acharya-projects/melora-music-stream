@@ -1,10 +1,11 @@
+import { Heart, Loader2, MoreHorizontal, Play, Plus, RefreshCw, Shuffle } from "lucide-react"
+
 import { PlaylistManageMenu } from "@/features/playlists/components/playlist-manage-menu"
 import { PlaylistMoreMenu } from "@/features/playlists/components/playlist-more-menu"
 import type { PlaylistDetailController } from "@/features/playlists/hooks/use-playlist-detail"
 import { OUTLINE_BUTTON } from "@/features/playlists/lib/styles"
 import { cn } from "@/shared/lib/cn"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
-import { Heart, Loader2, MoreHorizontal, Play, Plus, RefreshCw, Shuffle } from "lucide-react"
 
 export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailController }) {
     const { playlist, canEdit, isOwner } = detail
@@ -21,7 +22,7 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                     FOCUS_RING,
                 )}
             >
-                <Play className='h-4 w-4 translate-x-0.5 fill-current' /> Play
+                <Play className='size-4 translate-x-0.5 fill-current' /> Play
             </button>
             <button
                 type='button'
@@ -29,7 +30,7 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                 disabled={isEmpty}
                 className={OUTLINE_BUTTON}
             >
-                <Shuffle className='h-4 w-4' /> Shuffle
+                <Shuffle className='size-4' /> Shuffle
             </button>
             {canEdit && (
                 <button
@@ -37,7 +38,7 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                     onClick={() => detail.setDialog("search-add")}
                     className={OUTLINE_BUTTON}
                 >
-                    <Plus className='h-4 w-4' /> Add Songs
+                    <Plus className='size-4' /> Add Songs
                 </button>
             )}
 
@@ -50,9 +51,9 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                     className={OUTLINE_BUTTON}
                 >
                     {detail.isSyncing ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
+                        <Loader2 className='size-4 animate-spin' />
                     ) : (
-                        <RefreshCw className='h-4 w-4' />
+                        <RefreshCw className='size-4' />
                     )}
                     Sync
                 </button>
@@ -71,11 +72,11 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                     )}
                 >
                     {detail.isFollowPending ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
+                        <Loader2 className='size-4 animate-spin' />
                     ) : (
                         <Heart
                             className={cn(
-                                "h-4 w-4",
+                                "size-4",
                                 playlist.is_following && "fill-primary text-primary",
                             )}
                         />
@@ -92,7 +93,7 @@ export function PlaylistHeaderActions({ detail }: { detail: PlaylistDetailContro
                     menu={detail.menu}
                     trigger={
                         <button type='button' className={OUTLINE_BUTTON} title='More options'>
-                            <MoreHorizontal className='h-4 w-4' /> More
+                            <MoreHorizontal className='size-4' /> More
                         </button>
                     }
                 />

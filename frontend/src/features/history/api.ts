@@ -1,8 +1,8 @@
 import type { HistoryItem, HistoryListResponse } from "@/features/history/types"
-import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
+import type { Song } from "@/shared/types"
 
 export interface HistorySortOptions {
     page?: number

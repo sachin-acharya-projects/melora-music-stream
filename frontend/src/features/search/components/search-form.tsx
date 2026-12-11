@@ -71,7 +71,7 @@ export function SearchForm({
                     <button
                         type='submit'
                         disabled={isLoading}
-                        className='bg-secondary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
+                        className='bg-secondary flex size-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
                         title='Search'
                         aria-label='Search'
                     >
@@ -85,7 +85,7 @@ export function SearchForm({
                             type='button'
                             onClick={onRefresh}
                             disabled={isRefreshing}
-                            className='bg-secondary flex h-13 w-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
+                            className='bg-secondary flex size-13 cursor-pointer items-center justify-center rounded-lg border text-neutral-900 disabled:opacity-50 dark:text-neutral-300'
                             title='Refresh results'
                             aria-label='Refresh results'
                         >
@@ -98,7 +98,7 @@ export function SearchForm({
                     <div
                         id='search-form-suggestions'
                         role='listbox'
-                        className='border-line bg-surface absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border py-2 shadow-xl'
+                        className='border-line bg-surface absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border py-2 shadow-xl'
                     >
                         {showRecent && (
                             <>
@@ -115,7 +115,7 @@ export function SearchForm({
                                         onClick={() => selectSearch(query)}
                                         className='text-ink-800 hover:bg-ink-100 dark:text-ink-100 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors dark:hover:bg-white/10'
                                     >
-                                        <History className='text-fg-muted h-4 w-4 shrink-0' />
+                                        <History className='text-fg-muted size-4 shrink-0' />
                                         <span className='min-w-0 flex-1 truncate'>{query}</span>
                                     </button>
                                 ))}
@@ -133,7 +133,7 @@ export function SearchForm({
                                     onClick={() => selectSearch(suggestion)}
                                     className='text-ink-800 hover:bg-ink-100 dark:text-ink-100 flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors dark:hover:bg-white/10'
                                 >
-                                    <Search className='text-fg-muted h-4 w-4 shrink-0' />
+                                    <Search className='text-fg-muted size-4 shrink-0' />
                                     <span className='min-w-0 flex-1 truncate'>{suggestion}</span>
                                 </button>
                             ))}

@@ -1,7 +1,7 @@
 import type { User } from "@/features/auth/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http, refreshHttp } from "@/shared/api/http"
-import { tokenStorage, type TokenResponse } from "@/shared/api/token-storage"
+import { type TokenResponse, tokenStorage } from "@/shared/api/token-storage"
 import { API_BASE_URL } from "@/shared/config"
 
 export const authApi = {

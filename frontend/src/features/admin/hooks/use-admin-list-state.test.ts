@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
 import { useAdminListState } from "@/features/admin/hooks/use-admin-list-state"
 
 describe("useAdminListState", () => {
@@ -12,7 +13,7 @@ describe("useAdminListState", () => {
         act(() => result.current.setQuery("daft"))
         expect(result.current.page).toBe(1)
         expect(result.current.debouncedQuery).toBe("")
-        act(() => vi.advanceTimersByTime(250))
+        void act(() => vi.advanceTimersByTime(250))
         expect(result.current.debouncedQuery).toBe("daft")
     })
 

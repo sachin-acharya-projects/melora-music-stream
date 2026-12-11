@@ -1,6 +1,7 @@
-import { type ThemeConfig } from "@/features/theme/types"
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
+
+import { type ThemeConfig } from "@/features/theme/types"
 
 export const useThemeStore = create<ThemeConfig>()(
     persist(

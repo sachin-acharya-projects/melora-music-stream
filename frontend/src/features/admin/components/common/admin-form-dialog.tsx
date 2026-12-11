@@ -1,6 +1,7 @@
+import type { FormEvent, ReactNode } from "react"
+
 import { Dialog } from "@/shared/ui/dialog"
 import { Spinner } from "@/shared/ui/spinner"
-import type { FormEvent, ReactNode } from "react"
 
 interface AdminFormDialogProps {
     title: string

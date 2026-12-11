@@ -1,6 +1,7 @@
-import { cn } from "@/shared/lib/cn"
 import { X } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
+
+import { cn } from "@/shared/lib/cn"
 
 export function DialogClose({ className }: { className?: string }) {
     return (
@@ -11,7 +12,7 @@ export function DialogClose({ className }: { className?: string }) {
                 className,
             )}
         >
-            <X className='h-5 w-5' />
+            <X className='size-5' />
         </DialogPrimitive.Close>
     )
 }

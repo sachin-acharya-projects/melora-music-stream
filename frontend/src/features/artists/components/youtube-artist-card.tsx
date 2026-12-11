@@ -1,6 +1,7 @@
-import { formatCount } from "@/shared/lib/format"
-import type { YouTubeArtist } from "@/features/artists/types"
 import { Check, Loader2, Play, Youtube } from "lucide-react"
+
+import type { YouTubeArtist } from "@/features/artists/types"
+import { formatCount } from "@/shared/lib/format"
 
 interface YouTubeArtistCardProps {
     artist: YouTubeArtist
@@ -19,10 +20,10 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                         loading='lazy'
                         decoding='async'
                         referrerPolicy='no-referrer'
-                        className='h-full w-full object-cover'
+                        className='size-full object-cover'
                     />
                 ) : (
-                    <div className='from-brand-400 to-primary-hover flex h-full w-full items-center justify-center bg-gradient-to-br'>
+                    <div className='from-brand-400 to-primary-hover flex size-full items-center justify-center bg-linear-to-br'>
                         <span className='text-4xl font-bold text-white'>
                             {artist.name.charAt(0).toUpperCase()}
                         </span>
@@ -30,10 +31,10 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                 )}
                 <div className='absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/20' />
                 <span
-                    className='bg-primary-hover absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full shadow-md'
+                    className='bg-primary-hover absolute top-1 right-1 flex size-6 items-center justify-center rounded-full shadow-md'
                     title='YouTube artist'
                 >
-                    <Youtube className='h-3.5 w-3.5 text-white' />
+                    <Youtube className='size-3.5 text-white' />
                 </span>
             </div>
 
@@ -54,11 +55,11 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                 }`}
             >
                 {isImporting ? (
-                    <Loader2 className='h-3 w-3 animate-spin' />
+                    <Loader2 className='size-3 animate-spin' />
                 ) : artist.is_in_library ? (
-                    <Check className='h-3 w-3' />
+                    <Check className='size-3' />
                 ) : (
-                    <Play className='h-3 w-3 fill-current' />
+                    <Play className='size-3 fill-current' />
                 )}
                 {isImporting
                     ? "Importing..."
@@ -70,7 +71,7 @@ export function YouTubeArtistCard({ artist, isImporting, onOpen }: YouTubeArtist
                 type='button'
                 onClick={() => onOpen(artist)}
                 aria-label={artist.is_in_library ? `Open ${artist.name}` : `Import ${artist.name}`}
-                className='focus-visible:ring-ring absolute inset-0 z-[1] cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:outline-none'
+                className='focus-visible:ring-ring absolute inset-0 z-1 cursor-pointer rounded-xl focus-visible:ring-2 focus-visible:outline-none'
             />
         </div>
     )

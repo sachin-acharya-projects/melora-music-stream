@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react"
 import type {
     DragEvent as ReactDragEvent,
     MouseEvent as ReactMouseEvent,
     PointerEvent as ReactPointerEvent,
 } from "react"
+import { useEffect, useRef, useState } from "react"
 
 interface DragState {
     isDragging: boolean

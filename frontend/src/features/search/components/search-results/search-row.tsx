@@ -13,7 +13,7 @@ export function SearchRow({
     return (
         <section>
             <div className='mb-4 flex items-center gap-2'>
-                <Icon className='text-primary h-5 w-5' />
+                <Icon className='text-primary size-5' />
                 <h2 className='text-lg font-bold dark:text-white'>{title}</h2>
             </div>
             <div

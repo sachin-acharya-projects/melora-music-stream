@@ -1,8 +1,9 @@
+import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react"
+
 import { VolumeControl } from "@/features/player/components/now-playing/volume-control"
 import { cycleRepeatMode } from "@/features/player/lib/player-actions"
 import { usePlayerStore } from "@/features/player/store"
 import { cn } from "@/shared/lib/cn"
-import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react"
 
 const TOGGLE =
     "cursor-pointer rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -31,7 +32,7 @@ export function PlaybackControls() {
                     className={cn(TOGGLE, shuffle ? TOGGLE_ON : TOGGLE_OFF)}
                     title='Shuffle'
                 >
-                    <Shuffle className='h-6 w-6' />
+                    <Shuffle className='size-6' />
                 </button>
 
                 <button
@@ -42,33 +43,33 @@ export function PlaybackControls() {
                     title='Repeat'
                 >
                     {repeatMode === "one" ? (
-                        <Repeat1 className='h-6 w-6' />
+                        <Repeat1 className='size-6' />
                     ) : (
-                        <Repeat className='h-6 w-6' />
+                        <Repeat className='size-6' />
                     )}
                 </button>
             </div>
 
             <div className='flex flex-2 items-center justify-center gap-3'>
                 <button type='button' onClick={playPrevious} aria-label='Previous' className={SKIP}>
-                    <SkipBack className='h-8 w-8 fill-current' />
+                    <SkipBack className='size-8 fill-current' />
                 </button>
 
                 <button
                     type='button'
                     onClick={togglePlay}
                     aria-label={isPlaying ? "Pause" : "Play"}
-                    className='bg-primary-hover shadow-primary-hover/20 focus-visible:ring-ring flex h-20 w-20 cursor-pointer items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
+                    className='bg-primary-hover shadow-primary-hover/20 focus-visible:ring-ring flex size-20 cursor-pointer items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95'
                 >
                     {isPlaying ? (
-                        <Pause className='h-10 w-10 fill-current' />
+                        <Pause className='size-10 fill-current' />
                     ) : (
-                        <Play className='h-10 w-10 translate-x-1 fill-current' />
+                        <Play className='size-10 translate-x-1 fill-current' />
                     )}
                 </button>
 
                 <button type='button' onClick={playNext} aria-label='Next' className={SKIP}>
-                    <SkipForward className='h-8 w-8 fill-current' />
+                    <SkipForward className='size-8 fill-current' />
                 </button>
             </div>
 

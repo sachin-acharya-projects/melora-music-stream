@@ -1,8 +1,9 @@
+import { Import, Loader2 } from "lucide-react"
+import { type FormEvent, useId, useState } from "react"
+
 import { ImportProgress } from "@/features/playlists/components/import-progress"
 import { FIELD, GHOST_BUTTON, PRIMARY_BUTTON } from "@/features/playlists/lib/styles"
 import { Dialog } from "@/shared/ui/dialog"
-import { Import, Loader2 } from "lucide-react"
-import { useId, useState, type FormEvent } from "react"
 
 interface ImportIntoPlaylistDialogProps {
     playlistName: string
@@ -80,9 +81,9 @@ export function ImportIntoPlaylistDialog({
                         </button>
                         <button type='submit' disabled={isImporting} className={PRIMARY_BUTTON}>
                             {isImporting ? (
-                                <Loader2 className='h-4 w-4 animate-spin' />
+                                <Loader2 className='size-4 animate-spin' />
                             ) : (
-                                <Import className='h-4 w-4' />
+                                <Import className='size-4' />
                             )}
                             Import
                         </button>

@@ -1,6 +1,7 @@
+import { useQuery } from "@tanstack/react-query"
+
 import { searchApi } from "@/features/search/api"
 import type { SearchResults } from "@/features/search/types"
-import { useQuery } from "@tanstack/react-query"
 
 export function useSearch(query: string) {
     return useQuery({

@@ -1,9 +1,10 @@
-import { usePlayerStore } from "@/features/player"
+import { toast } from "react-toastify"
+
 import { withCreatedAt } from "@/features/home/lib/song-mappers"
+import { usePlayerStore } from "@/features/player"
 import { searchApi, type SearchTopResult } from "@/features/search"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { Song } from "@/shared/types"
-import { toast } from "react-toastify"
 
 /** Turns search hits (songs, collections, artists, top result) into playback. */
 export function useSearchPlayback() {

@@ -1,6 +1,7 @@
+import type { ReactNode } from "react"
+
 import { ErrorState } from "@/shared/ui/error-state"
 import { Spinner } from "@/shared/ui/spinner"
-import type { ReactNode } from "react"
 
 export interface QueryLike {
     isLoading: boolean

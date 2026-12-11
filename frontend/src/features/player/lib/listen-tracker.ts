@@ -89,7 +89,7 @@ export class ListenTracker {
     /** Flush the listened duration of `songId`, captured before any progress reset. */
     finish(songId: string, seconds: number): void {
         const current = this.pending
-        if (!current || current.songId !== songId) return
+        if (current?.songId !== songId) return
         const listened = Math.floor(seconds)
         if (current.entryId) {
             this.deps.updateDuration(current.entryId, listened)

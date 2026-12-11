@@ -1,7 +1,8 @@
+import { ListMusic, Plus } from "lucide-react"
+
 import type { PlaylistsTab } from "@/features/playlists/lib/tabs"
 import { Button } from "@/shared/ui/button"
 import { EmptyState } from "@/shared/ui/empty-state"
-import { ListMusic, Plus } from "lucide-react"
 
 interface PlaylistCollectionEmptyProps {
     view: PlaylistsTab
@@ -45,7 +46,7 @@ export function PlaylistCollectionEmpty({ view, search, onCreate }: PlaylistColl
             action={
                 view === "mine" ? (
                     <Button onClick={onCreate} size='lg' className='h-11 px-5 font-medium'>
-                        <Plus className='h-4 w-4' /> Create Playlist
+                        <Plus className='size-4' /> Create Playlist
                     </Button>
                 ) : null
             }

@@ -1,14 +1,14 @@
+import { BellRing, Mail, Smartphone } from "lucide-react"
+import { toast } from "react-toastify"
+
 import { ChannelToggle } from "@/features/notifications/components/channel-toggle"
 import {
     useNotificationSettings,
     useUpdateNotificationSettings,
 } from "@/features/notifications/hooks/use-notifications"
-import type { NotificationEventSettings } from "@/features/notifications/types"
 import { useTitle } from "@/shared/hooks/use-title"
 import { Container } from "@/shared/ui/container"
 import { QueryState } from "@/shared/ui/query-state"
-import { BellRing, Mail, Smartphone } from "lucide-react"
-import { toast } from "react-toastify"
 
 const CHANNELS = [
     { key: "in_app", label: "In-app", icon: BellRing },
@@ -29,7 +29,7 @@ export default function NotificationSettingsPage() {
     const settingsQuery = useNotificationSettings()
     const update = useUpdateNotificationSettings()
 
-    const current = (settingsQuery.data ?? {}) as NotificationEventSettings
+    const current = settingsQuery.data ?? {}
     const events = Object.keys(current)
 
     const handleToggle = (event: string, channel: string, value: boolean) => {

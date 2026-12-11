@@ -1,10 +1,13 @@
 import js from "@eslint/js"
 import globals from "globals"
+import react from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
 import tseslint from "typescript-eslint"
 import { defineConfig, globalIgnores } from "eslint/config"
 import jsxA11y from "eslint-plugin-jsx-a11y"
+import betterTailwind from "eslint-plugin-better-tailwindcss"
+import simpleImportSort from "eslint-plugin-simple-import-sort"
 import { readdirSync } from "node:fs"
 
 const A11Y_SEVERITY = "error"
@@ -75,13 +78,54 @@ export default defineConfig([
         files: ["**/*.{ts,tsx}"],
         extends: [
             js.configs.recommended,
-            tseslint.configs.recommended,
+            // TypeScript: type-aware rules (floating promises, unsafe any, ...) + stylistic.
+            tseslint.configs.recommendedTypeChecked,
+            tseslint.configs.stylisticTypeChecked,
+            // React: core rules for the automatic JSX runtime (no `import React`).
+            react.configs.flat.recommended,
+            react.configs.flat["jsx-runtime"],
             reactHooks.configs.flat.recommended,
             reactRefresh.configs.vite,
+            // Tailwind: canonical/deprecated/duplicate/conflicting/unknown classes.
+            betterTailwind.configs["recommended-error"],
         ],
+        plugins: { "simple-import-sort": simpleImportSort },
         languageOptions: {
             ecmaVersion: 2020,
             globals: globals.browser,
+            parserOptions: {
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        settings: {
+            react: { version: "detect" },
+            "better-tailwindcss": { entryPoint: "src/app/index.css" },
+        },
+        rules: {
+            // Async handlers in JSX props (onClick={async () => ...}) are idiomatic React;
+            // still flag promises passed anywhere else a void callback is expected.
+            "@typescript-eslint/no-misused-promises": [
+                "error",
+                { checksVoidReturn: { attributes: false } },
+            ],
+            // `a || b` on strings deliberately treats "" as missing (display_name || username);
+            // `??` there would change behavior. Still enforced for objects/arrays/numbers.
+            "@typescript-eslint/prefer-nullish-coalescing": [
+                "error",
+                { ignorePrimitives: { string: true, boolean: true } },
+            ],
+            // Quotes/apostrophes in JSX text are harmless; only `>` and `}` are ambiguous.
+            "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
+            // Import sort (autofix: `pnpm lint:fix`).
+            "simple-import-sort/imports": "error",
+            "simple-import-sort/exports": "error",
+            // Class order and wrapping are owned by Prettier (prettier-plugin-tailwindcss);
+            // enforcing them here too would fight the formatter.
+            "better-tailwindcss/enforce-consistent-class-order": "off",
+            "better-tailwindcss/enforce-consistent-line-wrapping": "off",
+            // `drag-handle` is a JS hook (closest(".drag-handle")), not a style.
+            "better-tailwindcss/no-unknown-classes": ["error", { ignore: ["^drag-handle$"] }],
         },
     },
     {
@@ -90,4 +134,13 @@ export default defineConfig([
         rules: withSeverity(jsxA11y.flatConfigs.recommended.rules, A11Y_SEVERITY),
     },
     ...boundaries,
+    {
+        // Tests stub prototypes, use no-op callbacks, and await act(async () => ...).
+        files: ["**/*.test.{ts,tsx}", "src/test/**/*.{ts,tsx}"],
+        rules: {
+            "@typescript-eslint/unbound-method": "off",
+            "@typescript-eslint/no-empty-function": "off",
+            "@typescript-eslint/require-await": "off",
+        },
+    },
 ])

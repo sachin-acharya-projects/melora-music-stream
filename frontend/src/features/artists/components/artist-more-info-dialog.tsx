@@ -1,8 +1,9 @@
-import type { ArtistMoreInfo } from "@/shared/types"
-import { ArtistStat } from "@/features/artists/components/artist-stat"
-import { Dialog } from "@/shared/ui/dialog"
 import { BadgeCheck, ExternalLink, Globe } from "lucide-react"
 import { useState } from "react"
+
+import { ArtistStat } from "@/features/artists/components/artist-stat"
+import type { ArtistMoreInfo } from "@/shared/types"
+import { Dialog } from "@/shared/ui/dialog"
 
 interface ArtistMoreInfoDialogProps {
     open: boolean
@@ -38,7 +39,7 @@ export function ArtistMoreInfoDialog({
             headerExtra={
                 info.is_verified ? (
                     <span className='mt-1 inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-950 dark:text-blue-400'>
-                        <BadgeCheck className='h-3.5 w-3.5' /> Verified
+                        <BadgeCheck className='size-3.5' /> Verified
                     </span>
                 ) : null
             }
@@ -49,7 +50,7 @@ export function ArtistMoreInfoDialog({
                         About {artistName}
                     </h4>
                     <p
-                        className='text-ink-600 dark:text-ink-300 text-sm leading-6 whitespace-pre-line'
+                        className='text-ink-600 dark:text-ink-300 text-sm/6 whitespace-pre-line'
                         style={
                             descriptionExpanded
                                 ? undefined
@@ -92,13 +93,13 @@ export function ArtistMoreInfoDialog({
                         className='border-line text-ink-700 hover:border-brand-200 hover:text-primary-hover dark:text-ink-200 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors'
                     >
                         <span className='flex items-center gap-2'>
-                            <Globe className='text-ink-400 h-4 w-4' />
+                            <Globe className='text-ink-400 size-4' />
                             {artistName}
                             {info.handle && (
                                 <span className='text-ink-400 text-xs'>{info.handle}</span>
                             )}
                         </span>
-                        <ExternalLink className='h-4 w-4 shrink-0' />
+                        <ExternalLink className='size-4 shrink-0' />
                     </a>
                 )}
                 {info.links.map((link) => (
@@ -110,7 +111,7 @@ export function ArtistMoreInfoDialog({
                         className='border-line text-ink-700 hover:border-brand-200 hover:text-primary-hover dark:text-ink-200 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors'
                     >
                         <span className='truncate'>{link}</span>
-                        <ExternalLink className='h-4 w-4 shrink-0' />
+                        <ExternalLink className='size-4 shrink-0' />
                     </a>
                 ))}
             </div>

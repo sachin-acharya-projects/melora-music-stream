@@ -1,7 +1,8 @@
-import { statsService } from "@/features/stats/api"
-import type { TopSongStat } from "@/features/stats/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
+
+import { statsService } from "@/features/stats/api"
+import type { TopSongStat } from "@/features/stats/types"
 
 export function useStats() {
     return useQuery({
@@ -11,7 +12,7 @@ export function useStats() {
     })
 }
 
-export function useTopSongs(limit: number = 10) {
+export function useTopSongs(limit = 10) {
     return useQuery({
         queryKey: ["stats", "top-songs", limit],
         queryFn: () => statsService.getTopSongs(limit),

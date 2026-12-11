@@ -1,11 +1,12 @@
+import { Play } from "lucide-react"
+import type { ReactNode } from "react"
+
 import { cn } from "@/shared/lib/cn"
-import { formatDuration } from "@/shared/lib/format"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
+import { formatDuration } from "@/shared/lib/format"
 import { SelectedBadge } from "@/shared/ui/song-row/selected-badge"
 import type { SongRowProps } from "@/shared/ui/song-row/types"
 import { SongThumb } from "@/shared/ui/song-thumb"
-import { Play } from "lucide-react"
-import type { ReactNode } from "react"
 
 export function SongRowList({
     song,
@@ -42,7 +43,7 @@ export function SongRowList({
                             FOCUS_RING,
                         )}
                     >
-                        <Play className='h-4 w-4 translate-x-0.5 fill-current' />
+                        <Play className='size-4 translate-x-0.5 fill-current' />
                     </button>
                 </div>
             </div>
@@ -73,15 +74,15 @@ export function SongRowList({
                         title={label}
                         onClick={onClick}
                         className={cn(
-                            "text-ink-400 hover:text-primary flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/5",
+                            "text-ink-400 hover:text-primary flex size-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/5",
                             FOCUS_RING,
                         )}
                     >
-                        <Icon className='h-4 w-4' />
+                        <Icon className='size-4' />
                     </button>
                 ))}
                 {trailing}
-                {selected && <SelectedBadge className='ml-2 h-5 w-5' />}
+                {selected && <SelectedBadge className='ml-2 size-5' />}
             </div>
         </div>
     )

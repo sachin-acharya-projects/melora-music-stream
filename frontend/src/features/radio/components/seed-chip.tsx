@@ -1,6 +1,7 @@
-import { cn } from "@/shared/lib/cn"
 import { Loader2 } from "lucide-react"
 import type { ReactNode } from "react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface SeedChipProps {
     onClick: () => void
@@ -23,7 +24,7 @@ export function SeedChip({ onClick, loading = false, selected, children }: SeedC
                     : "bg-surface hover:border-brand-300 hover:text-primary dark:border-white/10 dark:text-white",
             )}
         >
-            {loading && <Loader2 className='h-3.5 w-3.5 animate-spin' />}
+            {loading && <Loader2 className='size-3.5 animate-spin' />}
             {selected && <span aria-hidden>✓</span>}
             {children}
         </button>

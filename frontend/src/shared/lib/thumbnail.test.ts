@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"
 
 describe("rewriteThumbnails", () => {

@@ -1,5 +1,7 @@
-import { useSongBrowser } from "@/features/library/hooks/use-song-browser"
+import { Download, ListMusic } from "lucide-react"
+
 import { SongBrowserToolbar } from "@/features/library/components/song-browser-toolbar"
+import { useSongBrowser } from "@/features/library/hooks/use-song-browser"
 import { useThemeStore } from "@/features/theme"
 import { downloadSong } from "@/shared/lib/download"
 import type { ArtistSong } from "@/shared/types"
@@ -7,7 +9,6 @@ import { EmptyState } from "@/shared/ui/empty-state"
 import { Pagination } from "@/shared/ui/pagination"
 import { SongRow } from "@/shared/ui/song-row"
 import { Spinner } from "@/shared/ui/spinner"
-import { Download, ListMusic } from "lucide-react"
 
 interface SongBrowserProps {
     songs: ArtistSong[]
@@ -36,7 +37,7 @@ export function SongBrowser({ songs, isLoading, onPlay }: SongBrowserProps) {
 
             {isLoading ? (
                 <div className='flex justify-center pt-12'>
-                    <Spinner size='xl' className='text-primary-hover h-10 w-10' />
+                    <Spinner size='xl' className='text-primary-hover size-10' />
                 </div>
             ) : filtered.length === 0 ? (
                 <EmptyState

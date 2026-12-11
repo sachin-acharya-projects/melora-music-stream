@@ -1,9 +1,10 @@
+import type { ReactNode } from "react"
+
 import { ArtistSection } from "@/features/artists/components/artist-section"
 import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
 import type { ArtistsPageController } from "@/features/artists/hooks/use-artists-page"
 import { viewAllHrefFor } from "@/features/artists/lib/artists-page-config"
 import { QueryState } from "@/shared/ui/query-state"
-import type { ReactNode } from "react"
 
 export function FeaturedArtistSections({
     page,

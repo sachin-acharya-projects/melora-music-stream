@@ -1,5 +1,6 @@
+import { Crown, EyeOff, type LucideIcon, Shield, Star, Youtube } from "lucide-react"
+
 import { cn } from "@/shared/lib/cn"
-import { Crown, EyeOff, Shield, Star, Youtube, type LucideIcon } from "lucide-react"
 
 const BADGES = {
     featured: {
@@ -55,7 +56,7 @@ export function AdminBadge({ kind }: { kind: AdminBadgeKind }) {
                 tone,
             )}
         >
-            {Icon && <Icon className='h-3 w-3' aria-hidden />}
+            {Icon && <Icon className='size-3' aria-hidden />}
             {label}
         </span>
     )

@@ -1,3 +1,7 @@
+import { useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
+
+import { usePlayerStore } from "@/features/player"
 import { usePlaylistBulkActions } from "@/features/playlists/hooks/use-playlist-bulk-actions"
 import { usePlaylistMenu } from "@/features/playlists/hooks/use-playlist-menu"
 import { usePlaylistPreferences } from "@/features/playlists/hooks/use-playlist-preferences"
@@ -8,11 +12,8 @@ import {
     usePlaylists,
     useToggleCollaborative,
 } from "@/features/playlists/hooks/use-playlists"
-import { usePlayerStore } from "@/features/player"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { useTitle } from "@/shared/hooks/use-title"
-import { useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
 
 const SEARCH_PAGE_SIZE = 500
 
@@ -59,7 +60,7 @@ export function usePlaylistDetail(playlistId: string) {
         params.delete("playlist")
         params.delete("page")
         const qs = params.toString()
-        navigate(qs ? `/playlists?${qs}` : "/playlists")
+        void navigate(qs ? `/playlists?${qs}` : "/playlists")
     }
 
     return {

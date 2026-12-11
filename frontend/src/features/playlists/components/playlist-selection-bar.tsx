@@ -1,7 +1,8 @@
-import { cn } from "@/shared/lib/cn"
-import { FOCUS_RING } from "@/shared/lib/focus-ring"
 import { AnimatePresence, motion } from "framer-motion"
 import { CheckSquare, Play, Trash2 } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
+import { FOCUS_RING } from "@/shared/lib/focus-ring"
 
 interface PlaylistSelectionBarProps {
     selectedCount: number
@@ -46,7 +47,7 @@ export function PlaylistSelectionBar({
                             )}
                             title='Toggle All'
                         >
-                            <CheckSquare className='h-4 w-4' />
+                            <CheckSquare className='size-4' />
                             <span>
                                 {selectedCount === totalCount ? "Deselect All" : "Select All"}
                             </span>
@@ -59,7 +60,7 @@ export function PlaylistSelectionBar({
                                 FOCUS_RING,
                             )}
                         >
-                            <Play className='h-4 w-4 fill-current' /> Play
+                            <Play className='size-4 fill-current' /> Play
                         </button>
                         <button
                             type='button'
@@ -69,7 +70,7 @@ export function PlaylistSelectionBar({
                                 FOCUS_RING,
                             )}
                         >
-                            <Trash2 className='h-4 w-4' /> Delete
+                            <Trash2 className='size-4' /> Delete
                         </button>
                     </div>
 
@@ -77,7 +78,7 @@ export function PlaylistSelectionBar({
                         type='button'
                         onClick={onClear}
                         className={cn(
-                            "text-ink-500 hover:text-ink-700 dark:text-ink-400 cursor-pointer rounded text-sm dark:hover:text-white",
+                            "text-ink-500 hover:text-ink-700 dark:text-ink-400 cursor-pointer rounded-sm text-sm dark:hover:text-white",
                             FOCUS_RING,
                         )}
                     >

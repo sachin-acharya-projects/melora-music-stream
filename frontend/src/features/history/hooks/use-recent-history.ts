@@ -1,6 +1,7 @@
+import { useQuery } from "@tanstack/react-query"
+
 import { historyService } from "@/features/history/api"
 import type { HistoryItem } from "@/features/history/types"
-import { useQuery } from "@tanstack/react-query"
 
 export function useRecentHistory(limit: number) {
     return useQuery({

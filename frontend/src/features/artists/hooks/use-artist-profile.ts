@@ -1,3 +1,5 @@
+import { useState } from "react"
+
 import {
     useArtist,
     useArtistAlbums,
@@ -8,7 +10,6 @@ import {
 import { toPlayableSongs } from "@/features/artists/lib/album-key"
 import { usePlayerStore } from "@/features/player"
 import type { ArtistSong } from "@/shared/types"
-import { useState } from "react"
 
 export type ArtistTab = "songs" | "albums"
 

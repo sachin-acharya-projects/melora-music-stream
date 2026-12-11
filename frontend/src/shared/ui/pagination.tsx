@@ -1,6 +1,7 @@
+import { ChevronLeft, ChevronRight } from "lucide-react"
+
 import { cn } from "@/shared/lib/cn"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface PaginationProps {
     page: number
@@ -26,7 +27,7 @@ export function Pagination({ page, totalPages, onPageChange, className }: Pagina
                 disabled={page <= 1}
                 className={cn(BUTTON, FOCUS_RING)}
             >
-                <ChevronLeft className='h-5 w-5' aria-hidden />
+                <ChevronLeft className='size-5' aria-hidden />
             </button>
             <span className='text-ink-500 text-sm font-medium' aria-live='polite'>
                 Page {page} of {totalPages}
@@ -38,7 +39,7 @@ export function Pagination({ page, totalPages, onPageChange, className }: Pagina
                 disabled={page >= totalPages}
                 className={cn(BUTTON, FOCUS_RING)}
             >
-                <ChevronRight className='h-5 w-5' aria-hidden />
+                <ChevronRight className='size-5' aria-hidden />
             </button>
         </nav>
     )

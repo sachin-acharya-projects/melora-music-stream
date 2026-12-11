@@ -1,3 +1,5 @@
+import { RefreshCw } from "lucide-react"
+
 import { usePlayerStore } from "@/features/player"
 import { ListeningChart } from "@/features/stats/components/listening-chart"
 import { StatsSummary } from "@/features/stats/components/stats-summary"
@@ -10,7 +12,6 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { cn } from "@/shared/lib/cn"
 import { Container } from "@/shared/ui/container"
 import { QueryState } from "@/shared/ui/query-state"
-import { RefreshCw } from "lucide-react"
 
 const EMPTY_STATS: StatsData = {
     total_plays: 0,
@@ -50,7 +51,7 @@ export default function StatsPage() {
                     <RefreshCw
                         aria-hidden
                         className={cn(
-                            "text-primary h-4 w-4",
+                            "text-primary size-4",
                             recalculate.isPending && "animate-spin",
                         )}
                     />

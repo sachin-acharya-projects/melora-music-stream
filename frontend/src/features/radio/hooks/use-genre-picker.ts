@@ -1,5 +1,6 @@
-import { shuffled } from "@/features/radio/lib/shuffle"
 import { useMemo, useState } from "react"
+
+import { shuffled } from "@/features/radio/lib/shuffle"
 
 export const GENRE_PREVIEW_LIMIT = 12
 const SURPRISE_MAX_GENRES = 3

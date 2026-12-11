@@ -1,5 +1,6 @@
-import { discoverService } from "@/features/discover/api"
 import { useQuery } from "@tanstack/react-query"
+
+import { discoverService } from "@/features/discover/api"
 
 export function useDiscover() {
     return useQuery({

@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import type { LucideIcon } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface ChannelToggleProps {
     label: string
@@ -21,7 +22,7 @@ export function ChannelToggle({ label, icon: Icon, enabled, onToggle }: ChannelT
                     : "border-ink-200 text-fg-muted hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10",
             )}
         >
-            <Icon className='h-4 w-4' aria-hidden />
+            <Icon className='size-4' aria-hidden />
             {label}
         </button>
     )

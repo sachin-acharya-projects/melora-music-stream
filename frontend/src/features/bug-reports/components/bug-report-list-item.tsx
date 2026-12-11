@@ -1,14 +1,15 @@
-import { BugSeverityBadge } from "@/features/bug-reports/components/bug-severity-badge"
-import { BugStatusBadge } from "@/features/bug-reports/components/bug-status-badge"
 import type { BugReport } from "@sachin-acharya-projects/bug-reporter"
 import { ChevronRight } from "lucide-react"
+
+import { BugSeverityBadge } from "@/features/bug-reports/components/bug-severity-badge"
+import { BugStatusBadge } from "@/features/bug-reports/components/bug-status-badge"
 
 export function BugReportListItem({ report, onOpen }: { report: BugReport; onOpen: () => void }) {
     return (
         <button
             type='button'
             onClick={onOpen}
-            className='flex w-full items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-black/5 focus-visible:bg-black/5 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5'
+            className='flex w-full items-center gap-4 p-4 text-left transition-colors hover:bg-black/5 focus-visible:bg-black/5 focus-visible:outline-none dark:hover:bg-white/5 dark:focus-visible:bg-white/5'
         >
             <div className='min-w-0 flex-1'>
                 <div className='flex flex-wrap items-center gap-2'>
@@ -24,7 +25,7 @@ export function BugReportListItem({ report, onOpen }: { report: BugReport; onOpe
             </div>
             <div className='flex shrink-0 items-center gap-3'>
                 <BugStatusBadge status={report.status} />
-                <ChevronRight className='text-ink-400 h-4 w-4' aria-hidden />
+                <ChevronRight className='text-ink-400 size-4' aria-hidden />
             </div>
         </button>
     )

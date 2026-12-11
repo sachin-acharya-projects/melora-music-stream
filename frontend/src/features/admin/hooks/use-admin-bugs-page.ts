@@ -1,4 +1,3 @@
-import { bugReportsService } from "@/features/bug-reports"
 import type {
     BugReport,
     BugReportSeverity,
@@ -7,6 +6,8 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { toast } from "react-toastify"
+
+import { bugReportsService } from "@/features/bug-reports"
 
 export const BUGS_PAGE_SIZE = 20
 

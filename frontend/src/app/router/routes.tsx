@@ -1,7 +1,8 @@
-import { RouteGuard, type RouteAccess } from "@/app/router/guards"
-import { BUG_REPORTER_ENABLED } from "@/shared/config"
-import { lazy, type ComponentType, type LazyExoticComponent } from "react"
+import { type ComponentType, lazy, type LazyExoticComponent } from "react"
 import { Navigate, Route, Routes } from "react-router-dom"
+
+import { type RouteAccess, RouteGuard } from "@/app/router/guards"
+import { BUG_REPORTER_ENABLED } from "@/shared/config"
 
 // Pages are the router's entry points, so they are lazy-loaded directly from
 // their feature's pages/ folder (one chunk per page) rather than through the

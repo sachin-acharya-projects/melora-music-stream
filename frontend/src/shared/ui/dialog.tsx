@@ -1,7 +1,8 @@
-import { cn } from "@/shared/lib/cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
+import { type ReactNode, type RefObject, useRef } from "react"
+
+import { cn } from "@/shared/lib/cn"
 import { DialogClose } from "@/shared/ui/dialog-close"
-import { useRef, type ReactNode, type RefObject } from "react"
 
 export interface DialogProps {
     open: boolean

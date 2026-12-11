@@ -1,9 +1,10 @@
+import { Loader2, Music } from "lucide-react"
 import { useEffect } from "react"
+import { toast } from "react-toastify"
+
 import { BackgroundWave } from "@/features/auth/components/background-wave"
 import { useAuth } from "@/features/auth/hooks/use-auth"
 import { AUTH_ERROR_STORAGE_KEY } from "@/shared/api/token-storage"
-import { Loader2, Music } from "lucide-react"
-import { toast } from "react-toastify"
 
 export default function Login() {
     const { login, isLoading } = useAuth()
@@ -22,8 +23,8 @@ export default function Login() {
 
             <div className='relative w-full max-w-lg space-y-10 rounded-2xl border border-neutral-200/60 bg-white/80 px-10 py-12 shadow-xl backdrop-blur-xl dark:border-neutral-800/60 dark:bg-neutral-900/80'>
                 <div className='flex flex-col items-center gap-5'>
-                    <div className='from-primary to-primary-hover shadow-primary/20 flex h-18 w-18 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-lg'>
-                        <Music className='h-9 w-9' />
+                    <div className='from-primary to-primary-hover shadow-primary/20 flex size-18 items-center justify-center rounded-full bg-linear-to-br text-white shadow-lg'>
+                        <Music className='size-9' />
                     </div>
                     <div className='space-y-2 text-center'>
                         <h1 className='text-4xl font-bold text-neutral-900 dark:text-white'>
@@ -42,9 +43,9 @@ export default function Login() {
                         className='flex w-full cursor-pointer items-center justify-center gap-4 rounded-xl border border-neutral-300 bg-white px-6 py-4 text-base font-medium text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700'
                     >
                         {isLoading ? (
-                            <Loader2 className='h-5 w-5 animate-spin' />
+                            <Loader2 className='size-5 animate-spin' />
                         ) : (
-                            <svg className='h-5 w-5 shrink-0' viewBox='0 0 24 24'>
+                            <svg className='size-5 shrink-0' viewBox='0 0 24 24'>
                                 <path
                                     fill='currentColor'
                                     d='M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z'

@@ -1,3 +1,6 @@
+import { Plus } from "lucide-react"
+
+import type { PlaylistSortOptions } from "@/features/playlists/api"
 import { CreatePlaylistDialog } from "@/features/playlists/components/create-playlist-dialog"
 import { PlaylistCard } from "@/features/playlists/components/playlist-card"
 import { PlaylistCollectionEmpty } from "@/features/playlists/components/playlist-collection-empty"
@@ -5,7 +8,6 @@ import { PlaylistCollectionHeader } from "@/features/playlists/components/playli
 import { PlaylistMenuDialogs } from "@/features/playlists/components/playlist-menu-dialogs"
 import { PlaylistSelectionBar } from "@/features/playlists/components/playlist-selection-bar"
 import { SearchAddDialog } from "@/features/playlists/components/search-add-dialog"
-import type { PlaylistSortOptions } from "@/features/playlists/api"
 import { usePlaylistCollection } from "@/features/playlists/hooks/use-playlist-collection"
 import type { PlaylistMembership, PlaylistsTab } from "@/features/playlists/lib/tabs"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
@@ -14,7 +16,6 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog"
 import { Container } from "@/shared/ui/container"
 import { QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { Plus } from "lucide-react"
 
 interface PlaylistCollectionProps {
     playlists: Playlist[]
@@ -92,7 +93,7 @@ export function PlaylistCollection({
                             onClick={() => collection.setCreateMode("create")}
                             className={`border-ink-300 text-ink-400 hover:border-primary hover:text-primary flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed transition-colors dark:border-white/10 ${FOCUS_RING}`}
                         >
-                            <Plus className='h-8 w-8' />
+                            <Plus className='size-8' />
                             <span className='text-sm font-medium'>New Playlist</span>
                         </button>
                     )}

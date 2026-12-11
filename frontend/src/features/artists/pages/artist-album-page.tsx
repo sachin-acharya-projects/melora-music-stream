@@ -1,16 +1,17 @@
-import { SongBrowser } from "@/features/library"
+import { AnimatePresence, motion } from "framer-motion"
+import { ChevronLeft, Disc3 } from "lucide-react"
+import { useMemo } from "react"
+import { Link, useParams } from "react-router-dom"
+
+import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
 import { useArtist, useArtistAlbums } from "@/features/artists/hooks/use-artists"
+import { SongBrowser } from "@/features/library"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { slugify } from "@/shared/lib/format"
 import type { ArtistSong } from "@/shared/types"
-import { AnimatePresence, motion } from "framer-motion"
-import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
-import { ChevronLeft, Disc3 } from "lucide-react"
-import { useMemo } from "react"
-import { Link, useParams } from "react-router-dom"
 
 export default function ArtistAlbum() {
     const { slug, albumKey } = useParams<{ slug: string; albumKey: string }>()
@@ -41,7 +42,7 @@ export default function ArtistAlbum() {
                 to={`/artists/${slug}`}
                 className='text-ink-500 hover:text-primary mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm transition-colors'
             >
-                <ChevronLeft className='h-4 w-4' /> {artist?.name ?? "Artist"}
+                <ChevronLeft className='size-4' /> {artist?.name ?? "Artist"}
             </Link>
 
             <QueryState
@@ -73,11 +74,11 @@ export default function ArtistAlbum() {
                                             src={album.cover_image_url ?? songs[0]?.thumbnail}
                                             alt={album.name}
                                             referrerPolicy='no-referrer'
-                                            className='h-44 w-44 rounded-2xl object-cover shadow-lg sm:h-56 sm:w-56'
+                                            className='size-44 rounded-2xl object-cover shadow-lg sm:size-56'
                                         />
                                     ) : (
-                                        <div className='from-brand-400 to-primary-hover flex h-44 w-44 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg sm:h-56 sm:w-56'>
-                                            <Disc3 className='h-16 w-16 text-white' />
+                                        <div className='from-brand-400 to-primary-hover flex size-44 items-center justify-center rounded-2xl bg-linear-to-br shadow-lg sm:size-56'>
+                                            <Disc3 className='size-16 text-white' />
                                         </div>
                                     )}
                                 </div>

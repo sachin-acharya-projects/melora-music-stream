@@ -1,10 +1,11 @@
+import { create } from "zustand"
+import { createJSONStorage, persist } from "zustand/middleware"
+
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { MAX_RECENT, restorePlayerState, syncPlayerState } from "@/features/player/lib/state-sync"
 import type { LastTrackSnapshot, PlayerState, PlayerStore } from "@/features/player/types"
-import type { Song } from "@/shared/types"
-import { create } from "zustand"
-import { createJSONStorage, persist } from "zustand/middleware"
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"
+import type { Song } from "@/shared/types"
 
 export type { PlaylistItem } from "@/features/player/types"
 
@@ -17,7 +18,7 @@ const mergeRecentSongs = (local: Song[], server: Song[]): Song[] => {
     const seen = new Set<string>()
     const merged: Song[] = []
     for (const song of [...server, ...local]) {
-        if (song && song.id && !seen.has(song.id)) {
+        if (song?.id && !seen.has(song.id)) {
             seen.add(song.id)
             merged.push(song)
         }
@@ -66,7 +67,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     lastPlaylistId: playlistId,
                     recentSongs: addRecentSong(get().recentSongs, songs[startIndex]),
                 })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             reorderPlaylist: (items) => {
@@ -75,7 +76,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     ? items.findIndex((item) => item.queueId === currentSong.queueId)
                     : -1
                 set({ playlist: items, currentIndex: newIndex })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             playNext: () => {
@@ -100,7 +101,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     isPlaying: true,
                     recentSongs: addRecentSong(get().recentSongs, nextItem),
                 })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             playPrevious: () => {
@@ -131,7 +132,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     isPlaying: true,
                     recentSongs: addRecentSong(get().recentSongs, prevItem),
                 })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             addToQueue: (song) => {
@@ -148,7 +149,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     })
                 }
 
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             addToQueueNext: (song) => {
@@ -166,7 +167,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     set({ currentIndex: insertAt, currentSong: newItem, isPlaying: true })
                 }
 
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             removeFromQueue: (queueId) => {
@@ -188,7 +189,7 @@ export const usePlayerStore = create<PlayerStore>()(
                             unshuffledPlaylist: null,
                             shuffle: false,
                         })
-                        get().syncWithBackend()
+                        void get().syncWithBackend()
                         return
                     }
                     const newIndex = Math.min(removeIndex, newPlaylist.length - 1)
@@ -200,13 +201,13 @@ export const usePlayerStore = create<PlayerStore>()(
                         isPlaying: true,
                         progress: 0,
                     })
-                    get().syncWithBackend()
+                    void get().syncWithBackend()
                     return
                 }
 
                 const newIndex = removeIndex < currentIndex ? currentIndex - 1 : currentIndex
                 set({ playlist: newPlaylist, currentIndex: newIndex })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             toggleShuffle: () => {
@@ -238,7 +239,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     })
                 }
 
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             stop: () => {
@@ -254,7 +255,7 @@ export const usePlayerStore = create<PlayerStore>()(
                     shuffle: false,
                     unshuffledPlaylist: null,
                 })
-                get().syncWithBackend()
+                void get().syncWithBackend()
             },
 
             togglePlay: () => set((state) => ({ isPlaying: !state.isPlaying })),

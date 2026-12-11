@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import { Search } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 interface AdminSearchInputProps {
     value: string
@@ -17,7 +18,7 @@ export function AdminSearchInput({
     return (
         <div className={cn("relative", className)}>
             <Search
-                className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2'
+                className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2'
                 aria-hidden
             />
             <input

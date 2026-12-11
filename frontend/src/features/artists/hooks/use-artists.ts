@@ -1,10 +1,11 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { toast } from "react-toastify"
+
 import {
     artistService,
     type ArtistSortOptions,
     type FollowingFilterOptions,
 } from "@/features/artists/api"
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "react-toastify"
 import { API_LIMITS } from "@/shared/lib/constants"
 import { MESSAGES } from "@/shared/lib/messages"
 
@@ -107,7 +108,7 @@ export function useImportYouTubeArtist() {
     return useMutation({
         mutationFn: artistService.importYouTube,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["artists"] })
         },
     })
 }
@@ -118,8 +119,8 @@ export function useFollowArtist() {
     return useMutation({
         mutationFn: artistService.toggleFollow,
         onSuccess: (result) => {
-            queryClient.invalidateQueries({ queryKey: ["artists"] })
-            queryClient.invalidateQueries({ queryKey: ["artist"] })
+            void queryClient.invalidateQueries({ queryKey: ["artists"] })
+            void queryClient.invalidateQueries({ queryKey: ["artist"] })
             toast.success(result.is_following ? "Following artist" : "Unfollowed artist")
         },
         onError: () => toast.error(MESSAGES.FOLLOW_UPDATE_FAILED),

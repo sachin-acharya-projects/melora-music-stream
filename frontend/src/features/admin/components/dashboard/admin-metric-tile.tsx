@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import type { LucideIcon } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 const TONES = {
     green: "bg-green-100 text-green-500 dark:bg-green-950",
@@ -22,11 +23,11 @@ export function AdminMetricTile({ label, value, icon: Icon, tone }: AdminMetric)
             <div className='flex items-center gap-3'>
                 <span
                     className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-xl",
+                        "flex size-10 items-center justify-center rounded-xl",
                         TONES[tone],
                     )}
                 >
-                    <Icon className='h-5 w-5' aria-hidden />
+                    <Icon className='size-5' aria-hidden />
                 </span>
                 <div>
                     <p className='text-fg-muted text-xs font-medium'>{label}</p>

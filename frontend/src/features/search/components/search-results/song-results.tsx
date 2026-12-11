@@ -1,8 +1,9 @@
+import { Download, ListMusic } from "lucide-react"
+import type { MouseEvent } from "react"
+
 import type { Song } from "@/shared/types"
 import { SongRow } from "@/shared/ui/song-row"
 import { ViewToggle } from "@/shared/ui/view-toggle"
-import { Download, ListMusic } from "lucide-react"
-import type { MouseEvent } from "react"
 
 interface SongResultsProps {
     songs: Song[]

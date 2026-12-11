@@ -1,7 +1,8 @@
-import type { Artist } from "@/shared/types"
-import { formatCount } from "@/shared/lib/format"
 import { Check, Download, Heart, Loader2, Youtube } from "lucide-react"
 import { useNavigate } from "react-router-dom"
+
+import { formatCount } from "@/shared/lib/format"
+import type { Artist } from "@/shared/types"
 
 interface ArtistCardProps {
     artist: Artist
@@ -30,7 +31,7 @@ export function ArtistCard({
             onImport?.(artist)
             return
         }
-        navigate(`/artists/${artist.slug}`)
+        void navigate(`/artists/${artist.slug}`)
     }
 
     return (
@@ -47,10 +48,10 @@ export function ArtistCard({
                         loading='lazy'
                         decoding='async'
                         referrerPolicy='no-referrer'
-                        className='h-full w-full object-cover'
+                        className='size-full object-cover'
                     />
                 ) : (
-                    <div className='from-brand-400 to-primary-hover flex h-full w-full items-center justify-center bg-gradient-to-br'>
+                    <div className='from-brand-400 to-primary-hover flex size-full items-center justify-center bg-linear-to-br'>
                         <span className='text-4xl font-bold text-white'>
                             {artist.name.charAt(0).toUpperCase()}
                         </span>
@@ -60,10 +61,10 @@ export function ArtistCard({
             </div>
             {artist.is_from_youtube && (
                 <span
-                    className='bg-primary-hover absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded-full shadow-md'
+                    className='bg-primary-hover absolute top-2 left-2 z-10 flex size-6 items-center justify-center rounded-full shadow-md'
                     title='YouTube artist'
                 >
-                    <Youtube className='h-3.5 w-3.5 text-white' />
+                    <Youtube className='size-3.5 text-white' />
                 </span>
             )}
 
@@ -102,11 +103,11 @@ export function ArtistCard({
             {artist.is_external && onImport && (
                 <span className='bg-brand-100 text-primary-hover dark:bg-brand-950 dark:text-brand-400 mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium'>
                     {isImporting ? (
-                        <Loader2 className='h-3 w-3 animate-spin' />
+                        <Loader2 className='size-3 animate-spin' />
                     ) : isImported ? (
-                        <Check className='h-3 w-3' />
+                        <Check className='size-3' />
                     ) : (
-                        <Download className='h-3 w-3' />
+                        <Download className='size-3' />
                     )}
                     {isImporting ? "Importing..." : isImported ? "In library" : "Click to import"}
                 </span>
@@ -118,7 +119,7 @@ export function ArtistCard({
                 aria-label={
                     artist.is_external && onImport ? `Import ${artist.name}` : `Open ${artist.name}`
                 }
-                className='focus-visible:ring-ring absolute inset-0 z-[1] cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:outline-none'
+                className='focus-visible:ring-ring absolute inset-0 z-1 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:outline-none'
             />
 
             {onFollow && !artist.is_external && (
@@ -130,7 +131,7 @@ export function ArtistCard({
                         onFollow(artist)
                     }}
                     disabled={isFollowing}
-                    className={`absolute top-2 right-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`absolute top-2 right-2 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-all hover:scale-110 disabled:cursor-not-allowed disabled:opacity-60 ${
                         artist.is_following
                             ? "border-primary bg-primary-hover text-white"
                             : "border-white/40 bg-black/40 text-white"
@@ -138,9 +139,9 @@ export function ArtistCard({
                     title={artist.is_following ? "Unfollow" : "Follow"}
                 >
                     {isFollowing ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
+                        <Loader2 className='size-4 animate-spin' />
                     ) : (
-                        <Heart className={`h-4 w-4 ${artist.is_following ? "fill-current" : ""}`} />
+                        <Heart className={`size-4 ${artist.is_following ? "fill-current" : ""}`} />
                     )}
                 </button>
             )}

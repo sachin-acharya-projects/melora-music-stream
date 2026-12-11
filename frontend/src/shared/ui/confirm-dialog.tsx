@@ -1,8 +1,9 @@
+import { AlertCircle } from "lucide-react"
+
 import { cn } from "@/shared/lib/cn"
 import { Button } from "@/shared/ui/button"
 import { Dialog } from "@/shared/ui/dialog"
 import { DialogClose } from "@/shared/ui/dialog-close"
-import { AlertCircle } from "lucide-react"
 
 interface ConfirmDialogProps {
     isOpen: boolean
@@ -42,7 +43,7 @@ export function ConfirmDialog({
                             : "bg-blue-50 text-blue-600 dark:bg-blue-500/10",
                     )}
                 >
-                    <AlertCircle className='h-6 w-6' aria-hidden />
+                    <AlertCircle className='size-6' aria-hidden />
                 </div>
                 <div className='flex-1'>
                     <h3 className='text-lg font-bold' aria-hidden>

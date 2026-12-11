@@ -1,6 +1,7 @@
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from "axios"
 import { AxiosError } from "axios"
 import { afterEach, describe, expect, it, vi } from "vitest"
+
 import { http, refreshHttp } from "@/shared/api/http"
 import { onSessionExpired, tokenStorage } from "@/shared/api/token-storage"
 
@@ -35,7 +36,7 @@ describe("http auth handling", () => {
             respond(config, config.headers.Authorization === "Bearer new" ? 200 : 401, { ok: 1 })
         refreshHttp.defaults.adapter = (config) =>
             respond(config, 200, { access_token: "new", refresh_token: "refresh2" })
-        const { data } = await http.get("/auth/me")
+        const { data } = await http.get<{ ok: number }>("/auth/me")
         expect(data).toEqual({ ok: 1 })
         expect(tokenStorage.getRefreshToken()).toBe("refresh2")
     })

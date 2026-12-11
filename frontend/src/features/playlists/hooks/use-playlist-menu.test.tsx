@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import type { Playlist, Song } from "@/shared/types"
 
 const removeSongs = vi.fn()
@@ -17,8 +18,14 @@ vi.mock("react-toastify", () => ({ toast: { success: vi.fn(), error: vi.fn() } }
 
 const { usePlaylistMenu } = await import("@/features/playlists/hooks/use-playlist-menu")
 
-const song = (id: string) =>
-    ({ id, title: id, uploader: "", thumbnail: "", duration: 1, created_at: "" }) as Song
+const song = (id: string) => ({
+    id,
+    title: id,
+    uploader: "",
+    thumbnail: "",
+    duration: 1,
+    created_at: "",
+})
 const playlist = (id: string, songs: Song[] = []) =>
     ({ id, name: id, songs }) as unknown as Playlist
 

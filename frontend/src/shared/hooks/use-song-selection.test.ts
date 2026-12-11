@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
+
 import { useSongSelection } from "@/shared/hooks/use-song-selection"
 
 const songs = ["a", "b", "c"].map((id) => ({

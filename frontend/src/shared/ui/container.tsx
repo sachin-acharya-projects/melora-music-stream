@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import type { ReactNode } from "react"
+
+import { cn } from "@/shared/lib/cn"
 
 const WIDTHS = {
     narrow: "max-w-225",

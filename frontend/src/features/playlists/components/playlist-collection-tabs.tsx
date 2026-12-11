@@ -1,4 +1,4 @@
-import { TAB_LABELS, type PlaylistsTab } from "@/features/playlists/lib/tabs"
+import { type PlaylistsTab, TAB_LABELS } from "@/features/playlists/lib/tabs"
 import { cn } from "@/shared/lib/cn"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
 

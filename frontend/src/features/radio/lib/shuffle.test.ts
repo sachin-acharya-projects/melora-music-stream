@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { shuffled } from "@/features/radio/lib/shuffle"
 
 describe("shuffled", () => {

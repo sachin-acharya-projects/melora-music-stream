@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import { ListMusic, MicVocal } from "lucide-react"
+
+import { cn } from "@/shared/lib/cn"
 
 export type SidePanelTab = "queue" | "lyrics"
 
@@ -36,7 +37,7 @@ export function SidePanelTabs({
                                 : "text-fg-muted hover:text-ink-800 dark:hover:text-white",
                         )}
                     >
-                        <Icon className='h-4 w-4' /> {label}
+                        <Icon className='size-4' /> {label}
                     </button>
                 ))}
             </div>

@@ -1,9 +1,10 @@
+import { EyeOff, Pencil, Star, Trash2 } from "lucide-react"
+
+import { AdminThumb } from "@/features/admin/components/admin-thumb"
 import { AdminActionButton } from "@/features/admin/components/common/admin-action-button"
 import { AdminBadge } from "@/features/admin/components/common/admin-badge"
 import { AdminListRow } from "@/features/admin/components/common/admin-list-row"
-import { AdminThumb } from "@/features/admin/components/admin-thumb"
 import type { AdminArtist } from "@/features/admin/types"
-import { EyeOff, Pencil, Star, Trash2 } from "lucide-react"
 
 interface AdminArtistRowProps {
     artist: AdminArtist
@@ -28,7 +29,7 @@ export function AdminArtistRow({
                 <AdminThumb
                     src={artist.thumbnail_url}
                     alt={artist.name}
-                    className='h-12 w-12 rounded-xl'
+                    className='size-12 rounded-xl'
                 />
             }
             title={artist.name}
@@ -50,7 +51,7 @@ export function AdminArtistRow({
                         onClick={onToggleFeature}
                         disabled={busy.feature}
                     >
-                        <Star className='h-4 w-4' aria-hidden />
+                        <Star className='size-4' aria-hidden />
                     </AdminActionButton>
                     <AdminActionButton
                         label={artist.is_published ? "Hide" : "Publish"}
@@ -60,16 +61,16 @@ export function AdminArtistRow({
                         disabled={busy.publish}
                     >
                         {artist.is_published ? (
-                            <EyeOff className='h-4 w-4' aria-hidden />
+                            <EyeOff className='size-4' aria-hidden />
                         ) : (
                             <span className='text-sm'>Publish</span>
                         )}
                     </AdminActionButton>
                     <AdminActionButton label='Edit' hover='blue' onClick={onEdit}>
-                        <Pencil className='h-4 w-4' aria-hidden />
+                        <Pencil className='size-4' aria-hidden />
                     </AdminActionButton>
                     <AdminActionButton label='Delete' hover='red' onClick={onDelete}>
-                        <Trash2 className='h-4 w-4' aria-hidden />
+                        <Trash2 className='size-4' aria-hidden />
                     </AdminActionButton>
                 </>
             }

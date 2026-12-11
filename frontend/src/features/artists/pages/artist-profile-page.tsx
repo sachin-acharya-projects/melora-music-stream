@@ -1,3 +1,7 @@
+import { AnimatePresence, motion } from "framer-motion"
+import { Mic2 } from "lucide-react"
+import { useParams } from "react-router-dom"
+
 import { ArtistMoreInfoDialog } from "@/features/artists/components/artist-more-info-dialog"
 import { ArtistAlbumsGrid } from "@/features/artists/components/artist-profile/artist-albums-grid"
 import { ArtistHeader } from "@/features/artists/components/artist-profile/artist-header"
@@ -10,9 +14,6 @@ import { useTitle } from "@/shared/hooks/use-title"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { AnimatePresence, motion } from "framer-motion"
-import { Mic2 } from "lucide-react"
-import { useParams } from "react-router-dom"
 
 export default function ArtistProfilePage() {
     const { slug = "" } = useParams<{ slug: string }>()

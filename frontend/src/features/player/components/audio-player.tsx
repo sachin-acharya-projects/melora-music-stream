@@ -1,13 +1,14 @@
+import { AnimatePresence } from "framer-motion"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useLocation } from "react-router-dom"
+import { toast } from "react-toastify"
+
 import { playerApi } from "@/features/player/api"
 import { MiniPlayer } from "@/features/player/components/mini-player"
 import { useListenTracking } from "@/features/player/hooks/use-listen-tracking"
 import { useMediaSession } from "@/features/player/hooks/use-media-session"
 import { useStreaming } from "@/features/player/hooks/use-streaming"
 import { usePlayerStore } from "@/features/player/store"
-import { AnimatePresence } from "framer-motion"
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useLocation } from "react-router-dom"
-import { toast } from "react-toastify"
 
 export function AudioPlayer() {
     // Narrow selectors: this component must not re-render on every timeupdate.

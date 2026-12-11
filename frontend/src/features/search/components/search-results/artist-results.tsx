@@ -1,7 +1,8 @@
+import { Loader2, Mic2, Play, UserRound } from "lucide-react"
+
 import { SearchRow } from "@/features/search/components/search-results/search-row"
 import type { SearchArtistItem } from "@/features/search/types"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { Loader2, Mic2, Play, UserRound } from "lucide-react"
 
 export function ArtistResults({
     artists,
@@ -27,19 +28,19 @@ export function ArtistResults({
                                 <ImageWithFallback
                                     src={artist.thumbnail}
                                     alt={artist.name}
-                                    className='h-28 w-28'
-                                    fallback={<Mic2 className='text-ink-400 h-8 w-8' />}
+                                    className='size-28'
+                                    fallback={<Mic2 className='text-ink-400 size-8' />}
                                 />
                             ) : (
-                                <span className='bg-ink-100 flex h-28 w-28 items-center justify-center dark:bg-white/10'>
-                                    <Mic2 className='text-ink-400 h-8 w-8' />
+                                <span className='bg-ink-100 flex size-28 items-center justify-center dark:bg-white/10'>
+                                    <Mic2 className='text-ink-400 size-8' />
                                 </span>
                             )}
                             <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                 {playingKey === artist.name ? (
-                                    <Loader2 className='h-6 w-6 animate-spin text-white' />
+                                    <Loader2 className='size-6 animate-spin text-white' />
                                 ) : (
-                                    <Play className='h-6 w-6 translate-x-0.5 fill-current text-white' />
+                                    <Play className='size-6 translate-x-0.5 fill-current text-white' />
                                 )}
                             </span>
                         </span>

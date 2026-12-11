@@ -1,11 +1,12 @@
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { usePlayerStore } from "@/features/player"
 import type { RadioResponse, RadioSeedType } from "@/features/radio/api"
 import { useGenerateRadio } from "@/features/radio/hooks/use-recommendations"
 import { shuffled } from "@/features/radio/lib/shuffle"
 import { MESSAGES } from "@/shared/lib/messages"
 import type { ArtistSong } from "@/shared/types"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 export const toPlayable = (songs: ArtistSong[]) =>
     songs.map((s) => ({ ...s, created_at: s.created_at ?? "" }))

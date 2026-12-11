@@ -1,7 +1,8 @@
-import { historyService } from "@/features/history/api"
-import type { Song } from "@/shared/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "react-toastify"
+
+import { historyService } from "@/features/history/api"
+import type { Song } from "@/shared/types"
 
 export function useHistory(options: { page?: number; page_size?: number } = {}) {
     return useQuery({
@@ -24,9 +25,9 @@ export function useRecordListen() {
         mutationFn: ({ song, playDuration }: { song: Song; playDuration?: number }) =>
             historyService.record(song, playDuration),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["history"] })
-            queryClient.invalidateQueries({ queryKey: ["stats"] })
-            queryClient.invalidateQueries({ queryKey: ["artist"] })
+            void queryClient.invalidateQueries({ queryKey: ["history"] })
+            void queryClient.invalidateQueries({ queryKey: ["stats"] })
+            void queryClient.invalidateQueries({ queryKey: ["artist"] })
         },
         onError: () => toast.error("Failed to record listen"),
     })

@@ -1,7 +1,8 @@
+import { BellRing } from "lucide-react"
+
 import { formatRelativeTime } from "@/features/notifications/lib/relative-time"
 import type { Notification } from "@/features/notifications/types"
 import { cn } from "@/shared/lib/cn"
-import { BellRing } from "lucide-react"
 
 interface NotificationItemProps {
     notification: Notification
@@ -22,13 +23,13 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
         >
             <div
                 className={cn(
-                    "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+                    "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full",
                     unread
                         ? "bg-primary text-white"
                         : "bg-ink-100 text-ink-400 dark:bg-white/10 dark:text-neutral-500",
                 )}
             >
-                <BellRing className='h-4 w-4' aria-hidden />
+                <BellRing className='size-4' aria-hidden />
             </div>
             <div className='min-w-0 flex-1'>
                 <div className='flex items-center justify-between gap-2'>
@@ -46,7 +47,7 @@ export function NotificationItem({ notification, onOpen }: NotificationItemProps
                 )}
             </div>
             {unread && (
-                <span className='bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full'>
+                <span className='bg-primary mt-1.5 size-2 shrink-0 rounded-full'>
                     <span className='sr-only'>Unread</span>
                 </span>
             )}

@@ -1,6 +1,7 @@
-import { act, render, screen, waitFor, fireEvent } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import { notifySessionExpired, tokenStorage } from "@/shared/api/token-storage"
 
 const getCurrentUser = vi.fn()

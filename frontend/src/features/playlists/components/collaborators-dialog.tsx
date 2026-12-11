@@ -1,9 +1,10 @@
+import { Users, X } from "lucide-react"
+
 import { CollaboratorInvite } from "@/features/playlists/components/collaborator-invite"
 import { useCollaborators } from "@/features/playlists/hooks/use-playlists"
 import { Avatar } from "@/shared/ui/avatar"
 import { Dialog } from "@/shared/ui/dialog"
 import { Spinner } from "@/shared/ui/spinner"
-import { Users, X } from "lucide-react"
 
 interface CollaboratorsDialogProps {
     playlistId: string
@@ -21,7 +22,7 @@ export function CollaboratorsDialog({ playlistId, canManage, onClose }: Collabor
             onOpenChange={(open) => !open && onClose()}
             title={
                 <span className='flex items-center gap-2'>
-                    <Users className='text-primary-hover h-5 w-5' /> Collaborators
+                    <Users className='text-primary-hover size-5' /> Collaborators
                 </span>
             }
             className='dark:bg-card max-w-lg shadow-xl'
@@ -69,11 +70,11 @@ export function CollaboratorsDialog({ playlistId, canManage, onClose }: Collabor
                                 <button
                                     type='button'
                                     onClick={() => removeCollaborator(collab.user_id)}
-                                    className='text-ink-400 hover:text-primary focus-visible:ring-ring cursor-pointer rounded transition-colors focus-visible:ring-2 focus-visible:outline-none'
+                                    className='text-ink-400 hover:text-primary focus-visible:ring-ring cursor-pointer rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none'
                                     title='Remove collaborator'
                                     aria-label={`Remove ${collab.display_name || collab.username}`}
                                 >
-                                    <X className='h-4 w-4' />
+                                    <X className='size-4' />
                                 </button>
                             )}
                         </div>

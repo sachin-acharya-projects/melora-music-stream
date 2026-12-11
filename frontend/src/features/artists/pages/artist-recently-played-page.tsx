@@ -1,13 +1,14 @@
-import { SongCard } from "@/shared/ui/song-card"
+import { Clock } from "lucide-react"
+import { Link, useParams } from "react-router-dom"
+
+import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
 import { useArtist, useArtistRecentlyPlayed } from "@/features/artists/hooks/use-artists"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong } from "@/shared/types"
-import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
-import { Clock } from "lucide-react"
-import { Link, useParams } from "react-router-dom"
+import { SongCard } from "@/shared/ui/song-card"
 
 const RECENTLY_PLAYED_LIMIT = 100
 
@@ -34,7 +35,7 @@ export default function ArtistRecentlyPlayed() {
                 to={`/artists/${slug}`}
                 className='text-ink-500 hover:text-primary mb-6 flex w-fit cursor-pointer items-center gap-1 text-sm transition-colors'
             >
-                <Clock className='h-4 w-4' /> {artist?.name ?? "Artist"}
+                <Clock className='size-4' /> {artist?.name ?? "Artist"}
             </Link>
 
             <div className='mb-6'>

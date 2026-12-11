@@ -1,8 +1,8 @@
 import type { LyricsResponse } from "@/features/player/types"
-import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
+import type { Song } from "@/shared/types"
 
 export interface UserState {
     last_song_id: string | null

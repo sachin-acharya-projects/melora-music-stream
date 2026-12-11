@@ -1,6 +1,7 @@
-import { usePlayerStore } from "@/features/player/store"
 import { Volume1, Volume2, VolumeX } from "lucide-react"
 import { useEffect, useRef } from "react"
+
+import { usePlayerStore } from "@/features/player/store"
 
 export function VolumeControl() {
     const volume = usePlayerStore((s) => s.volume)
@@ -25,11 +26,11 @@ export function VolumeControl() {
                 aria-label={label}
             >
                 {volume === 0 ? (
-                    <VolumeX className='h-6 w-6' />
+                    <VolumeX className='size-6' />
                 ) : volume < 0.5 ? (
-                    <Volume1 className='h-6 w-6' />
+                    <Volume1 className='size-6' />
                 ) : (
-                    <Volume2 className='h-6 w-6' />
+                    <Volume2 className='size-6' />
                 )}
             </button>
             <div className='flex h-5 w-0 items-center overflow-hidden transition-all duration-300 group-focus-within:ml-1 group-focus-within:w-28 group-hover:ml-1 group-hover:w-28 max-md:ml-1 max-md:w-28'>

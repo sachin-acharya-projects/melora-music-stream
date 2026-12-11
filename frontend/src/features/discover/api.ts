@@ -1,6 +1,6 @@
-import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
+import type { Song } from "@/shared/types"
 
 export interface DiscoverAlbum {
     audio_playlist_id: string

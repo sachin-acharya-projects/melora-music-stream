@@ -1,6 +1,7 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
 import { notificationsService } from "@/features/notifications/api"
 import type { NotificationEventSettings } from "@/features/notifications/types"
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const LIST_PAGE_SIZE = 20
 
@@ -33,7 +34,7 @@ export function useNotificationSettings() {
 function useInvalidateNotifications() {
     const queryClient = useQueryClient()
     return () => {
-        queryClient.invalidateQueries({ queryKey: ["notifications"] })
+        void queryClient.invalidateQueries({ queryKey: ["notifications"] })
     }
 }
 

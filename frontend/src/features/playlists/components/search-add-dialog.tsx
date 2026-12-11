@@ -1,13 +1,14 @@
-import { searchApi } from "@/features/search"
-import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
-import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
-import type { Playlist, Song } from "@/shared/types"
-import { MESSAGES } from "@/shared/lib/messages"
-import { Dialog } from "@/shared/ui/dialog"
-import { SearchAddResults } from "@/features/playlists/components/search-add-results"
 import { Import, Loader2, Search } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-toastify"
+
+import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
+import { SearchAddResults } from "@/features/playlists/components/search-add-results"
+import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
+import { searchApi } from "@/features/search"
+import { MESSAGES } from "@/shared/lib/messages"
+import type { Playlist, Song } from "@/shared/types"
+import { Dialog } from "@/shared/ui/dialog"
 
 export function SearchAddDialog({
     playlists,
@@ -115,7 +116,7 @@ export function SearchAddDialog({
                 )}
                 {!lockedTargetId && isCreating && (
                     <p className='text-ink-500 flex items-center gap-1.5 text-xs'>
-                        <Loader2 className='h-3 w-3 animate-spin' /> Creating a new playlist…
+                        <Loader2 className='size-3 animate-spin' /> Creating a new playlist…
                     </p>
                 )}
             </div>
@@ -135,9 +136,9 @@ export function SearchAddDialog({
                     className='bg-primary-hover hover:bg-primary-active flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                 >
                     {isSearching ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
+                        <Loader2 className='size-4 animate-spin' />
                     ) : (
-                        <Search className='h-4 w-4' />
+                        <Search className='size-4' />
                     )}
                     Search
                 </button>
@@ -176,7 +177,7 @@ export function SearchAddDialog({
                     onClick={onSwitchToImport}
                     className='text-fg-muted hover:text-primary-hover dark:hover:text-brand-400 mt-4 flex cursor-pointer items-center justify-center gap-2 self-center border-t pt-4 text-sm font-medium transition-colors'
                 >
-                    <Import className='h-4 w-4' /> Import from YouTube instead
+                    <Import className='size-4' /> Import from YouTube instead
                 </button>
             )}
         </Dialog>

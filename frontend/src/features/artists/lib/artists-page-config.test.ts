@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import { artistsPageTitle, viewAllHrefFor } from "@/features/artists/lib/artists-page-config"
 
 describe("artists page config", () => {

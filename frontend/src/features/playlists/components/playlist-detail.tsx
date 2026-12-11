@@ -1,3 +1,5 @@
+import { ChevronLeft } from "lucide-react"
+
 import { BulkActionBar } from "@/features/playlists/components/bulk-action-bar"
 import { PlaylistDetailDialogs } from "@/features/playlists/components/playlist-detail-dialogs"
 import { PlaylistDetailHeader } from "@/features/playlists/components/playlist-detail-header"
@@ -6,7 +8,6 @@ import { PlaylistSongList } from "@/features/playlists/components/playlist-song-
 import { usePlaylistDetail } from "@/features/playlists/hooks/use-playlist-detail"
 import { Container } from "@/shared/ui/container"
 import { QueryState } from "@/shared/ui/query-state"
-import { ChevronLeft } from "lucide-react"
 
 export function PlaylistDetail({ playlistId }: { playlistId: string }) {
     const detail = usePlaylistDetail(playlistId)
@@ -17,9 +18,9 @@ export function PlaylistDetail({ playlistId }: { playlistId: string }) {
             <button
                 type='button'
                 onClick={detail.navigateBackToCollection}
-                className='text-ink-500 hover:text-primary focus-visible:ring-ring mb-6 flex cursor-pointer items-center gap-1 rounded text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none'
+                className='text-ink-500 hover:text-primary focus-visible:ring-ring mb-6 flex cursor-pointer items-center gap-1 rounded-sm text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none'
             >
-                <ChevronLeft className='h-4 w-4' /> Playlists
+                <ChevronLeft className='size-4' /> Playlists
             </button>
 
             <QueryState

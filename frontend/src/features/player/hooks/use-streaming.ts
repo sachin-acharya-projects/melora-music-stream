@@ -1,5 +1,6 @@
-import { playerApi } from "@/features/player/api"
 import { useQuery } from "@tanstack/react-query"
+
+import { playerApi } from "@/features/player/api"
 
 export function useStreaming(videoId: string | undefined) {
     return useQuery({

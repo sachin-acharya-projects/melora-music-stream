@@ -1,9 +1,10 @@
+import { useState } from "react"
+import { toast } from "react-toastify"
+
 import { playlistService } from "@/features/playlists/api"
 import { usePlaylist, usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { useQueueStore } from "@/features/queue"
 import type { Playlist, Song } from "@/shared/types"
-import { useState } from "react"
-import { toast } from "react-toastify"
 
 export interface MergeState {
     playlist: Playlist

@@ -1,9 +1,10 @@
-import { SongCard } from "@/shared/ui/song-card"
-import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
-import type { ArtistSong } from "@/shared/types"
-import { Spinner } from "@/shared/ui/spinner"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
+
+import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
+import type { ArtistSong } from "@/shared/types"
+import { SongCard } from "@/shared/ui/song-card"
+import { Spinner } from "@/shared/ui/spinner"
 
 interface SongSectionProps {
     title: string
@@ -49,19 +50,19 @@ export function SongSection({
                     <div className='flex items-center gap-2'>
                         <button
                             onClick={() => scrollBy(-1)}
-                            className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
+                            className='bg-surface hover:border-brand-200 flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                             title='Scroll left'
                             aria-label='Scroll left'
                         >
-                            <ChevronLeft className='h-4 w-4' />
+                            <ChevronLeft className='size-4' />
                         </button>
                         <button
                             onClick={() => scrollBy(1)}
-                            className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
+                            className='bg-surface hover:border-brand-200 flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                             title='Scroll right'
                             aria-label='Scroll right'
                         >
-                            <ChevronRight className='h-4 w-4' />
+                            <ChevronRight className='size-4' />
                         </button>
                     </div>
                 </div>

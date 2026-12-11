@@ -128,9 +128,9 @@ class RecommendationsService:
 
         songs: list[dict[str, Any]] = []
         for name in self._suggestion_seeds(user_id, stats):
-            for song in _search_track_songs(name):
-                if _track_unseen(song, seen):
-                    songs.append(song)
+            songs.extend(
+                song for song in _search_track_songs(name) if _track_unseen(song, seen)
+            )
             if len(songs) >= limit * 3:
                 break
 
@@ -174,9 +174,11 @@ class RecommendationsService:
         elif seed_type == "artist":
             artist = self.repo.published_artist(seed_value)
             if artist is not None:
-                for song in _search_track_songs(artist.name):
-                    if _track_unseen(song, seen):
-                        candidates.append(song)
+                candidates.extend(
+                    song
+                    for song in _search_track_songs(artist.name)
+                    if _track_unseen(song, seen)
+                )
         else:
             raise BadRequestError(Messages.INVALID_SEED_TYPE)
 
@@ -224,9 +226,9 @@ class RecommendationsService:
         artists = self._artists_for_genre(genre)
         queries = [artist.name for artist in artists] or [f"{genre} songs"]
         for query in queries:
-            for song in _search_track_songs(query):
-                if _track_unseen(song, seen):
-                    candidates.append(song)
+            candidates.extend(
+                song for song in _search_track_songs(query) if _track_unseen(song, seen)
+            )
 
 
 def _songs(items: list[dict[str, Any]]) -> list[SongOut]:

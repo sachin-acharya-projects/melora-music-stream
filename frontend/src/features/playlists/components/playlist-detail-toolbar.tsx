@@ -1,9 +1,10 @@
+import { LayoutList, Search } from "lucide-react"
+
 import type { PlaylistDetailController } from "@/features/playlists/hooks/use-playlist-detail"
 import { cn } from "@/shared/lib/cn"
 import { FOCUS_RING } from "@/shared/lib/focus-ring"
 import { SortSelect, type SortSelectOption } from "@/shared/ui/sort-select"
 import { ViewToggle } from "@/shared/ui/view-toggle"
-import { LayoutList, Search } from "lucide-react"
 
 const SONG_SORT_OPTIONS: SortSelectOption[] = [
     { value: "position:asc", label: "Manual order" },
@@ -21,7 +22,7 @@ export function PlaylistDetailToolbar({ detail }: { detail: PlaylistDetailContro
     return (
         <div className='mb-6 flex flex-wrap items-center justify-between gap-4'>
             <div className='relative'>
-                <Search className='text-ink-400 absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+                <Search className='text-ink-400 absolute top-1/2 left-3 size-4 -translate-y-1/2' />
                 <input
                     type='search'
                     aria-label='Search in this playlist'
@@ -58,7 +59,7 @@ export function PlaylistDetailToolbar({ detail }: { detail: PlaylistDetailContro
                             : "Enable pagination"
                     }
                 >
-                    <LayoutList className='h-4 w-4' />
+                    <LayoutList className='size-4' />
                     <span>{preferences.isPaginated ? "Paginated" : "Show All"}</span>
                 </button>
                 <ViewToggle view={preferences.viewMode} onChange={preferences.setViewMode} />

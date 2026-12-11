@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
+
 import type { Song } from "@/shared/types"
 
 const updateState = vi.fn().mockResolvedValue(undefined)

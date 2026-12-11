@@ -1,9 +1,10 @@
-import { useImportYouTubeArtist } from "@/features/artists/hooks/use-artists"
-import type { YouTubeArtist } from "@/features/artists/types"
-import type { Artist } from "@/shared/types"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+
+import { useImportYouTubeArtist } from "@/features/artists/hooks/use-artists"
+import type { YouTubeArtist } from "@/features/artists/types"
+import type { Artist } from "@/shared/types"
 
 /** Importing YouTube artists into the library, tracking in-flight and done ids. */
 export function useArtistImport() {
@@ -41,7 +42,7 @@ export function useArtistImport() {
     const openYouTubeArtist = async (artist: YouTubeArtist) => {
         if (importingIds.has(artist.channel_id)) return
         if (artist.is_in_library) {
-            if (artist.artist_slug) navigate(`/artists/${artist.artist_slug}`)
+            if (artist.artist_slug) void navigate(`/artists/${artist.artist_slug}`)
             return
         }
         const imported = await runImport(artist.channel_id, {
@@ -49,7 +50,7 @@ export function useArtistImport() {
             name: artist.name,
             thumbnail: artist.thumbnail || null,
         })
-        if (imported) navigate(`/artists/${imported.slug}`)
+        if (imported) void navigate(`/artists/${imported.slug}`)
     }
 
     /** Import a suggested (external) artist in place. */

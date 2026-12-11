@@ -186,9 +186,12 @@ frontend-format-check: ## Verify frontend formatting
 	cd $(FRONTEND_DIR)
 	$(NODE_PM) run format:check
 
-frontend-format: ## Format frontend code
+frontend-format: ## Format frontend code (ESLint autofix incl. import sort, then Prettier incl. Tailwind class sort)
 	@printf "$(INFO) Formatting frontend code...\n"
 	cd $(FRONTEND_DIR)
+	# Autofixes what it can (import order, canonical Tailwind classes); anything
+	# left over is reported by `make lint`, so don't fail formatting on it.
+	$(NODE_PM) run lint:fix || true
 	$(NODE_PM) run format
 
 

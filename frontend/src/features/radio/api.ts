@@ -1,7 +1,7 @@
-import type { Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
+import type { Song } from "@/shared/types"
 
 export interface RadioMood {
     id: string
@@ -11,7 +11,7 @@ export interface RadioMood {
 
 export interface RadioSeedResponse {
     genres: string[]
-    top_artists: Array<{ name: string; plays: number }>
+    top_artists: { name: string; plays: number }[]
 }
 
 export interface RadioGenrePlaylist {

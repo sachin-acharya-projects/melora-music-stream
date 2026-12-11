@@ -1,6 +1,7 @@
-import { cn } from "@/shared/lib/cn"
 import { Disc3, Home, Mic2, Music2, Radio as RadioIcon } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
+
+import { cn } from "@/shared/lib/cn"
 
 const TABS = [
     { to: "/", end: true, label: "Home", icon: Home },
@@ -39,7 +40,7 @@ export function MobileTabBar() {
                                     active ? "bg-primary text-white" : "text-fg-muted",
                                 )}
                             >
-                                <Icon className='h-5 w-5' />
+                                <Icon className='size-5' />
                             </span>
                             <span
                                 className={cn(

@@ -1,3 +1,6 @@
+import { Import, Loader2, Plus } from "lucide-react"
+import { type FormEvent, useId, useState } from "react"
+
 import { ImportProgress } from "@/features/playlists/components/import-progress"
 import { PlaylistSelector } from "@/features/playlists/components/playlist-selector"
 import { VisibilityToggle } from "@/features/playlists/components/visibility-toggle"
@@ -6,8 +9,6 @@ import { usePlaylists } from "@/features/playlists/hooks/use-playlists"
 import { FIELD, GHOST_BUTTON, PRIMARY_BUTTON } from "@/features/playlists/lib/styles"
 import type { Playlist } from "@/shared/types"
 import { Dialog } from "@/shared/ui/dialog"
-import { Import, Loader2, Plus } from "lucide-react"
-import { useId, useState, type FormEvent } from "react"
 
 interface CreatePlaylistDialogProps {
     mode: CreatePlaylistMode
@@ -110,9 +111,9 @@ export function CreatePlaylistDialog({
                             <button
                                 type='button'
                                 onClick={() => onModeChange("import")}
-                                className='text-primary-hover hover:text-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-2 self-start rounded text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none'
+                                className='text-primary-hover hover:text-primary-active focus-visible:ring-ring flex cursor-pointer items-center gap-2 self-start rounded-sm text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none'
                             >
-                                <Import className='h-4 w-4' /> Import from YouTube instead
+                                <Import className='size-4' /> Import from YouTube instead
                             </button>
                         </>
                     )}
@@ -127,11 +128,11 @@ export function CreatePlaylistDialog({
                             className={PRIMARY_BUTTON}
                         >
                             {isCreating || isImporting ? (
-                                <Loader2 className='h-4 w-4 animate-spin' />
+                                <Loader2 className='size-4 animate-spin' />
                             ) : isImport ? (
-                                <Import className='h-4 w-4' />
+                                <Import className='size-4' />
                             ) : (
-                                <Plus className='h-4 w-4' />
+                                <Plus className='size-4' />
                             )}
                             {isImport ? "Import" : "Create"}
                         </button>

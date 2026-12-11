@@ -1,7 +1,8 @@
+import type { BugReport } from "@sachin-acharya-projects/bug-reporter"
+
 import { BugSeverityBadge } from "@/features/bug-reports/components/bug-severity-badge"
 import { BugStatusBadge } from "@/features/bug-reports/components/bug-status-badge"
 import { Dialog } from "@/shared/ui/dialog"
-import type { BugReport } from "@sachin-acharya-projects/bug-reporter"
 
 interface BugReportDialogProps {
     report: BugReport | undefined

@@ -1,5 +1,6 @@
-import type { GenreStat } from "@/features/stats/types"
 import { Mic2 } from "lucide-react"
+
+import type { GenreStat } from "@/features/stats/types"
 
 export function TopGenres({ genres }: { genres: GenreStat[] }) {
     const maxPlays = Math.max(1, ...genres.map((g) => g.plays))
@@ -17,7 +18,7 @@ export function TopGenres({ genres }: { genres: GenreStat[] }) {
                             key={genre.name}
                             className='border-ink-200 bg-surface flex items-center gap-2 rounded-xl border px-3 py-2 shadow-sm dark:border-white/10'
                         >
-                            <Mic2 className='text-primary h-4 w-4' aria-hidden />
+                            <Mic2 className='text-primary size-4' aria-hidden />
                             <span className='text-sm font-medium capitalize dark:text-white'>
                                 {genre.name}
                             </span>

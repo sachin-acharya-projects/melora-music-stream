@@ -6,7 +6,7 @@ import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 
 export const notificationsService = {
-    list: async (limit: number = 20, offset: number = 0): Promise<NotificationListResponse> => {
+    list: async (limit = 20, offset = 0): Promise<NotificationListResponse> => {
         const { data } = await http.get<NotificationListResponse>(ENDPOINTS.NOTIFICATIONS.BASE, {
             params: { limit, offset },
         })

@@ -1,8 +1,9 @@
+import { Download, ListMusic } from "lucide-react"
+
 import { formatHistoryTime, historyItemToSong } from "@/features/history/lib/history-format"
 import type { HistoryItem } from "@/features/history/types"
-import { SongRow } from "@/shared/ui/song-row"
 import type { Song } from "@/shared/types"
-import { Download, ListMusic } from "lucide-react"
+import { SongRow } from "@/shared/ui/song-row"
 
 interface HistoryDayGroupProps {
     day: string

@@ -1,10 +1,11 @@
+import { Sparkles } from "lucide-react"
+
 import { SongBrowser } from "@/features/library"
 import { usePlayerStore } from "@/features/player"
 import { useRecommendations } from "@/features/radio"
 import { useTitle } from "@/shared/hooks/use-title"
 import type { ArtistSong } from "@/shared/types"
 import { QueryState } from "@/shared/ui/query-state"
-import { Sparkles } from "lucide-react"
 
 const RECOMMENDATIONS_PAGE_LIMIT = 50
 
@@ -26,7 +27,7 @@ export default function Recommendations() {
         <div className='pb-page-end mx-auto w-full max-w-375 px-4 pt-4'>
             <div className='mb-6'>
                 <h1 className='flex items-center gap-2 text-2xl font-bold dark:text-white'>
-                    <Sparkles className='text-primary h-5 w-5' />
+                    <Sparkles className='text-primary size-5' />
                     Made for <span className='text-primary'>you</span>
                 </h1>
                 <p className='text-fg-muted mt-1 text-sm'>Suggested from your listening history</p>

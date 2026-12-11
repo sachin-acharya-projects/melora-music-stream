@@ -1,17 +1,18 @@
+import type { BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
+import { Bug } from "lucide-react"
+
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import { AdminBugDialog } from "@/features/admin/components/bugs/admin-bug-dialog"
-import { BUG_STATUS_OPTIONS } from "@/features/admin/lib/bug-status-options"
 import { AdminBugRow } from "@/features/admin/components/bugs/admin-bug-row"
 import { ScreenshotLightbox } from "@/features/admin/components/bugs/screenshot-lightbox"
 import { AdminPageHeader } from "@/features/admin/components/common/admin-page-header"
 import { useAdminBugsPage } from "@/features/admin/hooks/use-admin-bugs-page"
+import { BUG_STATUS_OPTIONS } from "@/features/admin/lib/bug-status-options"
 import { useTitle } from "@/shared/hooks/use-title"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { Pagination } from "@/shared/ui/pagination"
 import { QueryState } from "@/shared/ui/query-state"
 import { SortSelect } from "@/shared/ui/sort-select"
-import type { BugReportSeverity, BugReportStatus } from "@sachin-acharya-projects/bug-reporter"
-import { Bug } from "lucide-react"
 
 const SEVERITY_OPTIONS: { value: BugReportSeverity | ""; label: string }[] = [
     { value: "", label: "All severities" },

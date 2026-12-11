@@ -1,7 +1,8 @@
 /// <reference types="vitest/config" />
+import path from "node:path"
+
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react-swc"
-import path from "node:path"
 import { defineConfig } from "vite"
 import { VitePWA } from "vite-plugin-pwa"
 

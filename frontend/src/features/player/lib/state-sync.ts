@@ -1,7 +1,7 @@
 import { playerApi } from "@/features/player/api"
-import { playlistService } from "@/features/playlists"
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { type PlayerState } from "@/features/player/types"
+import { playlistService } from "@/features/playlists"
 import type { Song } from "@/shared/types"
 
 export const MAX_RECENT = 50

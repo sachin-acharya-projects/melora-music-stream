@@ -1,11 +1,12 @@
+import { Disc3 } from "lucide-react"
+import { Link } from "react-router-dom"
+
 import { albumKey } from "@/features/artists/lib/album-key"
 import type { ArtistAlbum } from "@/features/artists/types"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { QueryState } from "@/shared/ui/query-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { Disc3 } from "lucide-react"
-import { Link } from "react-router-dom"
 
 interface ArtistAlbumsGridProps {
     slug: string
@@ -24,7 +25,7 @@ export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
             query={query}
             loading={
                 <div className='flex justify-center pt-12'>
-                    <Spinner size='xl' className='text-primary-hover h-10 w-10' />
+                    <Spinner size='xl' className='text-primary-hover size-10' />
                 </div>
             }
             isEmpty={albums.length === 0}
@@ -50,8 +51,8 @@ export function ArtistAlbumsGrid({ slug, query }: ArtistAlbumsGridProps) {
                                 <ImageWithFallback
                                     src={cover}
                                     alt={album.name}
-                                    className='h-full w-full'
-                                    fallback={<Disc3 className='h-10 w-10 text-white' />}
+                                    className='size-full'
+                                    fallback={<Disc3 className='size-10 text-white' />}
                                 />
                             </div>
                             <h3 className='mt-3 truncate text-sm font-semibold dark:text-white'>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+
 import {
     formatHistoryDay,
     groupHistoryByDay,
@@ -18,7 +19,7 @@ const item = (id: string, title: string, playedAt: string): HistoryItem => ({
         uploader: "Band",
         thumbnail: "",
         duration: 100,
-    } as HistoryItem["song"],
+    },
 })
 
 describe("history format", () => {

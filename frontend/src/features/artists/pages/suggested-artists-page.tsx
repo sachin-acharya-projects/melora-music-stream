@@ -1,16 +1,17 @@
-import { ArtistCard } from "@/features/artists/components/artist-card"
-import { useImportYouTubeArtist, useSuggestedArtists } from "@/features/artists/hooks/use-artists"
-import { useTitle } from "@/shared/hooks/use-title"
-import type { Artist } from "@/shared/types"
-import { LoadMoreButton } from "@/features/artists/components/artists-browser/load-more-button"
-import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
-import { BackToArtists } from "@/features/artists/components/back-to-artists"
-import { EmptyState } from "@/shared/ui/empty-state"
-import { QueryState } from "@/shared/ui/query-state"
 import { Mic2 } from "lucide-react"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "react-toastify"
+
+import { ArtistCard } from "@/features/artists/components/artist-card"
+import { LoadMoreButton } from "@/features/artists/components/artists-browser/load-more-button"
+import { PageSpinner } from "@/features/artists/components/artists-browser/page-spinner"
+import { BackToArtists } from "@/features/artists/components/back-to-artists"
+import { useImportYouTubeArtist, useSuggestedArtists } from "@/features/artists/hooks/use-artists"
+import { useTitle } from "@/shared/hooks/use-title"
+import type { Artist } from "@/shared/types"
+import { EmptyState } from "@/shared/ui/empty-state"
+import { QueryState } from "@/shared/ui/query-state"
 
 export default function ArtistsSuggested() {
     const navigate = useNavigate()
@@ -31,7 +32,7 @@ export default function ArtistsSuggested() {
                 name: artist.name,
                 thumbnail: artist.thumbnail_url,
             })
-            navigate(`/artists/${result.slug}`)
+            void navigate(`/artists/${result.slug}`)
         } catch {
             toast.error("Failed to import artist")
         } finally {

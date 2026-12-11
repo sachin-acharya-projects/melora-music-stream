@@ -1,6 +1,7 @@
+import { useNavigate } from "react-router-dom"
+
 import type { TopArtistStat } from "@/features/stats/types"
 import { slugify } from "@/shared/lib/format"
-import { useNavigate } from "react-router-dom"
 
 export function TopArtistsList({ artists }: { artists: TopArtistStat[] }) {
     const navigate = useNavigate()
@@ -18,10 +19,10 @@ export function TopArtistsList({ artists }: { artists: TopArtistStat[] }) {
                             type='button'
                             key={artist.name}
                             onClick={() => navigate(`/artists/${slugify(artist.name)}`)}
-                            className='focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5'
+                            className='focus-visible:ring-ring flex cursor-pointer items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-black/5 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-white/5'
                         >
                             <span className='text-ink-400 w-5 text-sm font-bold'>{index + 1}</span>
-                            <div className='from-brand-400 to-brand-600 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-sm font-bold text-white'>
+                            <div className='from-brand-400 to-brand-600 flex size-9 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white'>
                                 {artist.name.charAt(0).toUpperCase()}
                             </div>
                             <div className='min-w-0 flex-1'>

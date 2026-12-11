@@ -1,8 +1,9 @@
-import type { Artist } from "@/shared/types"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Link } from "react-router-dom"
+
 import { ArtistCard } from "@/features/artists/components/artist-card"
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import type { Artist } from "@/shared/types"
 
 interface ArtistSectionProps {
     title: string
@@ -49,20 +50,20 @@ export function ArtistSection({
                     <button
                         type='button'
                         onClick={() => scrollBy(-1)}
-                        className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
+                        className='bg-surface hover:border-brand-200 flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                         title='Scroll left'
                         aria-label={`Scroll ${title} left`}
                     >
-                        <ChevronLeft className='h-4 w-4' />
+                        <ChevronLeft className='size-4' />
                     </button>
                     <button
                         type='button'
                         onClick={() => scrollBy(1)}
-                        className='bg-surface hover:border-brand-200 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
+                        className='bg-surface hover:border-brand-200 flex size-8 cursor-pointer items-center justify-center rounded-full border shadow-sm transition-colors dark:border-white/10 dark:text-white'
                         title='Scroll right'
                         aria-label={`Scroll ${title} right`}
                     >
-                        <ChevronRight className='h-4 w-4' />
+                        <ChevronRight className='size-4' />
                     </button>
                 </div>
             </div>

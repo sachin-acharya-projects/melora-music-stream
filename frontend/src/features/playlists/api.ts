@@ -4,10 +4,15 @@ import type {
     PlaylistDetail,
     UserSearchResult,
 } from "@/features/playlists/types"
-import type { Playlist, PlaylistVisibility, Song } from "@/shared/types"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 import { API_LIMITS } from "@/shared/lib/constants"
+import type { Playlist, PlaylistVisibility, Song } from "@/shared/types"
+
+interface CollectionSort {
+    sort_by: "name" | "created_at"
+    order: "asc" | "desc"
+}
 
 export interface PlaylistSortOptions {
     sort_by?: "name" | "created_at" | "title" | "uploader" | "duration" | "position"
@@ -49,18 +54,15 @@ export const playlistService = {
         return data
     },
 
-    getCollectionSort: async (): Promise<{
-        sort_by: "name" | "created_at"
-        order: "asc" | "desc"
-    }> => {
-        const { data } = await http.get(ENDPOINTS.PLAYLISTS.COLLECTION_SORT)
+    getCollectionSort: async (): Promise<CollectionSort> => {
+        const { data } = await http.get<CollectionSort>(ENDPOINTS.PLAYLISTS.COLLECTION_SORT)
         return data
     },
-    updateCollectionSort: async (payload: {
-        sort_by: "name" | "created_at"
-        order: "asc" | "desc"
-    }) => {
-        const { data } = await http.patch(ENDPOINTS.PLAYLISTS.COLLECTION_SORT, payload)
+    updateCollectionSort: async (payload: CollectionSort): Promise<CollectionSort> => {
+        const { data } = await http.patch<CollectionSort>(
+            ENDPOINTS.PLAYLISTS.COLLECTION_SORT,
+            payload,
+        )
         return data
     },
     getPreferences: async (id: string): Promise<PlaylistPreferences> => {
@@ -113,7 +115,7 @@ export const playlistService = {
         description?: string,
         visibility?: PlaylistVisibility,
     ): Promise<Playlist> => {
-        const { data } = await http.post(ENDPOINTS.PLAYLISTS.BASE, {
+        const { data } = await http.post<Playlist>(ENDPOINTS.PLAYLISTS.BASE, {
             name,
             description,
             visibility,
@@ -122,12 +124,12 @@ export const playlistService = {
     },
 
     rename: async (id: string, name: string): Promise<Playlist> => {
-        const { data } = await http.patch(ENDPOINTS.PLAYLISTS.BY_ID(id), { name })
+        const { data } = await http.patch<Playlist>(ENDPOINTS.PLAYLISTS.BY_ID(id), { name })
         return data
     },
 
     update: async (id: string, payload: PlaylistUpdatePayload): Promise<Playlist> => {
-        const { data } = await http.patch(ENDPOINTS.PLAYLISTS.BY_ID(id), payload)
+        const { data } = await http.patch<Playlist>(ENDPOINTS.PLAYLISTS.BY_ID(id), payload)
         return data
     },
 

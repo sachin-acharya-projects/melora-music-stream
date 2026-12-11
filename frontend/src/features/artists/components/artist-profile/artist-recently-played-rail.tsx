@@ -1,8 +1,9 @@
+import { ChevronLeft, ChevronRight, Clock } from "lucide-react"
+import { Link } from "react-router-dom"
+
 import { useDragScroll } from "@/shared/hooks/use-drag-scroll"
 import type { ArtistSong } from "@/shared/types"
 import { SongCard } from "@/shared/ui/song-card"
-import { ChevronLeft, ChevronRight, Clock } from "lucide-react"
-import { Link } from "react-router-dom"
 
 interface ArtistRecentlyPlayedRailProps {
     slug: string
@@ -21,7 +22,7 @@ export function ArtistRecentlyPlayedRail({ slug, songs, onPlay }: ArtistRecently
         <section className='mb-10'>
             <div className='mb-4 flex items-center justify-between'>
                 <div className='flex items-center gap-2'>
-                    <Clock className='text-primary h-4 w-4' />
+                    <Clock className='text-primary size-4' />
                     <h2 className='text-lg font-bold dark:text-white'>Recently played by you</h2>
                 </div>
                 <div className='flex items-center gap-4'>
@@ -39,7 +40,7 @@ export function ArtistRecentlyPlayedRail({ slug, songs, onPlay }: ArtistRecently
                             title='Scroll left'
                             aria-label='Scroll left'
                         >
-                            <ChevronLeft className='h-4 w-4' />
+                            <ChevronLeft className='size-4' />
                         </button>
                         <button
                             type='button'
@@ -48,7 +49,7 @@ export function ArtistRecentlyPlayedRail({ slug, songs, onPlay }: ArtistRecently
                             title='Scroll right'
                             aria-label='Scroll right'
                         >
-                            <ChevronRight className='h-4 w-4' />
+                            <ChevronRight className='size-4' />
                         </button>
                     </div>
                 </div>

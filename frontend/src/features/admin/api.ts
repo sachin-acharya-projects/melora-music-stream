@@ -7,9 +7,9 @@ import type {
     BatchImportResponse,
     PlaylistImportResponse,
 } from "@/features/admin/types"
+import { type ArtistSortField } from "@/features/artists"
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
-import { type ArtistSortField } from "@/features/artists"
 
 export interface AdminArtistQuery {
     search?: string

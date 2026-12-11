@@ -1,4 +1,5 @@
-import { useRef, useState, type MouseEvent } from "react"
+import { type MouseEvent, useRef, useState } from "react"
+
 import type { DayPlays } from "@/features/stats/types"
 
 interface ListeningChartProps {
@@ -112,7 +113,7 @@ export function ListeningChart({ data, maxBars = 30 }: ListeningChartProps) {
                 {hovered && (
                     <>
                         <span
-                            className='bg-primary pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white dark:ring-black'
+                            className='bg-primary pointer-events-none absolute size-2.5 -translate-1/2 rounded-full ring-2 ring-white dark:ring-black'
                             style={{ left: `${xPct(hovered.x)}%`, top: `${yPct(hovered.y)}%` }}
                         />
                         <div

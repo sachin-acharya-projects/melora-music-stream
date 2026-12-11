@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
+
 import { useSearchResultActions } from "@/features/search/hooks/use-search-result-actions"
 import type { SearchTopResult } from "@/features/search/types"
 

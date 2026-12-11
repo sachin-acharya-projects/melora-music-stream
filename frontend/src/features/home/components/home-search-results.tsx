@@ -1,7 +1,10 @@
+import { Search } from "lucide-react"
+import { toast } from "react-toastify"
+
+import { HomeNotice } from "@/features/home/components/home-notice"
 import type { useHomeSearch } from "@/features/home/hooks/use-home-search"
 import type { useSearchPlayback } from "@/features/home/hooks/use-search-playback"
 import type { useSelectionActions } from "@/features/home/hooks/use-selection-actions"
-import { HomeNotice } from "@/features/home/components/home-notice"
 import { usePlayerStore } from "@/features/player"
 import { SearchResults } from "@/features/search"
 import { useThemeStore } from "@/features/theme"
@@ -9,8 +12,6 @@ import { downloadSong } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
 import { ErrorState } from "@/shared/ui/error-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { Search } from "lucide-react"
-import { toast } from "react-toastify"
 
 interface HomeSearchResultsProps {
     search: ReturnType<typeof useHomeSearch>
@@ -28,7 +29,7 @@ export function HomeSearchResults({ search, playback, selection }: HomeSearchRes
     if (query.isLoading) {
         return (
             <div className='flex justify-center py-20'>
-                <Spinner className='text-primary-hover h-10 w-10' />
+                <Spinner className='text-primary-hover size-10' />
             </div>
         )
     }

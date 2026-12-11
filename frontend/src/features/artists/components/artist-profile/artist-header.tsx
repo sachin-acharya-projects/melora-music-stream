@@ -1,7 +1,8 @@
+import { Heart, Info, Loader2, Play, Shuffle, Youtube } from "lucide-react"
+
 import { cn } from "@/shared/lib/cn"
 import type { Artist } from "@/shared/types"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { Heart, Info, Loader2, Play, Shuffle, Youtube } from "lucide-react"
 
 interface ArtistHeaderProps {
     artist: Artist
@@ -31,7 +32,7 @@ export function ArtistHeader({
                 <ImageWithFallback
                     src={artist.thumbnail_url}
                     alt={artist.name}
-                    className='h-44 w-44 rounded-full shadow-lg sm:h-56 sm:w-56'
+                    className='size-44 rounded-full shadow-lg sm:size-56'
                     fallback={
                         <span className='text-6xl font-bold text-white'>
                             {artist.name.charAt(0).toUpperCase()}
@@ -47,7 +48,7 @@ export function ArtistHeader({
                     </h1>
                     {artist.is_from_youtube && (
                         <span className='bg-brand-100 text-primary-hover dark:bg-brand-950 dark:text-brand-400 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium'>
-                            <Youtube className='h-3.5 w-3.5' /> YouTube
+                            <Youtube className='size-3.5' /> YouTube
                         </span>
                     )}
                 </div>
@@ -82,7 +83,7 @@ export function ArtistHeader({
                         disabled={!canPlay}
                         className='bg-primary-hover hover:bg-primary-active flex h-10 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                     >
-                        <Play className='h-4 w-4 translate-x-0.5 fill-current' /> Play
+                        <Play className='size-4 translate-x-0.5 fill-current' /> Play
                     </button>
                     <button
                         type='button'
@@ -90,7 +91,7 @@ export function ArtistHeader({
                         disabled={!canPlay}
                         className={OUTLINE_BUTTON}
                     >
-                        <Shuffle className='h-4 w-4' /> Shuffle
+                        <Shuffle className='size-4' /> Shuffle
                     </button>
                     <button
                         type='button'
@@ -104,11 +105,11 @@ export function ArtistHeader({
                         )}
                     >
                         {isFollowPending ? (
-                            <Loader2 className='h-4 w-4 animate-spin' />
+                            <Loader2 className='size-4 animate-spin' />
                         ) : (
                             <Heart
                                 className={cn(
-                                    "h-4 w-4",
+                                    "size-4",
                                     artist.is_following && "fill-primary text-primary",
                                 )}
                             />
@@ -117,7 +118,7 @@ export function ArtistHeader({
                     </button>
                     {artist.more_info && (
                         <button type='button' onClick={onShowMoreInfo} className={OUTLINE_BUTTON}>
-                            <Info className='h-4 w-4' /> More Info
+                            <Info className='size-4' /> More Info
                         </button>
                     )}
                 </div>

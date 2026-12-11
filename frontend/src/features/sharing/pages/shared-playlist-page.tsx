@@ -1,13 +1,14 @@
-import { useTitle } from "@/shared/hooks/use-title"
-import { formatDuration } from "@/shared/lib/format"
-import { playlistService } from "@/features/playlists"
 import { useQuery } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
-import { Link, useParams } from "react-router-dom"
 import { Music2 } from "lucide-react"
+import { Link, useParams } from "react-router-dom"
+
+import { playlistService } from "@/features/playlists"
+import { SharedSongItem } from "@/features/sharing/components/shared-song-item"
+import { useTitle } from "@/shared/hooks/use-title"
+import { formatDuration } from "@/shared/lib/format"
 import { ErrorState } from "@/shared/ui/error-state"
 import { Spinner } from "@/shared/ui/spinner"
-import { SharedSongItem } from "@/features/sharing/components/shared-song-item"
 
 export default function SharedPlaylistPage() {
     useTitle("Shared Playlist")
@@ -53,7 +54,7 @@ export default function SharedPlaylistPage() {
     if (isError || !playlist) {
         return (
             <div className='flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center'>
-                <Music2 className='text-primary h-12 w-12' />
+                <Music2 className='text-primary size-12' />
                 <h1 className='text-fg text-2xl font-bold'>Playlist not found</h1>
                 <p className='text-fg-muted max-w-md'>
                     This share link is invalid or has been revoked by the owner.

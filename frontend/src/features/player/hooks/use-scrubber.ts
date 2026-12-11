@@ -1,5 +1,6 @@
+import { type PointerEvent, useRef, useState } from "react"
+
 import { usePlayerStore } from "@/features/player/store"
-import { useRef, useState, type PointerEvent } from "react"
 
 /** Pointer + keyboard handling for the now-playing seek bar. */
 export function useScrubber() {

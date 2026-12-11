@@ -1,6 +1,7 @@
-import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import type { Playlist } from "@/shared/types"
 import { ListMusic } from "lucide-react"
+
+import type { Playlist } from "@/shared/types"
+import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 
 const FallbackIcon = ({ className = "h-10 w-10 text-primary" }: { className?: string }) => (
     <ListMusic className={className} />
@@ -23,7 +24,7 @@ export function PlaylistArt({
         .filter((thumbnail): thumbnail is string => Boolean(thumbnail))
         .slice(0, 4)
 
-    const fallback = <FallbackIcon className={iconClassName ?? "text-primary h-10 w-10"} />
+    const fallback = <FallbackIcon className={iconClassName ?? "text-primary size-10"} />
 
     return (
         <div className={`relative overflow-hidden ${className ?? ""}`}>
@@ -31,14 +32,14 @@ export function PlaylistArt({
                 <ImageWithFallback
                     src={playlist.cover_image_url}
                     alt={playlist.name}
-                    className='h-full w-full object-cover'
+                    className='size-full object-cover'
                     fallback={fallback}
                 />
             ) : thumbs.length === 0 ? (
                 <div
                     role='img'
                     aria-label={playlist.name}
-                    className='from-primary/20 to-primary-hover/40 flex h-full w-full items-center justify-center bg-gradient-to-br'
+                    className='from-primary/20 to-primary-hover/40 flex size-full items-center justify-center bg-linear-to-br'
                 >
                     {fallback}
                 </div>
@@ -46,11 +47,11 @@ export function PlaylistArt({
                 <ImageWithFallback
                     src={thumbs[0]}
                     alt={playlist.name}
-                    className='h-full w-full object-cover'
+                    className='size-full object-cover'
                     fallback={fallback}
                 />
             ) : (
-                <div className='grid h-full w-full grid-cols-2 grid-rows-2'>
+                <div className='grid size-full grid-cols-2 grid-rows-2'>
                     {Array.from({ length: 4 }, (_, index) => (
                         <ImageWithFallback
                             key={index}
@@ -60,8 +61,8 @@ export function PlaylistArt({
                                     ? `${playlist.name} artwork ${index + 1}`
                                     : playlist.name
                             }
-                            className='h-full w-full object-cover'
-                            fallback={<FallbackIcon className='text-primary h-6 w-6' />}
+                            className='size-full object-cover'
+                            fallback={<FallbackIcon className='text-primary size-6' />}
                         />
                     ))}
                 </div>

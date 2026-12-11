@@ -1,10 +1,11 @@
+import { EyeOff, Pencil, PlayCircle, Star, Trash2 } from "lucide-react"
+
 import { AdminThumb } from "@/features/admin/components/admin-thumb"
 import { AdminActionButton } from "@/features/admin/components/common/admin-action-button"
 import { AdminBadge } from "@/features/admin/components/common/admin-badge"
 import { AdminListRow } from "@/features/admin/components/common/admin-list-row"
 import type { AdminSong } from "@/features/admin/types"
 import { formatDuration } from "@/shared/lib/format"
-import { EyeOff, Pencil, PlayCircle, Star, Trash2 } from "lucide-react"
 
 interface AdminSongRowProps {
     song: AdminSong
@@ -46,7 +47,7 @@ export function AdminSongRow({
             actions={
                 <>
                     <AdminActionButton label='Open on YouTube' hover='red' onClick={onOpen}>
-                        <PlayCircle className='h-4 w-4' aria-hidden />
+                        <PlayCircle className='size-4' aria-hidden />
                     </AdminActionButton>
                     <AdminActionButton
                         label={song.is_featured ? "Unfeature" : "Feature"}
@@ -56,7 +57,7 @@ export function AdminSongRow({
                         onClick={onToggleFeature}
                         disabled={busy.feature}
                     >
-                        <Star className='h-4 w-4' aria-hidden />
+                        <Star className='size-4' aria-hidden />
                     </AdminActionButton>
                     <AdminActionButton
                         label={song.is_published ? "Hide" : "Publish"}
@@ -66,16 +67,16 @@ export function AdminSongRow({
                         disabled={busy.publish}
                     >
                         {song.is_published ? (
-                            <EyeOff className='h-4 w-4' aria-hidden />
+                            <EyeOff className='size-4' aria-hidden />
                         ) : (
                             <span className='text-sm'>Publish</span>
                         )}
                     </AdminActionButton>
                     <AdminActionButton label='Edit' hover='blue' onClick={onEdit}>
-                        <Pencil className='h-4 w-4' aria-hidden />
+                        <Pencil className='size-4' aria-hidden />
                     </AdminActionButton>
                     <AdminActionButton label='Delete' hover='red' onClick={onDelete}>
-                        <Trash2 className='h-4 w-4' aria-hidden />
+                        <Trash2 className='size-4' aria-hidden />
                     </AdminActionButton>
                 </>
             }

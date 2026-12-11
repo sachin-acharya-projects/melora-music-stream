@@ -83,7 +83,7 @@ export function SortSelect({
                     </AnimatePresence>
                 </span>
                 <ChevronDown
-                    className={`text-ink-400 h-4 w-4 shrink-0 transition-transform ${
+                    className={`text-ink-400 size-4 shrink-0 transition-transform ${
                         isOpen ? "rotate-180" : ""
                     }`}
                 />
@@ -126,7 +126,7 @@ export function SortSelect({
                                     }`}
                                 >
                                     {option.label}
-                                    {isSelected && <Check className='h-4 w-4 shrink-0' />}
+                                    {isSelected && <Check className='size-4 shrink-0' />}
                                 </button>
                             )
                         })}

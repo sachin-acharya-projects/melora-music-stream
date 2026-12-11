@@ -8,7 +8,7 @@ export const statsService = {
         return data
     },
 
-    getTopSongs: async (limit: number = 10): Promise<TopSongStat[]> => {
+    getTopSongs: async (limit = 10): Promise<TopSongStat[]> => {
         const { data } = await http.get<TopSongStat[]>(ENDPOINTS.STATS.TOP_SONGS, {
             params: { limit },
         })

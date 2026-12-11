@@ -1,5 +1,6 @@
-import { cn } from "@/shared/lib/cn"
 import type { ButtonHTMLAttributes, ReactNode } from "react"
+
+import { cn } from "@/shared/lib/cn"
 
 const TONES = {
     neutral: "bg-black/5 text-ink-600 dark:bg-white/10 dark:text-ink-300",

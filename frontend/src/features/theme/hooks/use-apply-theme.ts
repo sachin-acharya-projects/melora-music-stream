@@ -1,5 +1,6 @@
-import { useThemeStore } from "@/features/theme/store"
 import { useEffect } from "react"
+
+import { useThemeStore } from "@/features/theme/store"
 
 /** Mirrors the persisted theme onto <html class="dark">. Mounted once by the app shell. */
 export function useApplyTheme(): void {

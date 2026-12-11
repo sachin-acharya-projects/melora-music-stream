@@ -1,10 +1,11 @@
+import { useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "react-toastify"
+
 import { useAuth } from "@/features/auth/hooks/use-auth"
 import { completeOAuthCallback } from "@/features/auth/lib/complete-oauth-callback"
 import { MESSAGES } from "@/shared/lib/messages"
 import { Spinner } from "@/shared/ui/spinner"
-import { useEffect, useRef } from "react"
-import { useNavigate } from "react-router-dom"
-import { toast } from "react-toastify"
 
 export default function AuthCallbackPage() {
     const { refreshUser } = useAuth()
@@ -17,18 +18,18 @@ export default function AuthCallbackPage() {
             if (cancelled) return
             if (result === "deactivated") {
                 toast.error(MESSAGES.ACCOUNT_DEACTIVATED)
-                navigate("/login", { replace: true })
+                void navigate("/login", { replace: true })
                 return
             }
             if (result !== "ok") {
                 if (result === "failed") toast.error("Sign in failed. Please try again.")
-                navigate("/login", { replace: true })
+                void navigate("/login", { replace: true })
                 return
             }
             await refreshUser()
             if (cancelled) return
             toast.success("Logged in successfully!")
-            navigate("/", { replace: true })
+            void navigate("/", { replace: true })
         })
         return () => {
             cancelled = true

@@ -2,12 +2,14 @@ import { act, renderHook } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { MemoryRouter, useLocation } from "react-router-dom"
 import { describe, expect, it } from "vitest"
+
 import { usePageParam } from "@/features/playlists/hooks/use-page-param"
 
 function wrapper(initial: string) {
-    return ({ children }: { children: ReactNode }) => (
-        <MemoryRouter initialEntries={[initial]}>{children}</MemoryRouter>
-    )
+    function Wrapper({ children }: { children: ReactNode }) {
+        return <MemoryRouter initialEntries={[initial]}>{children}</MemoryRouter>
+    }
+    return Wrapper
 }
 
 function useHarness(totalPages: number, enabled: boolean) {

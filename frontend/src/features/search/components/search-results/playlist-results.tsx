@@ -1,7 +1,8 @@
+import { Library, ListMusic, Loader2, Play } from "lucide-react"
+
 import { SearchRow } from "@/features/search/components/search-results/search-row"
 import type { SearchPlaylistItem } from "@/features/search/types"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { Library, ListMusic, Loader2, Play } from "lucide-react"
 
 export function PlaylistResults({
     playlists,
@@ -26,14 +27,14 @@ export function PlaylistResults({
                             <ImageWithFallback
                                 src={playlist.thumbnail}
                                 alt={playlist.title}
-                                className='h-full w-full'
-                                fallback={<ListMusic className='text-ink-400 h-8 w-8' />}
+                                className='size-full'
+                                fallback={<ListMusic className='text-ink-400 size-8' />}
                             />
                             <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
                                 {playingKey === (playlist.id ?? playlist.title) ? (
-                                    <Loader2 className='h-6 w-6 animate-spin text-white' />
+                                    <Loader2 className='size-6 animate-spin text-white' />
                                 ) : (
-                                    <Play className='h-6 w-6 translate-x-0.5 fill-current text-white' />
+                                    <Play className='size-6 translate-x-0.5 fill-current text-white' />
                                 )}
                             </span>
                         </span>

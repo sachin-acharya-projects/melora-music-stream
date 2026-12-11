@@ -1,5 +1,6 @@
-import { BugSeverityBadge, BugStatusBadge } from "@/features/bug-reports"
 import type { BugReport } from "@sachin-acharya-projects/bug-reporter"
+
+import { BugSeverityBadge, BugStatusBadge } from "@/features/bug-reports"
 
 export function AdminBugRow({ report, onOpen }: { report: BugReport; onOpen: () => void }) {
     return (

@@ -1,3 +1,5 @@
+import { Mic2, Users } from "lucide-react"
+
 import { ArtistGrid } from "@/features/artists/components/artists-browser/artist-grid"
 import { FeaturedArtistSections } from "@/features/artists/components/artists-browser/featured-artist-sections"
 import { FollowingSourceFilter } from "@/features/artists/components/artists-browser/following-source-filter"
@@ -6,7 +8,6 @@ import { PageSpinner } from "@/features/artists/components/artists-browser/page-
 import type { ArtistsPageController } from "@/features/artists/hooks/use-artists-page"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
-import { Mic2, Users } from "lucide-react"
 
 /** Browse and Following tabs. */
 export function LibraryArtistsPanel({ page }: { page: ArtistsPageController }) {

@@ -3,6 +3,7 @@ import type {
     BugReportSeverity,
     BugReportStatus,
 } from "@sachin-acharya-projects/bug-reporter"
+
 import { ENDPOINTS } from "@/shared/api/endpoints"
 import { http } from "@/shared/api/http"
 

@@ -1,9 +1,10 @@
+import { useState } from "react"
+
 import type { AdminArtistQuery } from "@/features/admin/api"
 import { useAdminArtistActions, useAdminArtists } from "@/features/admin/hooks/use-admin"
 import { ADMIN_PAGE_SIZE, useAdminListState } from "@/features/admin/hooks/use-admin-list-state"
-import { publishedParam, type PublishedFilter } from "@/features/admin/lib/filters"
+import { type PublishedFilter, publishedParam } from "@/features/admin/lib/filters"
 import type { AdminArtist } from "@/features/admin/types"
-import { useState } from "react"
 
 export type ArtistSourceFilter = "all" | "youtube" | "platform"
 

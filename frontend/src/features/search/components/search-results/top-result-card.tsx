@@ -1,8 +1,9 @@
+import { Disc3, ListMusic, Loader2, Play, Plus } from "lucide-react"
+
 import { topResultKey } from "@/features/search/lib/top-result"
 import type { SearchTopResult } from "@/features/search/types"
 import { formatDuration } from "@/shared/lib/format"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
-import { Disc3, ListMusic, Loader2, Play, Plus } from "lucide-react"
 
 interface TopResultCardProps {
     top: SearchTopResult
@@ -30,15 +31,15 @@ export function TopResultCard({
                 <ImageWithFallback
                     src={top.thumbnail}
                     alt={top.name ?? top.title ?? ""}
-                    className={`h-36 w-36 ${top.type === "artist" ? "rounded-full" : "rounded-xl"}`}
-                    fallback={<Disc3 className='text-ink-400 h-12 w-12' />}
+                    className={`size-36 ${top.type === "artist" ? "rounded-full" : "rounded-xl"}`}
+                    fallback={<Disc3 className='text-ink-400 size-12' />}
                 />
                 <span className='absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100'>
-                    <span className='bg-primary-hover flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg'>
+                    <span className='bg-primary-hover flex size-12 items-center justify-center rounded-full text-white shadow-lg'>
                         {playingKey === topResultKey("top", top) ? (
-                            <Loader2 className='h-5 w-5 animate-spin' />
+                            <Loader2 className='size-5 animate-spin' />
                         ) : (
-                            <Play className='h-6 w-6 translate-x-0.5 fill-current' />
+                            <Play className='size-6 translate-x-0.5 fill-current' />
                         )}
                     </span>
                 </span>
@@ -54,7 +55,7 @@ export function TopResultCard({
                     <p className='text-fg-muted mt-0.5 flex items-center gap-2 truncate text-sm'>
                         <span className='truncate'>{top.uploader}</span>
                         {top.duration ? (
-                            <span className='bg-ink-100 text-fg-muted shrink-0 rounded px-1.5 py-0.5 text-xs font-medium dark:bg-white/10'>
+                            <span className='bg-ink-100 text-fg-muted shrink-0 rounded-sm px-1.5 py-0.5 text-xs font-medium dark:bg-white/10'>
                                 {formatDuration(top.duration)}
                             </span>
                         ) : null}
@@ -76,7 +77,7 @@ export function TopResultCard({
                         onClick={() => onPlay(top)}
                         className='bg-primary-hover hover:bg-primary-active flex h-9 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition-all active:scale-95'
                     >
-                        <Play className='h-4 w-4 fill-current' />
+                        <Play className='size-4 fill-current' />
                         Play
                     </button>
                     {top.type !== "artist" && (
@@ -89,9 +90,9 @@ export function TopResultCard({
                                 title='Add to queue'
                             >
                                 {playingKey === `queue:${top.type}:${top.id ?? top.name ?? ""}` ? (
-                                    <Loader2 className='h-4 w-4 animate-spin' />
+                                    <Loader2 className='size-4 animate-spin' />
                                 ) : (
-                                    <ListMusic className='h-4 w-4' />
+                                    <ListMusic className='size-4' />
                                 )}
                                 Queue
                             </button>
@@ -103,9 +104,9 @@ export function TopResultCard({
                                 title='Add to playlist'
                             >
                                 {playingKey === `pl:${top.type}:${top.id ?? top.name ?? ""}` ? (
-                                    <Loader2 className='h-4 w-4 animate-spin' />
+                                    <Loader2 className='size-4 animate-spin' />
                                 ) : (
-                                    <Plus className='h-4 w-4' />
+                                    <Plus className='size-4' />
                                 )}
                                 Playlist
                             </button>

@@ -1,9 +1,11 @@
-import { Providers } from "@/app/providers"
-import { AppShell } from "@/app/shell/app-shell"
+import "@/app/index.css"
+
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { registerSW } from "virtual:pwa-register"
-import "@/app/index.css"
+
+import { Providers } from "@/app/providers"
+import { AppShell } from "@/app/shell/app-shell"
 
 // Register service worker for PWA
 registerSW({ immediate: true })

@@ -1,6 +1,7 @@
-import type { Song } from "@/shared/types"
 import type { LucideIcon } from "lucide-react"
 import type { MouseEvent, ReactNode, Ref } from "react"
+
+import type { Song } from "@/shared/types"
 
 export interface SongRowAction {
     label: string

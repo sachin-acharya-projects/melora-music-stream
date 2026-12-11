@@ -1,6 +1,7 @@
+import { Check, Plus } from "lucide-react"
+
 import { formatDuration } from "@/shared/lib/format"
 import type { Song } from "@/shared/types"
-import { Check, Plus } from "lucide-react"
 
 interface SearchAddResultsProps {
     results: Song[]
@@ -30,7 +31,7 @@ export function SearchAddResults({
                     disabled={addAllDisabled}
                     className='text-primary-hover hover:bg-primary-soft dark:hover:bg-brand-950 flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                 >
-                    <Plus className='h-3.5 w-3.5' /> Add all
+                    <Plus className='size-3.5' /> Add all
                 </button>
             </div>
 
@@ -59,18 +60,18 @@ export function SearchAddResults({
                             </p>
                         </div>
                         {added ? (
-                            <span className='flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400'>
-                                <Check className='h-4 w-4' />
+                            <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400'>
+                                <Check className='size-4' />
                             </span>
                         ) : (
                             <button
                                 onClick={() => onAdd(song)}
                                 disabled={addDisabled}
                                 aria-label={`Add ${song.title} to playlist`}
-                                className='text-ink-400 hover:bg-primary-soft hover:text-primary-hover dark:hover:bg-brand-950 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50'
+                                className='text-ink-400 hover:bg-primary-soft hover:text-primary-hover dark:hover:bg-brand-950 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-50'
                                 title='Add to playlist'
                             >
-                                <Plus className='h-4 w-4' />
+                                <Plus className='size-4' />
                             </button>
                         )}
                     </div>

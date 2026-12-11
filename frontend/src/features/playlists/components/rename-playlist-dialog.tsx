@@ -1,6 +1,7 @@
+import { type FormEvent, useState } from "react"
+
 import { FIELD, GHOST_BUTTON, PRIMARY_BUTTON } from "@/features/playlists/lib/styles"
 import { Dialog } from "@/shared/ui/dialog"
-import { useState, type FormEvent } from "react"
 
 interface RenamePlaylistDialogProps {
     currentName: string

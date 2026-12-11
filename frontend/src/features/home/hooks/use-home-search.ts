@@ -1,9 +1,10 @@
-import { searchApi, useSearch, useSearchHistory, useSearchSuggestions } from "@/features/search"
-import { useDebounce } from "@/shared/hooks/use-debounce"
-import { MESSAGES } from "@/shared/lib/messages"
 import { useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 import { toast } from "react-toastify"
+
+import { searchApi, useSearch, useSearchHistory, useSearchSuggestions } from "@/features/search"
+import { useDebounce } from "@/shared/hooks/use-debounce"
+import { MESSAGES } from "@/shared/lib/messages"
 
 const SEARCH_DEBOUNCE_MS = 300
 
