@@ -29,6 +29,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.10.11"
+          # Match the runtime image (Dockerfile: python:3.12-slim). Without a
+          # pin, uv uses the runner's system Python (3.14), which pinned
+          # wheels like psycopg-binary 3.2.9 don't support.
+          python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
 
