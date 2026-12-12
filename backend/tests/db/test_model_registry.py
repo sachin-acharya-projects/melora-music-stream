@@ -24,6 +24,7 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
         "app.workers.runner",
         "app.scripts.make_admin",
         "app.scripts.prune_non_artist_channels",
+        "app.scripts.recording_duplicate_report",
     ],
 )
 def test_entry_point_alone_configures_all_mappers(module: str) -> None:

@@ -243,6 +243,19 @@ migrate-current: ## Show current migration version
 	$(ALEMBIC) current
 
 
+##@ Catalog Diagnostics
+
+.PHONY: recording-duplicate-report
+
+REPORT_FILE ?= recording-duplicate-report.json
+
+recording-duplicate-report: ## Read-only report of possibly duplicate recordings (REPORT_FILE=path, uses DATABASE_URL)
+	@printf "$(INFO) Generating recording duplicate report...\n"
+	cd $(BACKEND_DIR)
+	$(UV_RUN) python -m app.scripts.recording_duplicate_report --output "$(abspath $(REPORT_FILE))"
+	@printf "$(SUCCESS) Report saved to $(REPORT_FILE)\n"
+
+
 ##@ Build
 
 .PHONY: build backend-build frontend-build frontend-preview
