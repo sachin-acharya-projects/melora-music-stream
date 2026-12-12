@@ -4,12 +4,10 @@ import { toast } from "react-toastify"
 import { usePlayerStore } from "@/features/player"
 import type { RadioResponse, RadioSeedType } from "@/features/radio/api"
 import { useGenerateRadio } from "@/features/radio/hooks/use-recommendations"
-import { shuffled } from "@/features/radio/lib/shuffle"
 import { MESSAGES } from "@/shared/lib/messages"
+import { toPlayable } from "@/shared/lib/playable"
+import { shuffled } from "@/shared/lib/shuffle"
 import type { ArtistSong } from "@/shared/types"
-
-export const toPlayable = (songs: ArtistSong[]) =>
-    songs.map((s) => ({ ...s, created_at: s.created_at ?? "" }))
 
 const stationId = (station: Pick<RadioResponse, "seed_type" | "seed_value">) =>
     `radio:${station.seed_type}:${station.seed_value}`

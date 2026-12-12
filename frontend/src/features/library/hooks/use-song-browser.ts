@@ -9,12 +9,10 @@ import {
 import { usePlayerStore } from "@/features/player"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { MESSAGES } from "@/shared/lib/messages"
+import { toPlayable } from "@/shared/lib/playable"
 import type { ArtistSong } from "@/shared/types"
 
 export const SONG_BROWSER_PAGE_SIZE = 10
-
-export const toPlayable = (songs: ArtistSong[]) =>
-    songs.map((s) => ({ ...s, created_at: s.created_at ?? "" }))
 
 /** State for SongBrowser: debounced search, sort, optional pagination. */
 export function useSongBrowser(songs: ArtistSong[]) {

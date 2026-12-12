@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware"
 import { createPlaylistItem } from "@/features/player/lib/playlist-item"
 import { MAX_RECENT, restorePlayerState, syncPlayerState } from "@/features/player/lib/state-sync"
 import type { LastTrackSnapshot, PlayerState, PlayerStore } from "@/features/player/types"
+import { shuffled } from "@/shared/lib/shuffle"
 import { rewriteThumbnails } from "@/shared/lib/thumbnail"
 import type { Song } from "@/shared/types"
 
@@ -225,11 +226,7 @@ export const usePlayerStore = create<PlayerStore>()(
                         unshuffledPlaylist: null,
                     })
                 } else {
-                    const others = playlist.filter((_, i) => i !== currentIndex)
-                    for (let i = others.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1))
-                        ;[others[i], others[j]] = [others[j], others[i]]
-                    }
+                    const others = shuffled(playlist.filter((_, i) => i !== currentIndex))
                     const newPlaylist = currentSong ? [currentSong, ...others] : others
                     set({
                         shuffle: true,

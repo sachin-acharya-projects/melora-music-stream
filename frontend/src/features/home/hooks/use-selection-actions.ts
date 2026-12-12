@@ -1,13 +1,13 @@
 import { useState } from "react"
 import { toast } from "react-toastify"
 
-import { withCreatedAt } from "@/features/home/lib/song-mappers"
 import { usePlayerStore } from "@/features/player"
 import { usePlaylistOptions, usePlaylists } from "@/features/playlists"
 import { useQueueStore } from "@/features/queue"
 import { useSongSelection } from "@/shared/hooks/use-song-selection"
 import { downloadSongs } from "@/shared/lib/download"
 import { MESSAGES } from "@/shared/lib/messages"
+import { withCreatedAt } from "@/shared/lib/playable"
 import type { Song } from "@/shared/types"
 
 /** Multi-select over the search song results and the bulk action bar's actions. */

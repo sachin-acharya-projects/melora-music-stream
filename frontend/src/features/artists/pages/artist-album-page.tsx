@@ -9,6 +9,7 @@ import { SongBrowser } from "@/features/library"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
 import { slugify } from "@/shared/lib/format"
+import { toPlayable } from "@/shared/lib/playable"
 import type { ArtistSong } from "@/shared/types"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
@@ -29,11 +30,7 @@ export default function ArtistAlbum() {
 
     const songs = album?.songs ?? []
     const handlePlay = (list: ArtistSong[], index: number) => {
-        setPlaylist(
-            list.map((s) => ({ ...s, created_at: s.created_at ?? "" })),
-            index,
-            `album:${album?.id ?? album?.name}`,
-        )
+        setPlaylist(toPlayable(list), index, `album:${album?.id ?? album?.name}`)
     }
 
     return (

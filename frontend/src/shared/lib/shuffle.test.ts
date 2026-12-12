@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { shuffled } from "@/features/radio/lib/shuffle"
+import { shuffled } from "@/shared/lib/shuffle"
 
 describe("shuffled", () => {
     it("returns a permutation without mutating the input", () => {

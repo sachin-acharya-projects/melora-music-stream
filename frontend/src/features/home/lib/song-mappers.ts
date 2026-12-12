@@ -1,12 +1,8 @@
 import type { HistoryItem } from "@/features/history"
+import { withCreatedAt } from "@/shared/lib/playable"
 import type { Song } from "@/shared/types"
 
 type LooseSong = Omit<Song, "created_at"> & { created_at?: string | null }
-
-export const withCreatedAt = (song: LooseSong): Song => ({
-    ...song,
-    created_at: song.created_at ?? "",
-})
 
 export const historyItemToSong = (item: HistoryItem): Song | null =>
     item.song

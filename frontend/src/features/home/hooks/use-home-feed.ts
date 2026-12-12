@@ -2,9 +2,10 @@ import { useMemo } from "react"
 
 import { useDiscover } from "@/features/discover"
 import { useRecentHistory } from "@/features/history"
-import { historyItemToSong, uniqueSongs, withCreatedAt } from "@/features/home/lib/song-mappers"
+import { historyItemToSong, uniqueSongs } from "@/features/home/lib/song-mappers"
 import { useRecommendations } from "@/features/radio"
 import { useTopSongs } from "@/features/stats"
+import { withCreatedAt } from "@/shared/lib/playable"
 import type { Song } from "@/shared/types"
 
 const RECENT_LIMIT = 50

@@ -15,6 +15,7 @@ import {
 import { playlistsQueries } from "@/features/playlists/queries"
 import { useDebounce } from "@/shared/hooks/use-debounce"
 import { useTitle } from "@/shared/hooks/use-title"
+import { shuffled } from "@/shared/lib/shuffle"
 
 const SEARCH_PAGE_SIZE = 500
 
@@ -87,8 +88,7 @@ export function usePlaylistDetail(playlistId: string) {
         navigateBackToCollection,
         play: (index: number) => setPlaylist(songs.songs, index, playlistId),
         shuffle: () => {
-            const shuffled = [...songs.songs].sort(() => Math.random() - 0.5)
-            setPlaylist(shuffled, 0, playlistId)
+            setPlaylist(shuffled(songs.songs), 0, playlistId)
         },
         sync: () => playlistsApi.syncPlaylist(playlistId).catch(() => undefined),
         isSyncing: playlistsApi.isSyncing,

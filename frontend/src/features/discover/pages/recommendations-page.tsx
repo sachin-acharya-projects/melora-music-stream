@@ -4,6 +4,7 @@ import { SongBrowser } from "@/features/library"
 import { usePlayerStore } from "@/features/player"
 import { useRecommendations } from "@/features/radio"
 import { useTitle } from "@/shared/hooks/use-title"
+import { toPlayable } from "@/shared/lib/playable"
 import type { ArtistSong } from "@/shared/types"
 import { QueryState } from "@/shared/ui/query-state"
 
@@ -16,11 +17,7 @@ export default function Recommendations() {
     const setPlaylist = usePlayerStore((s) => s.setPlaylist)
 
     const handlePlay = (list: ArtistSong[], index: number) => {
-        setPlaylist(
-            list.map((s) => ({ ...s, created_at: s.created_at ?? "" })),
-            index,
-            "recommendations",
-        )
+        setPlaylist(toPlayable(list), index, "recommendations")
     }
 
     return (

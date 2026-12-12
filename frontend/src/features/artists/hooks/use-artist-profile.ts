@@ -7,8 +7,8 @@ import {
     useArtistSongs,
     useFollowArtist,
 } from "@/features/artists/hooks/use-artists"
-import { toPlayableSongs } from "@/features/artists/lib/album-key"
 import { usePlayerStore } from "@/features/player"
+import { toPlayable } from "@/shared/lib/playable"
 import type { ArtistSong } from "@/shared/types"
 
 export type ArtistTab = "songs" | "albums"
@@ -27,11 +27,11 @@ export function useArtistProfile(slug: string | null) {
 
     const artist = artistQuery.data
     const songs = songsQuery.data ?? []
-    const playableSongs = toPlayableSongs(songs)
+    const playableSongs = toPlayable(songs)
     const totalDuration = playableSongs.reduce((acc, s) => acc + (s.duration || 0), 0)
 
     const play = (list: ArtistSong[], index: number) => {
-        if (artist) setPlaylist(toPlayableSongs(list), index, `artist:${artist.id}`)
+        if (artist) setPlaylist(toPlayable(list), index, `artist:${artist.id}`)
     }
 
     return {

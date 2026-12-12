@@ -9,6 +9,7 @@ import {
 } from "@/features/admin/api"
 import { adminKeys, adminQueries } from "@/features/admin/queries"
 import { artistsKeys } from "@/features/artists"
+import { getApiErrorDetail } from "@/shared/api/errors"
 
 export function useAdminDashboard() {
     return useQuery(adminQueries.dashboard())
@@ -156,8 +157,7 @@ export function useAdminUserActions() {
             void queryClient.invalidateQueries({ queryKey: adminKeys.dashboard() })
         },
         onError: (error: { response?: { status?: number } }) => {
-            const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data
-                ?.detail
+            const detail = getApiErrorDetail(error)
             toast.error(detail || "Failed to update user")
         },
     })
@@ -199,8 +199,7 @@ export function useAdminSongImport() {
             toast.success(`Imported "${song.title}"`)
         },
         onError: (error: { response?: { status?: number } }) => {
-            const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data
-                ?.detail
+            const detail = getApiErrorDetail(error)
             toast.error(detail || "Failed to import song")
         },
     })
@@ -221,8 +220,7 @@ export function useAdminPlaylistImport() {
             )
         },
         onError: (error: { response?: { status?: number } }) => {
-            const detail = (error as { response?: { data?: { detail?: string } } })?.response?.data
-                ?.detail
+            const detail = getApiErrorDetail(error)
             toast.error(detail || "Playlist import failed")
         },
     })
