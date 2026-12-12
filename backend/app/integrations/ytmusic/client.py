@@ -39,6 +39,11 @@ class YTMusicError(Exception):
 # single boundary where they are caught and re-raised as YTMusicError.
 _PROVIDER_ERRORS = (Exception,)
 
+# ytmusicapi.get_artist() assumes an artist page and indexes this header
+# directly. Plain YouTube channels and podcast channels have a different
+# header (musicVisualHeaderRenderer) and no albums/singles at all.
+_ARTIST_PAGE_HEADER = "musicImmersiveHeaderRenderer"
+
 
 def _parse_release_date(value: Any) -> str | None:  # noqa: ANN401
     """Normalize a YTMusic releaseDate (string or dict) to ISO ``YYYY-MM-DD``.
@@ -545,6 +550,15 @@ class YTMusicService:
     def _artist_albums(self, channel_id: str, limit: int = 12) -> list[dict[str, Any]]:
         try:
             info = self._client().get_artist(channel_id)
+        except KeyError as exc:
+            if exc.args != (_ARTIST_PAGE_HEADER,):
+                logger.warning(
+                    "YTMusic artist overview failed for %s", channel_id, exc_info=True
+                )
+                return []
+            # Not an artist page: an expected, empty result, not a failure.
+            logger.debug("YTMusic: %s is not an artist channel", channel_id)
+            return []
         except _PROVIDER_ERRORS:
             logger.warning(
                 "YTMusic artist overview failed for %s", channel_id, exc_info=True
