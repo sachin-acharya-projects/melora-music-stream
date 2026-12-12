@@ -58,6 +58,22 @@ env_value() { # value of KEY from .env.production, falling back to .env
     printf '%s' "$val"
 }
 
+prod_env_value() { # value of KEY from .env.production only (never the dev .env)
+    sed -n "s/^${1}=//p" .env.production 2>/dev/null | head -1
+}
+
+secret_set_prod_url() { # like secret_set, but never writes a localhost URL
+    local name="$1" value="$2"
+    case "$value" in
+        *localhost*|*127.0.0.1*)
+            echo "  ! refusing to set $name to a localhost URL ($value);" \
+                "set it in .env.production or MELORA_DOMAIN. Existing value kept."
+            return
+            ;;
+    esac
+    secret_set "$name" "$value"
+}
+
 secret_set() { # set NAME=value, skipping existing unless --force
     local name="$1" value="$2"
     if [ -z "$value" ]; then
@@ -86,16 +102,21 @@ SESSION_SECRET_KEY="${SESSION_SECRET_KEY:-$(openssl rand -hex 32)}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(env_value POSTGRES_PASSWORD || true)}"
 POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-$(openssl rand -hex 24)}"
 
-# ---------- Non-secret defaults from .env ----------
-GOOGLE_REDIRECT_URI_DEFAULT="$(env_value GOOGLE_REDIRECT_URI || true)"
-GOOGLE_REDIRECT_URI_DEFAULT="${GOOGLE_REDIRECT_URI_DEFAULT:-http://localhost:8000/api/v1/auth/google/callback}"
-FRONTEND_URL_DEFAULT="$(env_value FRONTEND_URL || true)"
-FRONTEND_URL_DEFAULT="${FRONTEND_URL_DEFAULT:-http://localhost:8000}"
-BACKEND_CORS_ORIGINS_DEFAULT="$(env_value BACKEND_CORS_ORIGINS || true)"
-# The backend refuses "*" in production; default to the public domain.
-MELORA_DOMAIN_DEFAULT="${MELORA_DOMAIN:-$(env_value MELORA_DOMAIN || true)}"
-if [ -z "$BACKEND_CORS_ORIGINS_DEFAULT" ] && [ -n "$MELORA_DOMAIN_DEFAULT" ]; then
-    BACKEND_CORS_ORIGINS_DEFAULT="[\"https://${MELORA_DOMAIN_DEFAULT}\"]"
+# ---------- Production URLs ----------
+# These must point at the public domain. They come ONLY from an exported env
+# var or .env.production (never the dev .env, whose localhost values would
+# break Google login and CORS), else they're derived from MELORA_DOMAIN.
+# secret_set_prod_url refuses to write a localhost value.
+MELORA_DOMAIN_DEFAULT="${MELORA_DOMAIN:-$(prod_env_value MELORA_DOMAIN || true)}"
+GOOGLE_REDIRECT_URI_DEFAULT="$(prod_env_value GOOGLE_REDIRECT_URI || true)"
+FRONTEND_URL_DEFAULT="$(prod_env_value FRONTEND_URL || true)"
+BACKEND_CORS_ORIGINS_DEFAULT="$(prod_env_value BACKEND_CORS_ORIGINS || true)"
+if [ -n "$MELORA_DOMAIN_DEFAULT" ]; then
+    # The callback path is fixed by the backend route; nginx proxies /api.
+    GOOGLE_REDIRECT_URI_DEFAULT="${GOOGLE_REDIRECT_URI_DEFAULT:-https://${MELORA_DOMAIN_DEFAULT}/api/v1/auth/google/callback}"
+    FRONTEND_URL_DEFAULT="${FRONTEND_URL_DEFAULT:-https://${MELORA_DOMAIN_DEFAULT}}"
+    # The backend refuses "*" in production; default to the public domain.
+    BACKEND_CORS_ORIGINS_DEFAULT="${BACKEND_CORS_ORIGINS_DEFAULT:-[\"https://${MELORA_DOMAIN_DEFAULT}\"]}"
 fi
 
 echo ""
@@ -137,12 +158,12 @@ echo ""
 echo "--- Google OAuth (from local .env unless overridden) ---"
 secret_set "GOOGLE_CLIENT_ID"       "${GOOGLE_CLIENT_ID:-$(env_value GOOGLE_CLIENT_ID)}"
 secret_set "GOOGLE_CLIENT_SECRET"   "${GOOGLE_CLIENT_SECRET:-$(env_value GOOGLE_CLIENT_SECRET)}"
-secret_set "GOOGLE_REDIRECT_URI"    "${GOOGLE_REDIRECT_URI:-$GOOGLE_REDIRECT_URI_DEFAULT}"
+secret_set_prod_url "GOOGLE_REDIRECT_URI" "${GOOGLE_REDIRECT_URI:-$GOOGLE_REDIRECT_URI_DEFAULT}"
 
 echo ""
 echo "--- App URLs / CORS ---"
-secret_set "FRONTEND_URL"           "${FRONTEND_URL:-$FRONTEND_URL_DEFAULT}"
-secret_set "BACKEND_CORS_ORIGINS"   "${BACKEND_CORS_ORIGINS:-$BACKEND_CORS_ORIGINS_DEFAULT}"
+secret_set_prod_url "FRONTEND_URL"         "${FRONTEND_URL:-$FRONTEND_URL_DEFAULT}"
+secret_set_prod_url "BACKEND_CORS_ORIGINS" "${BACKEND_CORS_ORIGINS:-$BACKEND_CORS_ORIGINS_DEFAULT}"
 
 echo ""
 echo "==> Done. All required secrets set for $REPO"
