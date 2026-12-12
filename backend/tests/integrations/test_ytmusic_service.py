@@ -23,6 +23,8 @@ class FakeYTMusic:
         self.suggestions: list[str] = []
         self.album_tracks: dict[str, list[dict[str, Any]]] = {}
         self.raise_on: str | None = None
+        self.artist_error: Exception | None = None
+        self.artists: dict[str, dict[str, Any]] = {}
 
     def search(
         self,
@@ -53,6 +55,11 @@ class FakeYTMusic:
         if self.raise_on == "mood_playlists":
             raise RuntimeError("boom")
         return self.mood_playlists.get(params, [])
+
+    def get_artist(self, channel_id: str) -> dict[str, Any]:
+        if self.artist_error is not None:
+            raise self.artist_error
+        return self.artists.get(channel_id, {})
 
     def get_playlist(self, playlist_id: str, limit: int) -> dict[str, Any]:
         if self.raise_on == "playlist":
@@ -387,3 +394,29 @@ def test_failures_degrade_to_empty(
 
     fake.raise_on = "search"
     assert svc.search_all("q")["songs"] == []
+
+
+class TestArtistAlbumsNonArtistChannels:
+    """Plain/podcast channels have no artist header: empty, and no warning."""
+
+    def test_non_artist_channel_is_empty_without_warning(
+        self,
+        service: tuple[YTMusicService, FakeYTMusic],
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        svc, fake = service
+        fake.artist_error = KeyError("musicImmersiveHeaderRenderer")
+        with caplog.at_level("WARNING"):
+            assert svc.artist_albums("UC-plain-channel-1") == []
+        assert "artist overview failed" not in caplog.text
+
+    def test_other_layout_errors_still_warn(
+        self,
+        service: tuple[YTMusicService, FakeYTMusic],
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        svc, fake = service
+        fake.artist_error = KeyError("someOtherRenderer")
+        with caplog.at_level("WARNING"):
+            assert svc.artist_albums("UC-broken-artist-1") == []
+        assert "artist overview failed for UC-broken-artist-1" in caplog.text
