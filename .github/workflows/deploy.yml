@@ -25,9 +25,6 @@ jobs:
       contents: read
 
     env:
-      # Keep `docker login` credentials in a job-local config that is deleted
-      # at the end of the job (even on failure), not in ~/.docker/config.json.
-      DOCKER_CONFIG: ${{ runner.temp }}/melora-docker-config
       # Private docker registry (registry:2) running in the homelab. It is
       # reached over the tailnet via caddy's reverse-proxy hostname (HTTPS),
       # so the push needs no insecure-registry configuration. REGISTRY_HOST,
@@ -48,6 +45,12 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
           ping: ${{ secrets.SERVER_HOST }}
+
+      # Keep `docker login` credentials in a job-local config that is deleted
+      # at the end of the job (even on failure), not in ~/.docker/config.json.
+      # Set via GITHUB_ENV: the `runner` context isn't available in job-level env.
+      - name: Use a job-local Docker config
+        run: echo "DOCKER_CONFIG=${RUNNER_TEMP}/melora-docker-config" >> "$GITHUB_ENV"
 
       - name: Login to private registry
         env:
