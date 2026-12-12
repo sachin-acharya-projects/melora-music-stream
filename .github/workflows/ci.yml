@@ -17,6 +17,22 @@ permissions:
   contents: read
 
 jobs:
+  workflows:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    # deploy.yml only runs on main, so nothing else parses it before merge:
+    # an invalid expression (e.g. #86's `runner` context in job-level env)
+    # would only show up as a failed deploy. actionlint validates every
+    # workflow's syntax, expressions and contexts on each PR, and runs
+    # shellcheck on the `run:` scripts. Pinned (not :latest) for stable CI.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Lint workflow files
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
   backend:
     name: Backend (lint · format · typecheck · test · build)
     runs-on: ubuntu-latest

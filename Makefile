@@ -148,7 +148,7 @@ frontend-test: ## Run frontend tests
 
 ##@ Linting
 
-.PHONY: lint backend-lint frontend-lint
+.PHONY: lint backend-lint frontend-lint lint-workflows
 
 lint: backend-lint frontend-lint ## Run all linters
 
@@ -156,6 +156,10 @@ backend-lint: ## Run backend linters
 	@printf "$(INFO) Running Ruff...\n"
 	cd $(BACKEND_DIR)
 	$(RUFF) check .
+
+lint-workflows: ## Lint GitHub Actions workflows with actionlint (Docker; same version as CI)
+	@printf "$(INFO) Running actionlint...\n"
+	docker run --rm -v "$(ROOT_DIR):/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
 
 frontend-lint: ## Run frontend linters
 	@printf "$(INFO) Running ESLint...\n"
