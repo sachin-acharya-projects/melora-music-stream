@@ -228,19 +228,28 @@ class ArtistDiscographyService:
         if existing_id:
             return str(existing_id)
 
+        ytmusic_artist_id = self.find_ytmusic_artist_id(artist.name)
+        if ytmusic_artist_id is None:
+            return None
+
+        external_ids["ytmusic_artist_id"] = ytmusic_artist_id
+        artist.external_ids = external_ids
+        self.db.commit()
+        return ytmusic_artist_id
+
+    def find_ytmusic_artist_id(self, name: str) -> str | None:
+        """Browse ID of the YouTube Music artist named exactly ``name``, if any."""
+        if not name.strip():
+            return None
         try:
-            results = self.ytmusic.search_raw(
-                artist.name, result_filter="artists", limit=10
-            )
+            results = self.ytmusic.search_raw(name, result_filter="artists", limit=10)
         except YTMusicError:
             logger.warning(
-                "Failed to search YouTube Music for artist %s",
-                artist.name,
-                exc_info=True,
+                "Failed to search YouTube Music for artist %s", name, exc_info=True
             )
             return None
 
-        target_name = _normalize_name(artist.name)
+        target_name = _normalize_name(name)
         match = next(
             (
                 item
@@ -251,14 +260,7 @@ class ArtistDiscographyService:
             ),
             None,
         )
-        if match is None:
-            return None
-
-        ytmusic_artist_id = str(match["browseId"])
-        external_ids["ytmusic_artist_id"] = ytmusic_artist_id
-        artist.external_ids = external_ids
-        self.db.commit()
-        return ytmusic_artist_id
+        return str(match["browseId"]) if match is not None else None
 
     def ensure_ytmusic_catalogue(self, artist: ArtistModel) -> bool:
         """Import top tracks and album tracks once, regardless of active UI tab."""

@@ -38,6 +38,10 @@ class Messages:
     ARTIST_NAME_REQUIRED = "Artist name is required"
     ARTIST_NOT_FOUND = "Artist not found"
     INVALID_YOUTUBE_CHANNEL_ID = "Invalid YouTube channel id"
+    NOT_A_MUSIC_ARTIST = (
+        "This channel isn't a music artist on YouTube Music "
+        "(plain and podcast channels can't be added to the catalog)"
+    )
 
     # Playlists
     PLAYLIST_NOT_FOUND = "Playlist not found"

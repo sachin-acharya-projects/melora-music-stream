@@ -36,6 +36,12 @@ class InvalidChannelIdError(BadRequestError):
     default_detail = Messages.INVALID_YOUTUBE_CHANNEL_ID
 
 
+class NotAMusicArtistError(BadRequestError):
+    """The channel is a plain or podcast channel, not a music artist."""
+
+    default_detail = Messages.NOT_A_MUSIC_ARTIST
+
+
 class YouTubeArtistService:
     """Search and import YouTube channels as artists."""
 
@@ -87,10 +93,30 @@ class YouTubeArtistService:
             )
         return Page(total=len(items), items=items)
 
+    def _is_music_artist(self, channel_id: str, name: str) -> bool:
+        """Keep plain and podcast channels out of the catalog.
+
+        A channel qualifies if its own page is a YouTube Music artist page, or
+        if an artist with exactly its name exists on YouTube Music (an artist
+        may import a personal channel whose page isn't the artist page).
+        """
+        is_artist = self.discography.ytmusic.is_artist_page(channel_id)
+        if is_artist is None:
+            # YouTube Music unreachable: don't block imports on an outage.
+            return True
+        if is_artist:
+            return True
+        return self.discography.find_ytmusic_artist_id(name) is not None
+
     def import_artist(self, data: YouTubeArtistImport) -> YouTubeArtistImportResult:
         channel_id = normalize_channel_id(data.channel_id)
         if not channel_id:
             raise InvalidChannelIdError
+        # Re-importing an artist already in the catalog is always allowed.
+        if self.artists.get_by_youtube_channel_id(
+            channel_id
+        ) is None and not self._is_music_artist(channel_id, data.name):
+            raise NotAMusicArtistError
 
         db_artist = self.catalog.get_or_create_artist(
             data.name, youtube_channel_id=channel_id
