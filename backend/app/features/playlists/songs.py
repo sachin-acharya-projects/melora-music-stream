@@ -18,6 +18,7 @@ from app.features.playlists.schemas import (
     SongAdded,
     SongsAdded,
 )
+from app.features.songs.repository import SongRepository
 from app.features.songs.service import SongService
 
 if TYPE_CHECKING:
@@ -36,6 +37,7 @@ class PlaylistSongService:
     ) -> None:
         self.db = db
         self.playlists = repository or PlaylistRepository(db)
+        self.song_repo = SongRepository(db)
 
     def add_song_to_playlist(
         self, *, playlist_id_or_name: str, song: Song, user: UserModel
@@ -79,7 +81,7 @@ class PlaylistSongService:
         playlist = self._get_or_404(playlist_id)
         ensure_can_edit(playlist, user)
 
-        db_song = self.playlists.get_song(song_id)
+        db_song = self.song_repo.get(song_id)
         if db_song is None or str(db_song.id) not in {
             str(s.id) for s in playlist.songs
         }:

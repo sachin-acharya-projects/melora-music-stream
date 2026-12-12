@@ -25,6 +25,7 @@ from app.integrations.youtube.ytdlp import YouTubeError, YoutubeService, youtube
 from app.integrations.ytmusic.client import (
     YTMusicError,
     YTMusicService,
+    best_thumbnail,
     ytmusic_service,
 )
 
@@ -34,15 +35,6 @@ if TYPE_CHECKING:
     from app.features.artists.models import ArtistModel
 
 logger = logging.getLogger(__name__)
-
-
-def ytmusic_thumbnail(thumbnails: Any) -> str | None:  # noqa: ANN401
-    """Pick the highest-resolution thumbnail URL from a YTMusic item."""
-    if isinstance(thumbnails, list) and thumbnails:
-        url = thumbnails[-1].get("url") if isinstance(thumbnails[-1], dict) else None
-        if isinstance(url, str):
-            return url
-    return None
 
 
 def channel_song(song: dict[str, Any]) -> ArtistSong:
@@ -98,7 +90,7 @@ class ArtistDiscographyService:
                 id=video_id,
                 title=track.get("title") or "Unknown Title",
                 uploader=artist_name,
-                thumbnail=ytmusic_thumbnail(track.get("thumbnails")) or "",
+                thumbnail=best_thumbnail(track.get("thumbnails")),
                 duration=0,
             ),
         )
@@ -160,7 +152,7 @@ class ArtistDiscographyService:
             "id": album.get("browseId"),
             "name": album.get("title") or "Untitled Album",
             "year": album.get("year"),
-            "cover_image_url": ytmusic_thumbnail(album.get("thumbnails")),
+            "cover_image_url": best_thumbnail(album.get("thumbnails")) or None,
             "tracks": tracks,
         }
 

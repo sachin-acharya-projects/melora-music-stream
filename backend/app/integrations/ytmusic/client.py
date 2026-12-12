@@ -62,8 +62,11 @@ def _parse_release_date(value: Any) -> str | None:  # noqa: ANN401
     return None
 
 
-def _pick_thumbnail(thumbnails: Any) -> str:  # noqa: ANN401
-    """Pick the highest-resolution thumbnail URL from a YTMusic item."""
+def best_thumbnail(thumbnails: Any) -> str:  # noqa: ANN401
+    """Highest-resolution thumbnail URL of a YTMusic item ("" when none).
+
+    YTMusic lists thumbnails smallest first; some payloads give a single dict.
+    """
     if isinstance(thumbnails, list) and thumbnails:
         last = thumbnails[-1]
         if isinstance(last, dict):
@@ -108,7 +111,7 @@ def _normalize_track(track: dict[str, Any]) -> dict[str, Any]:
         "id": track.get("videoId"),
         "title": track.get("title") or "Unknown Title",
         "uploader": uploader,
-        "thumbnail": _pick_thumbnail(track.get("thumbnails")),
+        "thumbnail": best_thumbnail(track.get("thumbnails")),
         "duration": duration,
     }
 
@@ -127,7 +130,7 @@ def _normalize_search_artist(item: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": item.get("browseId"),
         "name": item.get("artist") or item.get("title") or "Unknown",
-        "thumbnail": _pick_thumbnail(item.get("thumbnails")),
+        "thumbnail": best_thumbnail(item.get("thumbnails")),
     }
 
 
@@ -138,7 +141,7 @@ def _normalize_search_album(item: dict[str, Any]) -> dict[str, Any]:
         "title": item.get("title") or "Untitled",
         "artists": [a.get("name") for a in artists if a.get("name")],
         "year": item.get("year"),
-        "thumbnail": _pick_thumbnail(item.get("thumbnails")),
+        "thumbnail": best_thumbnail(item.get("thumbnails")),
         "audio_playlist_id": item.get("audioPlaylistId"),
     }
 
@@ -147,7 +150,7 @@ def _normalize_search_playlist(item: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": item.get("playlistId"),
         "title": item.get("title") or "Untitled",
-        "thumbnail": _pick_thumbnail(item.get("thumbnails")),
+        "thumbnail": best_thumbnail(item.get("thumbnails")),
         "song_count": item.get("videoCount"),
     }
 
@@ -401,7 +404,7 @@ class YTMusicService:
                     "browse_id": album.get("browseId"),
                     "title": album.get("title") or "Untitled",
                     "artists": [a.get("name") for a in artists if a.get("name")],
-                    "thumbnail": _pick_thumbnail(album.get("thumbnails")),
+                    "thumbnail": best_thumbnail(album.get("thumbnails")),
                 }
             )
         return albums
@@ -511,7 +514,7 @@ class YTMusicService:
                     {
                         "playlistId": playlist_id,
                         "title": pl.get("title") or "Untitled",
-                        "thumbnail": _pick_thumbnail(pl.get("thumbnails")),
+                        "thumbnail": best_thumbnail(pl.get("thumbnails")),
                         "category": category.get("category"),
                     }
                 )
@@ -610,7 +613,7 @@ class YTMusicService:
             "browse_id": browse_id,
             "release_type": "album",
             "title": item.get("title") or "Untitled",
-            "cover_image_url": _pick_thumbnail(item.get("thumbnails")),
+            "cover_image_url": best_thumbnail(item.get("thumbnails")),
             "year": item.get("year"),
             "release_date": None,
             "audio_playlist_id": None,
@@ -628,7 +631,7 @@ class YTMusicService:
         else:
             album["release_type"] = "single"
         if not album["cover_image_url"]:
-            album["cover_image_url"] = _pick_thumbnail(detail.get("thumbnails"))
+            album["cover_image_url"] = best_thumbnail(detail.get("thumbnails"))
         if not album["year"]:
             album["year"] = detail.get("year")
         release_date = detail.get("releaseDate")

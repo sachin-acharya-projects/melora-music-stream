@@ -27,6 +27,7 @@ from app.features.stats.service import StatsService
 from app.integrations.ytmusic.client import (
     YTMusicError,
     YTMusicService,
+    best_thumbnail,
     ytmusic_service,
 )
 
@@ -229,7 +230,7 @@ class ArtistSuggestionService:
                     candidate = candidates[channel_id] = _Candidate(
                         name=title,
                         channel_id=channel_id,
-                        thumbnail_url=thumbnails[-1]["url"] if thumbnails else None,
+                        thumbnail_url=best_thumbnail(thumbnails) or None,
                         subscribers=parse_subscriber_count(related.get("subscribers")),
                     )
                 if artist_name not in candidate.sources:

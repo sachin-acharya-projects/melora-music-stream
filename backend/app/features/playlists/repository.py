@@ -191,15 +191,6 @@ class PlaylistRepository:
     def ordered_songs(self, playlist_id: str) -> list[SongModel]:
         return self._songs_of(playlist_id).order_by(playlist_song.c.position).all()
 
-    def get_song(self, song_id: str) -> SongModel | None:
-        return self.db.query(SongModel).filter(SongModel.id == song_id).first()
-
-    def songs_by_ids(self, song_ids: list[str]) -> list[SongModel]:
-        return self.db.query(SongModel).filter(SongModel.id.in_(song_ids)).all()
-
-    def add_song(self, song: SongModel) -> None:
-        self.db.add(song)
-
     def max_position(self, playlist_id: str) -> int | None:
         position: int | None = self.db.scalar(
             select(func.max(playlist_song.c.position)).where(
