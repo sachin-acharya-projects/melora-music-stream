@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator
 
 from app.features.playlists.models import CollaboratorRole, PlaylistVisibility
+from app.features.songs.schemas import SongSummary
 
 # Hosts a playlist import may point at. Anything else is rejected with 422 so
 # the server never asks yt-dlp to fetch arbitrary URLs.
@@ -73,14 +74,9 @@ class PlaylistCollectionSortUpdate(BaseModel):
 
 
 # -- responses --------------------------------------------------------------
-class PlaylistSongOut(BaseModel):
+class PlaylistSongOut(SongSummary):
     """A song inside a playlist (same shape as ``SongService.serialize``)."""
 
-    id: str
-    title: str | None = None
-    uploader: str | None = None
-    thumbnail: str | None = None
-    duration: int | None = None
     is_featured: bool = False
     is_published: bool = True
     created_at: str | None = None

@@ -95,13 +95,7 @@ class StatsService:
         top_songs = [
             TopSong(
                 count=count,
-                song=StatsSong(
-                    id=song.id,
-                    title=song.title,
-                    uploader=song.uploader,
-                    thumbnail=song.thumbnail,
-                    duration=song.duration,
-                ),
+                song=StatsSong.from_song(song),
             )
             for song_id, count in song_plays[:STATS_TOP_LIMIT]
             if (song := songs.get(song_id)) is not None

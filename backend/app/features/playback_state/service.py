@@ -8,6 +8,7 @@ from app.features.playback_state.models import PlaybackStateModel
 from app.features.playback_state.repository import PlaybackStateRepository
 from app.features.playback_state.schemas import PlaybackStateOut, QueuedSong
 from app.features.songs.models import SongModel
+from app.features.songs.schemas import iso_or_none
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -74,15 +75,8 @@ class PlaybackService:
             return []
         songs = {s.id: s for s in self.states.songs_by_ids(song_ids)}
         return [
-            QueuedSong(
-                id=song_id,
-                title=songs[song_id].title,
-                uploader=songs[song_id].uploader,
-                thumbnail=songs[song_id].thumbnail,
-                duration=songs[song_id].duration,
-                created_at=songs[song_id].created_at.isoformat()
-                if songs[song_id].created_at
-                else None,
+            QueuedSong.from_song(
+                songs[song_id], created_at=iso_or_none(songs[song_id].created_at)
             )
             for song_id in song_ids
             if song_id in songs

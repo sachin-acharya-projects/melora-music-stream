@@ -1,4 +1,43 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Self
+
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from app.features.songs.models import SongModel
+
+
+def iso_or_none(value: datetime | None) -> str | None:
+    return value.isoformat() if value is not None else None
+
+
+class SongSummary(BaseModel):
+    """The core fields every song response shares.
+
+    Feature responses (history, stats, queue, playlists) subclass this under
+    their own names so the API schema is unchanged, and build it with
+    ``from_song`` instead of copying the fields by hand.
+    """
+
+    id: str
+    title: str | None = None
+    uploader: str | None = None
+    thumbnail: str | None = None
+    duration: int | None = None
+
+    @classmethod
+    def from_song(cls, song: SongModel, **extra: Any) -> Self:  # noqa: ANN401
+        return cls(
+            id=song.id,
+            title=song.title,
+            uploader=song.uploader,
+            thumbnail=song.thumbnail,
+            duration=song.duration,
+            **extra,
+        )
 
 
 class Song(BaseModel):
