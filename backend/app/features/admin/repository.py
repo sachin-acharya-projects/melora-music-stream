@@ -56,9 +56,6 @@ class AdminRepository:
         }
 
     # -- songs -------------------------------------------------------------
-    def get_song(self, song_id: str) -> SongModel | None:
-        return self.db.query(SongModel).filter(SongModel.id == song_id).first()
-
     def song_exists(self, song_id: str) -> bool:
         return (
             self.db.query(SongModel.id).filter(SongModel.id == song_id).first()

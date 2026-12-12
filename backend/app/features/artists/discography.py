@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import logging
-import re
 import time
 from typing import TYPE_CHECKING, Any, TypeGuard, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
+from app.core.text import normalize_music_text
 from app.features.artists.catalog import (
     ArtistCatalogService,
     library_songs,
@@ -25,6 +25,7 @@ from app.integrations.youtube.ytdlp import YouTubeError, YoutubeService, youtube
 from app.integrations.ytmusic.client import (
     YTMusicError,
     YTMusicService,
+    best_thumbnail,
     ytmusic_service,
 )
 
@@ -36,15 +37,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-def ytmusic_thumbnail(thumbnails: Any) -> str | None:  # noqa: ANN401
-    """Pick the highest-resolution thumbnail URL from a YTMusic item."""
-    if isinstance(thumbnails, list) and thumbnails:
-        url = thumbnails[-1].get("url") if isinstance(thumbnails[-1], dict) else None
-        if isinstance(url, str):
-            return url
-    return None
-
-
 def channel_song(song: dict[str, Any]) -> ArtistSong:
     return ArtistSong(
         id=song.get("id"),
@@ -54,10 +46,6 @@ def channel_song(song: dict[str, Any]) -> ArtistSong:
         duration=song.get("duration") or 0,
         created_at=None,
     )
-
-
-def _normalize_name(value: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", value.casefold())
 
 
 def _fresh(cached: object, key: str) -> TypeGuard[dict[str, Any]]:
@@ -102,7 +90,7 @@ class ArtistDiscographyService:
                 id=video_id,
                 title=track.get("title") or "Unknown Title",
                 uploader=artist_name,
-                thumbnail=ytmusic_thumbnail(track.get("thumbnails")) or "",
+                thumbnail=best_thumbnail(track.get("thumbnails")),
                 duration=0,
             ),
         )
@@ -164,7 +152,7 @@ class ArtistDiscographyService:
             "id": album.get("browseId"),
             "name": album.get("title") or "Untitled Album",
             "year": album.get("year"),
-            "cover_image_url": ytmusic_thumbnail(album.get("thumbnails")),
+            "cover_image_url": best_thumbnail(album.get("thumbnails")) or None,
             "tracks": tracks,
         }
 
@@ -249,12 +237,16 @@ class ArtistDiscographyService:
             )
             return None
 
-        target_name = _normalize_name(name)
+        target_name = normalize_music_text(name)
+        if not target_name:
+            return None
         match = next(
             (
                 item
                 for item in results
-                if _normalize_name(str(item.get("artist") or item.get("title") or ""))
+                if normalize_music_text(
+                    str(item.get("artist") or item.get("title") or "")
+                )
                 == target_name
                 and item.get("browseId")
             ),

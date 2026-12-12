@@ -34,16 +34,10 @@ class HistoryEntryNotFoundError(NotFoundError):
     default_detail = Messages.HISTORY_ENTRY_NOT_FOUND
 
 
-def _song(song_id: str | None, song: SongModel | None) -> HistorySong | None:
+def _song(song: SongModel | None) -> HistorySong | None:
     if song is None:
         return None
-    return HistorySong(
-        id=song.id or str(song_id),
-        title=song.title,
-        uploader=song.uploader,
-        thumbnail=song.thumbnail,
-        duration=song.duration,
-    )
+    return HistorySong.from_song(song)
 
 
 class HistoryService:
@@ -119,7 +113,7 @@ class HistoryService:
             HistoryEntry(
                 id=entry_id,
                 played_at=played_at.isoformat() if played_at else None,
-                song=_song(song_id, songs.get(song_id)),
+                song=_song(songs.get(song_id)),
             )
             for entry_id, song_id, played_at in rows
         ]
@@ -134,5 +128,5 @@ class HistoryService:
             played_at=entry.played_at.isoformat() if entry.played_at else None,
             play_duration=entry.play_duration,
             context_playlist_id=entry.context_playlist_id,
-            song=_song(entry.song_id, song),
+            song=_song(song),
         )

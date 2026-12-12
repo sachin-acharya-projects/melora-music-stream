@@ -19,6 +19,9 @@ class SongRepository:
     def get(self, song_id: str) -> SongModel | None:
         return self.db.query(SongModel).filter(SongModel.id == song_id).first()
 
+    def by_ids(self, song_ids: list[str]) -> list[SongModel]:
+        return self.db.query(SongModel).filter(SongModel.id.in_(song_ids)).all()
+
     def add(self, song: SongModel) -> None:
         self.db.add(song)
 

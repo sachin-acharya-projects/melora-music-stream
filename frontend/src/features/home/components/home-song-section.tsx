@@ -1,3 +1,4 @@
+import { toPlayable } from "@/shared/lib/playable"
 import type { Song } from "@/shared/types"
 import { ErrorState } from "@/shared/ui/error-state"
 import type { QueryLike } from "@/shared/ui/query-state"
@@ -33,12 +34,7 @@ export function HomeSongSection({ query, hideOnError, ...section }: HomeSongSect
         <SongSection
             {...section}
             isLoading={query.isLoading}
-            onPlay={(songs, index) =>
-                section.onPlay(
-                    songs.map((s) => ({ ...s, created_at: s.created_at ?? "" })),
-                    index,
-                )
-            }
+            onPlay={(songs, index) => section.onPlay(toPlayable(songs), index)}
         />
     )
 }

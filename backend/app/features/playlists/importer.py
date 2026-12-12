@@ -18,6 +18,7 @@ from app.features.playlists.repository import PlaylistRepository
 from app.features.playlists.schemas import PlaylistImported, is_youtube_url
 from app.features.playlists.songs import PlaylistSongService
 from app.features.songs.models import SongModel
+from app.features.songs.repository import SongRepository
 from app.features.songs.schemas import Song
 from app.integrations.youtube.ytdlp import YouTubeError, YoutubeService, youtube_service
 
@@ -46,6 +47,7 @@ class PlaylistImportService:
         self.playlists = repository or PlaylistRepository(db)
         self.youtube = youtube
         self.songs = PlaylistSongService(db, repository=self.playlists)
+        self.song_repo = SongRepository(db)
 
     def import_playlist(
         self, data: PlaylistImport, user: UserModel
@@ -116,7 +118,7 @@ class PlaylistImportService:
 
         if new_songs:
             existing = {
-                song.id: song for song in self.playlists.songs_by_ids(list(songs_by_id))
+                song.id: song for song in self.song_repo.by_ids(list(songs_by_id))
             }
             for song in new_songs:
                 db_song = existing.get(song.id)
@@ -128,7 +130,7 @@ class PlaylistImportService:
                         thumbnail=song.thumbnail,
                         duration=song.duration,
                     )
-                    self.playlists.add_song(db_song)
+                    self.song_repo.add(db_song)
                     existing[song.id] = db_song
                 self.songs.append_song(playlist, db_song)
             self.db.commit()

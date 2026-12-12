@@ -10,6 +10,7 @@ from app.features.playlists.schemas import (
     PlaylistSongOut,
     PlaylistSummary,
 )
+from app.features.songs.schemas import iso_or_none
 
 if TYPE_CHECKING:
     from app.features.playlists.models import PlaylistModel
@@ -19,15 +20,11 @@ CARD_THUMBNAILS = 4
 
 
 def song_out(song: SongModel) -> PlaylistSongOut:
-    return PlaylistSongOut(
-        id=song.id,
-        title=song.title,
-        uploader=song.uploader,
-        thumbnail=song.thumbnail,
-        duration=song.duration,
+    return PlaylistSongOut.from_song(
+        song,
         is_featured=bool(song.is_featured),
         is_published=bool(song.is_published),
-        created_at=song.created_at.isoformat() if song.created_at is not None else None,
+        created_at=iso_or_none(song.created_at),
     )
 
 

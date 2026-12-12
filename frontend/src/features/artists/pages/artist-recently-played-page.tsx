@@ -5,6 +5,7 @@ import { PageSpinner } from "@/features/artists/components/artists-browser/page-
 import { useArtist, useArtistRecentlyPlayed } from "@/features/artists/hooks/use-artists"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
+import { toPlayable } from "@/shared/lib/playable"
 import type { ArtistSong } from "@/shared/types"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { QueryState } from "@/shared/ui/query-state"
@@ -22,11 +23,7 @@ export default function ArtistRecentlyPlayed() {
     useTitle(artist ? `Recently played · ${artist.name}` : "Recently played")
 
     const handlePlay = (list: ArtistSong[], index: number) => {
-        setPlaylist(
-            list.map((s) => ({ ...s, created_at: s.created_at ?? "" })),
-            index,
-            `artist:${slug}:recently-played`,
-        )
+        setPlaylist(toPlayable(list), index, `artist:${slug}:recently-played`)
     }
 
     return (

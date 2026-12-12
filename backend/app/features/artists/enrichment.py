@@ -5,10 +5,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from app.core.text import normalize_music_text
 from app.integrations.musicbrainz.client import (
     MusicBrainzError,
     musicbrainz_client,
-    normalize_music_text,
 )
 
 logger = logging.getLogger(__name__)
@@ -53,6 +53,8 @@ class ArtistEnricher:
             return None
 
         requested_name = normalize_music_text(name)
+        if not requested_name:
+            return None
         exact_matches = [
             item
             for item in results

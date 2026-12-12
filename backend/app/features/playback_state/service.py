@@ -8,6 +8,8 @@ from app.features.playback_state.models import PlaybackStateModel
 from app.features.playback_state.repository import PlaybackStateRepository
 from app.features.playback_state.schemas import PlaybackStateOut, QueuedSong
 from app.features.songs.models import SongModel
+from app.features.songs.repository import SongRepository
+from app.features.songs.schemas import iso_or_none
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -20,10 +22,15 @@ class PlaybackService:
     """Store and restore a user's playback state."""
 
     def __init__(
-        self, db: Session, *, repository: PlaybackStateRepository | None = None
+        self,
+        db: Session,
+        *,
+        repository: PlaybackStateRepository | None = None,
+        song_repo: SongRepository | None = None,
     ) -> None:
         self.db = db
         self.states = repository or PlaybackStateRepository(db)
+        self.song_repo = song_repo or SongRepository(db)
 
     def get_playback_state(self, *, user_id: str) -> PlaybackStateOut:
         state = self.states.get_for_user(user_id)
@@ -72,17 +79,10 @@ class PlaybackService:
         """Resolve ids to songs, keeping order and dropping unknown ids."""
         if not song_ids:
             return []
-        songs = {s.id: s for s in self.states.songs_by_ids(song_ids)}
+        songs = {s.id: s for s in self.song_repo.by_ids(song_ids)}
         return [
-            QueuedSong(
-                id=song_id,
-                title=songs[song_id].title,
-                uploader=songs[song_id].uploader,
-                thumbnail=songs[song_id].thumbnail,
-                duration=songs[song_id].duration,
-                created_at=songs[song_id].created_at.isoformat()
-                if songs[song_id].created_at
-                else None,
+            QueuedSong.from_song(
+                songs[song_id], created_at=iso_or_none(songs[song_id].created_at)
             )
             for song_id in song_ids
             if song_id in songs
@@ -98,9 +98,9 @@ class PlaybackService:
         search queue must not register every channel that merely appears in
         results.
         """
-        db_song = self.states.get_song(song.id)
+        db_song = self.song_repo.get(song.id)
         if db_song is None:
-            self.states.add_song(
+            self.song_repo.add(
                 SongModel(
                     id=song.id,
                     title=song.title,

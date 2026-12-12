@@ -9,10 +9,8 @@ share the same 1.05s gate and the same 24h response cache.
 from __future__ import annotations
 
 import logging
-import re
 import threading
 import time
-import unicodedata
 from collections import OrderedDict
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -52,13 +50,6 @@ class UnexpectedResponseError(MusicBrainzError):
 class RetriesExhaustedError(MusicBrainzError):
     def __init__(self) -> None:
         super().__init__("MusicBrainz request exhausted retries")
-
-
-def normalize_music_text(value: str) -> str:
-    """Casefolded, accent-free alphanumerics for strict name/title matching."""
-    decomposed = unicodedata.normalize("NFKD", value).casefold()
-    plain = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
-    return re.sub(r"[^a-z0-9]+", "", plain)
 
 
 def quote_query_value(value: str) -> str:

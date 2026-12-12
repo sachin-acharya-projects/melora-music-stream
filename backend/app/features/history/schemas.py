@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.features.songs.schemas import Song
+from app.features.songs.schemas import Song, SongSummary
 
 
 class HistoryRecordCreate(BaseModel):
@@ -16,12 +16,8 @@ class HistoryUpdate(BaseModel):
     play_duration: int | None = None
 
 
-class HistorySong(BaseModel):
-    id: str
-    title: str | None = None
-    uploader: str | None = None
-    thumbnail: str | None = None
-    duration: int | None = None
+class HistorySong(SongSummary):
+    pass
 
 
 class HistoryEntry(BaseModel):

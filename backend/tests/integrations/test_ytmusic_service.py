@@ -6,7 +6,7 @@ from app.integrations.ytmusic.client import (
     YTMusicService,
     _normalize_track,
     _parse_duration,
-    _pick_thumbnail,
+    best_thumbnail,
 )
 
 
@@ -128,10 +128,10 @@ def test_parse_duration(value: Any, expected: int) -> None:
     assert _parse_duration(value) == expected
 
 
-def test_pick_thumbnail_returns_highest_resolution() -> None:
-    assert _pick_thumbnail(TRACK["thumbnails"]) == "large.jpg"
-    assert _pick_thumbnail([]) == ""
-    assert _pick_thumbnail(None) == ""
+def testbest_thumbnail_returns_highest_resolution() -> None:
+    assert best_thumbnail(TRACK["thumbnails"]) == "large.jpg"
+    assert best_thumbnail([]) == ""
+    assert best_thumbnail(None) == ""
 
 
 def test_search_songs_normalizes(service: tuple[YTMusicService, FakeYTMusic]) -> None:

@@ -1,17 +1,15 @@
 from pydantic import BaseModel
 
+from app.features.songs.schemas import SongSummary
+
 
 class DailyPlays(BaseModel):
     date: str
     plays: int
 
 
-class StatsSong(BaseModel):
-    id: str
-    title: str | None = None
-    uploader: str | None = None
-    thumbnail: str | None = None
-    duration: int | None = None
+class StatsSong(SongSummary):
+    pass
 
 
 class TopSong(BaseModel):

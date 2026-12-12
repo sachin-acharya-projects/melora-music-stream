@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 import { useDiscover } from "@/features/discover/hooks/use-discover"
 import { usePlayerStore } from "@/features/player"
 import { useTitle } from "@/shared/hooks/use-title"
+import { toPlayable } from "@/shared/lib/playable"
 import { EmptyState } from "@/shared/ui/empty-state"
 import { ImageWithFallback } from "@/shared/ui/image-with-fallback"
 import { QueryState } from "@/shared/ui/query-state"
@@ -19,11 +20,7 @@ export default function NewReleases() {
     const playAlbum = (index: number) => {
         const songs = albums[index]?.songs ?? []
         if (songs.length > 0) {
-            setPlaylist(
-                songs.map((song) => ({ ...song, created_at: song.created_at ?? "" })),
-                0,
-                "discover",
-            )
+            setPlaylist(toPlayable(songs), 0, "discover")
         }
     }
 

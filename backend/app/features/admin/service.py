@@ -33,6 +33,7 @@ from app.features.artists.catalog import (
 )
 from app.features.artists.repository import ArtistRepository
 from app.features.auth.service import AuthService
+from app.features.songs.repository import SongRepository
 from app.features.songs.schemas import LibrarySong, Song
 from app.features.songs.service import SongService
 from app.features.users.models import UserModel, UserRole
@@ -117,6 +118,7 @@ class AdminService:
         self.artists = artists or ArtistRepository(db)
         self.catalog = ArtistCatalogService(db, repository=self.artists)
         self.songs = songs or SongService(db)
+        self.song_repo = SongRepository(db)
         self.youtube = youtube
 
     # -- dashboard -----------------------------------------------------------
@@ -206,7 +208,7 @@ class AdminService:
         return Page(total=total, items=[_library_song(song) for song in items])
 
     def _get_song(self, song_id: str) -> SongModel:
-        song = self.admin.get_song(song_id)
+        song = self.song_repo.get(song_id)
         if song is None:
             raise SongNotFoundError
         return song

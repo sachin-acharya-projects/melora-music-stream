@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from app.features.songs.schemas import Song
+from app.features.songs.schemas import Song, SongSummary
 
 # Bounds on a client-sent state payload. The web player keeps 50 recent songs;
 # the queue can hold whole playlists, so its cap is deliberately generous.
@@ -15,12 +15,7 @@ class PlaybackState(BaseModel):
     last_playlist_id: str | None = Field(default=None, max_length=128)
 
 
-class QueuedSong(BaseModel):
-    id: str
-    title: str | None = None
-    uploader: str | None = None
-    thumbnail: str | None = None
-    duration: int | None = None
+class QueuedSong(SongSummary):
     created_at: str | None = None
 
 
