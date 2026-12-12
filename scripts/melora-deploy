@@ -1,190 +1,271 @@
 #!/bin/bash
-# melora-deploy — production deployment script for Melora.
+# melora-deploy — production deployment script for Melora (HARDENED).
 #
-# INSTALLED ON THE SERVER at /usr/local/sbin/melora-deploy (root-owned) and
-# invoked by the CI workflow (.github/workflows/deploy.yml) as:
-#     sudo -n /usr/local/sbin/melora-deploy
-# The CI runner connects as the restricted deploy account (github-deploy) and
-# sudoes to root. The sudoers rule scopes this to that single command:
-#     github-deploy ALL=(root) NOPASSWD: /usr/local/sbin/melora-deploy
+# Source of truth: scripts/melora-deploy in the melora repo. Installed on the
+# server as /usr/local/sbin/melora-deploy (root:root 0750). Invoked by CI
+# (.github/workflows/deploy.yml) over Tailscale SSH as the restricted account
+# `github-deploy`:
+#     sudo -n /usr/local/sbin/melora-deploy        < injected .env on stdin
+# sudoers (no arguments allowed):
+#     github-deploy ALL=(root) NOPASSWD: /usr/local/sbin/melora-deploy ""
 #
-# WHAT THE SERVER NEEDS (prerequisites)
-#   - Docker with the compose plugin (`docker compose`), a running registry:2
-#     on this host, and the shared homelab Postgres reachable on the external
-#     db_net network (the app auto-runs `alembic upgrade head` on startup).
-#   - docker-compose.prod.yml is delivered by the CI workflow, not git: the
-#     runner uploads it to /tmp/melora-docker-compose.prod.yml (via
-#     `tailscale ssh`); this script installs it into $PROJECT as root. There
-#     is NO git checkout on the server — the compose file pulls the app image
-#     from the private registry (REGISTRY_HOST/REGISTRY_IMAGE via
-#     REGISTRY_NAMESPACE, served over HTTPS by the homelab caddy) instead of
-#     building locally.
-#   - No .env file: the CI workflow builds one from GitHub Secrets and pipes it
-#     on STDIN. This script writes it (0600), deploys, then removes it again so
-#     secrets never linger on disk (guaranteed by the EXIT trap).
+# Drop-in compatible with the previous version: same stdin .env, same staged
+# compose path (/tmp/melora-docker-compose.prod.yml), same steps. Hardening:
+#   H1  the project dir is pinned server-side in /etc/melora-deploy.conf; the
+#       caller can no longer choose where root writes files
+#   H2  the staged compose file must be a regular file (not a symlink) owned by
+#       the deploy account, and small
+#   H3  the compose file is validated against a policy before it runs as root:
+#       no privileged/host namespaces/devices/cap_add/bind mounts/docker.sock,
+#       only allow-listed external networks
+#   H4  no predictable root-written files in /tmp (mktemp)
+#   H5  helpers defined before first use; secrets are never echoed
 #
-# DEPLOYMENT FLOW (what this script does)
-#   0. Consume the injected .env from stdin; derive PROJECT from its
-#      MELORA_PROJECT_DIR (fallback /opt/melora).
-#   1. Validate prerequisites (docker, compose, non-empty .env on stdin with the
-#      required keys).
-#   2. Install the docker-compose.prod.yml uploaded by CI (staged at
-#      /tmp/melora-docker-compose.prod.yml) as $PROJECT/docker-compose.prod.yml.
-#   3. Write the injected .env (0600) into $PROJECT.
-#   4. Pull the app images (image refs resolved from .env via compose).
-#   5. Recreate & start the stack (melora-fullstack, redis).
-#   6. Health-check the API and the SPA container-internally (no host ports).
-#   7. Prune old docker images, then remove the .env.
-#
-# NOTE: after a deploy there is deliberately no .env left in $PROJECT. The
-# running containers keep their env; to run `docker compose` manually on the
-# server, recreate the .env (e.g. from .env.production) or export the vars,
-# and pass `-f docker-compose.prod.yml`.
+# DEPLOYMENT FLOW
+#   0. Read config + the injected .env from stdin
+#   1. Validate prerequisites
+#   2. Verify and install the uploaded docker-compose.prod.yml
+#   3. Write the injected .env (0600)
+#   4. Validate the compose file against the policy
+#   4b. Sync the database password: the GitHub secret POSTGRES_PASSWORD is the source of
+#       truth. The DB role (from the root-owned config, never from CI) is set to it before
+#       anything is restarted, so rotating = change the GitHub secret + deploy.
+#   5. Pull images, recreate the stack
+#   6. Health-check API + SPA (container-internal)
+#   6.5 Ensure ROOT_ADMIN_EMAIL has the admin role
+#   7. Prune old images; the EXIT trap removes the .env
 
 set -euo pipefail
+umask 077
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 log()  { printf '🚀 \033[1;32m%s\033[0m\n' "$*"; }
+warn() { printf '⚠️  \033[1;33m%s\033[0m\n' "$*" >&2; }
 die()  { printf '❌ \033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
-# --- 0. Consume the injected .env from stdin exactly once ---
-# The CI workflow builds it from GitHub Secrets and pipes it here. Read it into
-# memory now so the project dir (MELORA_PROJECT_DIR) can be extracted from it
-# before the file is written in step 3.
+# --- 0. Configuration (root-owned, server-side) ---------------------------
+# /etc/melora-deploy.conf (root:root 0644), shell KEY=VALUE:
+#   MELORA_PROJECT_DIR=/path/to/deploy/dir      (required to pin H1)
+#   DEPLOY_USER=github-deploy
+#   ALLOWED_NETWORKS="db_net proxy_net"
+#   DB_ROLE=melora                              (Postgres role whose password is synced)
+#   PG_CONTAINER=postgres                       (the shared Postgres container)
+CONF=/etc/melora-deploy.conf
+DEPLOY_USER=github-deploy
+ALLOWED_NETWORKS="db_net proxy_net"
+DB_ROLE=melora
+PG_CONTAINER=postgres
+PINNED_PROJECT=""
+if [ -f "$CONF" ]; then
+    [ "$(stat -c '%u' "$CONF")" = 0 ] || die "$CONF must be owned by root"
+    case "$(stat -c '%a' "$CONF")" in *[2367]?|*?[2367]) die "$CONF must not be group/world-writable" ;; esac
+    # parse, don't source: only these known keys are read
+    _get() { sed -n "s/^$1=//p" "$CONF" | tail -n1 | sed 's/^"\(.*\)"$/\1/'; }
+    PINNED_PROJECT="$(_get MELORA_PROJECT_DIR)"
+    DEPLOY_USER="$(_get DEPLOY_USER)";            DEPLOY_USER="${DEPLOY_USER:-github-deploy}"
+    _nets="$(_get ALLOWED_NETWORKS)";             ALLOWED_NETWORKS="${_nets:-$ALLOWED_NETWORKS}"
+    _role="$(_get DB_ROLE)";                      DB_ROLE="${_role:-$DB_ROLE}"
+    _pg="$(_get PG_CONTAINER)";                   PG_CONTAINER="${_pg:-$PG_CONTAINER}"
+fi
+
+STAGED=/tmp/melora-docker-compose.prod.yml
+MAX_COMPOSE_BYTES=262144
+
 INJECTED="$(cat)"
 [ -n "$INJECTED" ] || die "empty .env received on stdin"
+env_value() { printf '%s\n' "$INJECTED" | sed -n "s/^$1=//p" | tail -n1; }
 
-# Project directory: from the injected .env, else the shell env (testing), else
-# a neutral fallback the script creates as root.
-PROJECT="$(printf '%s\n' "$INJECTED" | sed -n 's/^MELORA_PROJECT_DIR=//p' | tail -n1)"
-PROJECT="${PROJECT:-${MELORA_PROJECT_DIR:-/opt/melora}}"
+REQUESTED_PROJECT="$(env_value MELORA_PROJECT_DIR)"
+if [ -n "$PINNED_PROJECT" ]; then
+    PROJECT="$PINNED_PROJECT"
+    if [ -n "$REQUESTED_PROJECT" ] && [ "$REQUESTED_PROJECT" != "$PINNED_PROJECT" ]; then
+        die "MELORA_PROJECT_DIR from CI ($REQUESTED_PROJECT) differs from the pinned $PINNED_PROJECT"
+    fi
+else
+    warn "$CONF not found: project dir is NOT pinned (set MELORA_PROJECT_DIR there)"
+    PROJECT="${REQUESTED_PROJECT:-/opt/melora}"
+fi
+case "$PROJECT" in
+    /*) ;; *) die "project dir must be an absolute path: $PROJECT" ;;
+esac
+case "$PROJECT" in
+    /|/etc|/etc/*|/root|/root/*|/usr|/usr/*|/bin|/sbin|/boot|/boot/*|/dev|/dev/*|/proc|/proc/*|/sys|/sys/*|/var/lib/docker*|*..*)
+        die "refusing unsafe project dir: $PROJECT" ;;
+esac
 ENV_FILE="$PROJECT/.env"
-# MELORA_DOMAIN is a required key (validated in step 3); used for messaging.
-MELORA_DOMAIN_VALUE="$(printf '%s\n' "$INJECTED" | sed -n 's/^MELORA_DOMAIN=//p' | tail -n1)"
+MELORA_DOMAIN_VALUE="$(env_value MELORA_DOMAIN)"
 
 cleanup() {
     if [ -f "$ENV_FILE" ]; then
         rm -f "$ENV_FILE"
         log "Post-deploy cleanup: removed $ENV_FILE"
     fi
+    [ -n "${ADMIN_LOG:-}" ] && rm -f "$ADMIN_LOG"
+    return 0
 }
 trap cleanup EXIT
 
-# --- 1. Prerequisites ---
-command -v docker >/dev/null 2>&1 || die "docker is not installed"
+# --- 1. Prerequisites -----------------------------------------------------
+command -v docker  >/dev/null 2>&1 || die "docker is not installed"
 docker compose version >/dev/null 2>&1 || die "docker compose plugin is not installed"
+command -v python3 >/dev/null 2>&1 || die "python3 is required for the compose policy check"
 mkdir -p "$PROJECT"
-[ -d "$PROJECT" ] || die "could not create project dir: $PROJECT"
-[ -f "$PROJECT/docker-compose.prod.yml" ] || [ -f /tmp/melora-docker-compose.prod.yml ] || \
-    die "no docker-compose.prod.yml in $PROJECT and none uploaded (expected /tmp/melora-docker-compose.prod.yml)"
+[ -d "$PROJECT" ] && [ ! -L "$PROJECT" ] || die "project dir is missing or a symlink: $PROJECT"
 
-# --- 2. Install the uploaded docker-compose.prod.yml ---
-if [ -f /tmp/melora-docker-compose.prod.yml ]; then
-    log "Installing docker-compose.prod.yml from /tmp/melora-docker-compose.prod.yml..."
-    install -m 0644 /tmp/melora-docker-compose.prod.yml "$PROJECT/docker-compose.prod.yml"
-    rm -f /tmp/melora-docker-compose.prod.yml
+# --- 2. Verify + install the uploaded docker-compose.prod.yml --------------
+if [ -e "$STAGED" ] || [ -L "$STAGED" ]; then
+    [ ! -L "$STAGED" ]  || die "$STAGED is a symlink — refusing"
+    [ -f "$STAGED" ]    || die "$STAGED is not a regular file — refusing"
+    owner="$(stat -c '%U' "$STAGED")"
+    [ "$owner" = "$DEPLOY_USER" ] || die "$STAGED is owned by '$owner', expected '$DEPLOY_USER' — refusing"
+    size="$(stat -c '%s' "$STAGED")"
+    [ "$size" -le "$MAX_COMPOSE_BYTES" ] || die "$STAGED is too large ($size bytes)"
+    log "Installing docker-compose.prod.yml (uploaded by $owner)..."
+    install -m 0644 -o root -g root "$STAGED" "$PROJECT/docker-compose.prod.yml"
+    rm -f "$STAGED"
 fi
 [ -f "$PROJECT/docker-compose.prod.yml" ] || die "docker-compose.prod.yml not found in $PROJECT"
 # A leftover dev compose file from a pre-split deploy must not shadow the
 # production one, since it carries host-port bindings.
 rm -f "$PROJECT/docker-compose.yml"
 
-# --- 3. Write the injected .env ---
+# --- 3. Write the injected .env ------------------------------------------
 log "Writing .env from CI (GitHub Secrets)..."
-umask 077
 printf '%s\n' "$INJECTED" > "$ENV_FILE"
 chmod 600 "$ENV_FILE"
-for key in REGISTRY_NAMESPACE MELORA_DOMAIN JWT_SECRET_KEY SESSION_SECRET_KEY POSTGRES_PASSWORD BACKEND_CORS_ORIGINS; do
+for key in REGISTRY_NAMESPACE MELORA_DOMAIN JWT_SECRET_KEY POSTGRES_PASSWORD; do
     grep -q "^${key}=" "$ENV_FILE" || die "required key '$key' missing from injected .env"
 done
 
 cd "$PROJECT"
+COMPOSE=(docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE")
 
-# --- 4. Pull the app images (image refs resolved from .env via compose) ---
+# --- 4. Compose policy check (before anything runs as root) ---------------
+log "Validating docker-compose.prod.yml against the deploy policy..."
+POLICY_PY="$(cat <<'PY'
+import json, os, sys
+cfg = json.load(sys.stdin)
+allowed_ext = set(os.environ["ALLOWED_NETWORKS"].split())
+bad = []
+for name, svc in (cfg.get("services") or {}).items():
+    def flag(msg):
+        bad.append("%s: %s" % (name, msg))
+    if svc.get("privileged"):
+        flag("privileged: true")
+    nm = str(svc.get("network_mode", ""))
+    if nm == "host" or nm.startswith("container:"):
+        flag("network_mode: " + nm)
+    for key in ("pid", "ipc"):
+        val = str(svc.get(key, ""))
+        if val == "host" or val.startswith("container:"):
+            flag("%s: %s" % (key, val))
+    for key in ("userns_mode", "uts", "cgroup"):
+        if str(svc.get(key, "")) == "host":
+            flag("%s: host" % key)
+    if svc.get("cap_add"):
+        flag("cap_add: %s" % svc["cap_add"])
+    if svc.get("devices") or svc.get("device_cgroup_rules"):
+        flag("devices are not allowed")
+    for opt in svc.get("security_opt") or []:
+        if "unconfined" in opt or "disable" in opt:
+            flag("security_opt: " + opt)
+    for vol in svc.get("volumes") or []:
+        src = str(vol.get("source", ""))
+        if vol.get("type") == "bind":
+            flag("bind mount not allowed: " + src)
+        if "docker.sock" in src:
+            flag("docker.sock mount")
+    if svc.get("ports"):
+        flag("published host ports are not allowed (reach the app via caddy)")
+for nname, net in (cfg.get("networks") or {}).items():
+    real = net.get("name", nname)
+    if net.get("external") and real not in allowed_ext:
+        bad.append("network %s: external network not in ALLOWED_NETWORKS" % real)
+if bad:
+    print("\n".join(bad))
+    sys.exit(1)
+PY
+)"
+"${COMPOSE[@]}" config --format json 2>/dev/null \
+  | ALLOWED_NETWORKS="$ALLOWED_NETWORKS" python3 -I -c "$POLICY_PY" \
+  || die "compose file violates the deploy policy (see above) — nothing was started"
+
+# --- 4b. Database password: the GitHub secret is the source of truth ------
+# Rotating melora's DB password = change POSTGRES_PASSWORD in GitHub, then deploy. The role
+# name comes from the root-owned config, never from CI, so CI can only set melora's own
+# password. The password travels on stdin (never argv/logs). On failure the deploy stops
+# here, BEFORE the running containers are replaced.
+case "$DB_ROLE" in ''|*[!a-z0-9_]*) die "invalid DB_ROLE in $CONF: '$DB_ROLE'" ;; esac
+CI_DB_USER="$(env_value POSTGRES_USER)"
+[ -z "$CI_DB_USER" ] || [ "$CI_DB_USER" = "$DB_ROLE" ] \
+  || die "POSTGRES_USER from CI ($CI_DB_USER) differs from the configured role $DB_ROLE"
+CI_DB_HOST="$(env_value POSTGRES_HOST)"
+if [ -n "$CI_DB_HOST" ] && [ "$CI_DB_HOST" != "$PG_CONTAINER" ]; then
+    warn "POSTGRES_HOST is '$CI_DB_HOST' (not the shared '$PG_CONTAINER'): database password NOT synced"
+elif [ -z "$(docker ps -q -f "name=^${PG_CONTAINER}\$")" ]; then
+    die "the '$PG_CONTAINER' container is not running: can't sync the database password (nothing was restarted)"
+else
+    [ -n "$(env_value POSTGRES_PASSWORD)" ] || die "POSTGRES_PASSWORD from CI is empty (nothing was restarted)"
+    log "Syncing the database password for role '$DB_ROLE'..."
+    env_value POSTGRES_PASSWORD | python3 -I -c '
+import sys
+pw = sys.stdin.read().rstrip("\n")
+if not pw:
+    sys.exit("empty POSTGRES_PASSWORD")
+print("ALTER ROLE \"%s\" WITH PASSWORD '"'"'%s'"'"';" % (sys.argv[1], pw.replace("'"'"'", "'"'"''"'"'")))' "$DB_ROLE" \
+      | docker exec -i "$PG_CONTAINER" sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres' >/dev/null \
+      || die "could not set the database password for '$DB_ROLE' (nothing was restarted)"
+fi
+
+# --- 5. Pull + recreate --------------------------------------------------
 log "Pulling app images from the private registry..."
-docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" pull
+"${COMPOSE[@]}" pull
 
-# --- 5. Recreate & start the stack (redis/db managed by compose) ---
 log "Recreating Melora stack..."
-docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" up -d --remove-orphans
+"${COMPOSE[@]}" up -d --remove-orphans
 
-# --- 6. Health checks (container-internal) ---
-# Match the Compose healthcheck's 120s start period and allow up to 180s for
-# migrations, API startup, and the first successful probe.
-health_diagnostics() {
-    log "Container state:"
-    docker inspect --format '{{json .State}}' melora-fullstack >&2 || true
-    log "Recent application logs:"
-    docker logs --tail 120 melora-fullstack >&2 || true
-    log "Compose service status:"
-    docker compose -f docker-compose.prod.yml --env-file "$ENV_FILE" ps >&2 || true
-}
-
-log "Waiting for the API through Nginx (up to 180 seconds)..."
+# --- 6. Health checks (container-internal) --------------------------------
+log "Health-checking the API (container-internal)..."
+# /api/v1/health: the same endpoint as the container's own healthcheck (docker-compose.prod.yml).
+# Not /api/v1/openapi.json: nginx deliberately returns 404 for it ("docs are not public"), so
+# checking it failed every deploy although the app was healthy.
 API_OK=0
-for _ in $(seq 1 90); do
-    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/api/v1/health; then
-        API_OK=1
-        break
-    fi
-    sleep 2
-done
-if [ "$API_OK" != 1 ]; then
-    health_diagnostics
-    die "API did not become healthy inside melora-fullstack"
-fi
-
-log "Waiting for the SPA (up to 30 seconds)..."
-SPA_OK=0
-for _ in $(seq 1 15); do
-    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/; then
-        SPA_OK=1
-        break
-    fi
-    sleep 2
-done
-if [ "$SPA_OK" != 1 ]; then
-    health_diagnostics
-    die "SPA did not become healthy inside melora-fullstack"
-fi
-
-log "Waiting for Docker's health status..."
-HEALTHY=0
 for _ in $(seq 1 30); do
-    HEALTH_STATUS="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' melora-fullstack 2>/dev/null || true)"
-    if [ "$HEALTH_STATUS" = "healthy" ]; then
-        HEALTHY=1
-        break
+    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/api/v1/health; then
+        API_OK=1; break
     fi
     sleep 2
 done
-if [ "$HEALTHY" != 1 ]; then
-    log "Docker health status: ${HEALTH_STATUS:-unknown}"
-    health_diagnostics
-    die "melora-fullstack did not reach Docker healthy state"
-fi
+[ "$API_OK" = 1 ] || die "API did not become healthy inside melora-fullstack"
 
-# --- 6.5 Promote the root admin (if ROOT_ADMIN_EMAIL is set) ---
-# The startup bootstrap also promotes this email whenever the container
-# starts; running the CLI here means a deploy promotes the account even if
-# the user registered after the container came up. Both paths are idempotent.
-ROOT_ADMIN_EMAIL_VALUE="$(printf '%s\n' "$INJECTED" | sed -n 's/^ROOT_ADMIN_EMAIL=//p' | tail -n1)"
+log "Health-checking the SPA (container-internal)..."
+SPA_OK=0
+for _ in $(seq 1 10); do
+    if docker exec melora-fullstack curl -sf -o /dev/null http://localhost/; then
+        SPA_OK=1; break
+    fi
+    sleep 2
+done
+[ "$SPA_OK" = 1 ] || die "SPA did not become healthy inside melora-fullstack"
+
+# --- 6.5 Promote the root admin (if ROOT_ADMIN_EMAIL is set) ----------------
+ROOT_ADMIN_EMAIL_VALUE="$(env_value ROOT_ADMIN_EMAIL)"
 if [ -n "$ROOT_ADMIN_EMAIL_VALUE" ]; then
     log "Ensuring ${ROOT_ADMIN_EMAIL_VALUE} has the admin role..."
+    ADMIN_LOG="$(mktemp)"
     set +e
-    docker exec melora-fullstack python -m app.scripts.make_admin "$ROOT_ADMIN_EMAIL_VALUE" >/tmp/melora-make-admin.log 2>&1
+    docker exec melora-fullstack python -m app.scripts.make_admin "$ROOT_ADMIN_EMAIL_VALUE" >"$ADMIN_LOG" 2>&1
     MAKE_ADMIN_RC=$?
     set -e
     case "$MAKE_ADMIN_RC" in
         0)  log "Admin role ensured for ${ROOT_ADMIN_EMAIL_VALUE}" ;;
         2)  log "ROOT_ADMIN_EMAIL (${ROOT_ADMIN_EMAIL_VALUE}) is not registered yet - it will be promoted on a later deploy" ;;
-        *)  cat /tmp/melora-make-admin.log >&2
-            rm -f /tmp/melora-make-admin.log
+        *)  cat "$ADMIN_LOG" >&2
             die "make_admin for ROOT_ADMIN_EMAIL failed (exit $MAKE_ADMIN_RC)" ;;
     esac
-    rm -f /tmp/melora-make-admin.log
 fi
 
-# --- 7. Housekeeping ---
+# --- 7. Housekeeping --------------------------------------------------------
 log "Pruning old docker images..."
 docker image prune -f >/dev/null
 

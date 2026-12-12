@@ -11,7 +11,7 @@ mobile app.
 | `frontend/` | React 19 + Vite + Tailwind 4 web app / PWA (pnpm) |
 | `libs/` | Shared JS packages (bug reporter) |
 | `mobile/` | React Native / Expo app |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/design-system.md) · [Improvement backlog](docs/IMPROVEMENTS.md) · [Deployment secrets](docs/deployment/github-secrets.md) |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/design-system.md) · [Improvement backlog](docs/IMPROVEMENTS.md) · [Deployment secrets](docs/deployment/github-secrets.md) · [Deploy hook](docs/deployment/MELORA-DEPLOY.md) |
 
 ## Quick start (Docker)
 
@@ -72,6 +72,13 @@ to the private registry and runs `scripts/melora-deploy` on the server over
 Tailscale. Required GitHub secrets are listed in
 [docs/deployment/github-secrets.md](docs/deployment/github-secrets.md);
 `scripts/set_secret.sh` sets them.
+
+The server side is a hardened root hook, `scripts/melora-deploy`. It checks the uploaded compose file
+against a policy, syncs the database password from the `POSTGRES_PASSWORD` secret (so rotating it is a
+GitHub-only change), then pulls and health-checks. How it works, the security model and setup:
+[docs/deployment/MELORA-DEPLOY.md](docs/deployment/MELORA-DEPLOY.md). Manual end-to-end setup:
+[STEP-BY-STEP.md](docs/deployment/STEP-BY-STEP.md). Scripted setup:
+[SETUP.md](docs/deployment/SETUP.md) (`scripts/server/setup-melora-deploy.sh`).
 
 ## License
 
