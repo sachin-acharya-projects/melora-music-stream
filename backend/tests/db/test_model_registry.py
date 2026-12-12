@@ -18,7 +18,13 @@ BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.parametrize(
-    "module", ["app.main", "app.workers.runner", "app.scripts.make_admin"]
+    "module",
+    [
+        "app.main",
+        "app.workers.runner",
+        "app.scripts.make_admin",
+        "app.scripts.prune_non_artist_channels",
+    ],
 )
 def test_entry_point_alone_configures_all_mappers(module: str) -> None:
     code = (

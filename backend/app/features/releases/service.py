@@ -72,7 +72,12 @@ class ReleaseService:
 
     def refresh_artist(self, artist: ArtistModel) -> int:
         """Upsert one artist's releases; returns rows added or updated."""
-        channel_id = (artist.external_ids or {}).get("youtube_channel_id")
+        # YouTube Music artist pages are keyed by the YTMusic artist id, which
+        # can differ from the imported YouTube channel (e.g. a personal channel).
+        external = artist.external_ids or {}
+        channel_id = external.get("ytmusic_artist_id") or external.get(
+            "youtube_channel_id"
+        )
         if not channel_id:
             return 0
         # Failure-safe: returns [] when YouTube Music is unavailable.

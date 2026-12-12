@@ -8,12 +8,16 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
 from app.core.config import settings
+from app.core.messages import Messages
 from app.db.session import SessionLocal
 from app.features.admin.schemas import BatchImportItem, BatchImportResult
 from app.features.artists.channels import normalize_channel_id
 from app.features.artists.repository import ArtistRepository
 from app.features.artists.schemas import YouTubeArtistImport
-from app.features.artists.youtube_import import YouTubeArtistService
+from app.features.artists.youtube_import import (
+    NotAMusicArtistError,
+    YouTubeArtistService,
+)
 from app.integrations.youtube.ytdlp import YouTubeError, YoutubeService, youtube_service
 
 if TYPE_CHECKING:
@@ -83,6 +87,14 @@ class BatchArtistImporter:
                 YouTubeArtistImport(
                     channel_id=channel_id, name=name, thumbnail=thumbnail
                 )
+            )
+        except NotAMusicArtistError:
+            db.rollback()
+            return BatchImportItem(
+                input=item,
+                status="failed",
+                channel_id=channel_id,
+                message=Messages.NOT_A_MUSIC_ARTIST,
             )
         except Exception:  # boundary: one bad item must not abort the whole batch
             db.rollback()

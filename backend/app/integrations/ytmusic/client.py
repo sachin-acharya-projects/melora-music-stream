@@ -532,6 +532,29 @@ class YTMusicService:
                 return playlist
         return None
 
+    def is_artist_page(self, channel_id: str) -> bool | None:
+        """Whether ``channel_id`` is a YouTube Music *artist* page.
+
+        Plain YouTube channels and podcast channels are not (their page has no
+        artist header). Returns None when YouTube Music can't be reached, so
+        callers can choose not to block on an outage.
+        """
+        try:
+            self._client().get_artist(channel_id)
+        except KeyError as exc:
+            if exc.args == (_ARTIST_PAGE_HEADER,):
+                return False
+            logger.warning(
+                "YTMusic artist check failed for %s", channel_id, exc_info=True
+            )
+            return None
+        except _PROVIDER_ERRORS:
+            logger.warning(
+                "YTMusic artist check failed for %s", channel_id, exc_info=True
+            )
+            return None
+        return True
+
     def artist_albums(self, channel_id: str, limit: int = 12) -> list[dict[str, Any]]:
         """Albums and singles from an artist channel, most recent first.
 
