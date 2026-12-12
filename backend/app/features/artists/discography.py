@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import logging
-import re
 import time
 from typing import TYPE_CHECKING, Any, TypeGuard, cast
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
+from app.core.text import normalize_music_text
 from app.features.artists.catalog import (
     ArtistCatalogService,
     library_songs,
@@ -54,10 +54,6 @@ def channel_song(song: dict[str, Any]) -> ArtistSong:
         duration=song.get("duration") or 0,
         created_at=None,
     )
-
-
-def _normalize_name(value: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", value.casefold())
 
 
 def _fresh(cached: object, key: str) -> TypeGuard[dict[str, Any]]:
@@ -249,12 +245,16 @@ class ArtistDiscographyService:
             )
             return None
 
-        target_name = _normalize_name(name)
+        target_name = normalize_music_text(name)
+        if not target_name:
+            return None
         match = next(
             (
                 item
                 for item in results
-                if _normalize_name(str(item.get("artist") or item.get("title") or ""))
+                if normalize_music_text(
+                    str(item.get("artist") or item.get("title") or "")
+                )
                 == target_name
                 and item.get("browseId")
             ),

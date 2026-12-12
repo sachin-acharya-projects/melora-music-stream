@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.integrations.musicbrainz.client import normalize_music_text, quote_query_value
+from app.core.text import normalize_music_text
+from app.integrations.musicbrainz.client import quote_query_value
 
 
 def credit_names(item: dict[str, Any]) -> set[str]:
@@ -35,6 +36,8 @@ def strict_matches(
     """Items whose score, normalized title and full artist credit all match."""
     expected_title = normalize_music_text(title)
     expected_artists = {normalize_music_text(name) for name in artist_names}
+    if not expected_title or "" in expected_artists:
+        return []  # nothing to compare on: never "match" empty names
     return [
         item
         for item in items
