@@ -215,13 +215,20 @@ class AuthService:
             avatar_url=avatar_url,
             oauth_provider="google",
             oauth_id=google_id,
-            role=UserRole.USER,
+            # The operator's account (ROOT_ADMIN_EMAIL) is an admin from its first sign-in.
+            # Accounts that already exist are promoted at startup (bootstrap_root_admin).
+            role=UserRole.ADMIN if self._is_root_admin_email(email) else UserRole.USER,
             is_active=True,
         )
         self.users.add(user)
         self.db.commit()
         self.db.refresh(user)
         return user
+
+    @staticmethod
+    def _is_root_admin_email(email: str) -> bool:
+        root = settings.ROOT_ADMIN_EMAIL.strip().lower()
+        return bool(root) and email.strip().lower() == root
 
     def _unique_username(self, email: str, name: str | None) -> str:
         base = name.lower().replace(" ", "_") if name else email.split("@", 1)[0]

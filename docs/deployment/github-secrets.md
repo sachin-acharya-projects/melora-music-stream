@@ -4,8 +4,8 @@ All values are set as **repository-level secrets**: GitHub → _Settings → Sec
 variables → Actions → New repository secret_.
 
 The deploy workflow (`.github/workflows/deploy.yml`) reads these secrets, builds the
-server `.env` from them, and pipes it on stdin into the server's deploy script
-(`scripts/melora-deploy`).
+server `.env` from them, and pipes it (with `docker-compose.prod.yml`) into the homelab's
+deploy hook, `app-deploy melora` (see [SETUP.md](SETUP.md)).
 
 The recommended way to create/update them is the helper script:
 
@@ -28,18 +28,10 @@ Value source priority inside `set_secret.sh`: an exported env var → a local
 | `SERVER_HOST`     | yes      | —       | Tailscale IP / hostname of the homeserver the stack runs on (e.g. `100.79.128.21`). Used by the CI runner for the Tailscale `ping` and SSH (`tailscale ssh`). |
 | `SERVER_USERNAME` | yes      | —       | SSH user CI connects as on the server (e.g. `github-deploy`). This account may `sudo -n` only the deploy script.                        |
 
-## Deploy script
-
-| Secret               | Required | Default                         | Purpose                                                     |
-| -------------------- | -------- | ------------------------------- | ----------------------------------------------------------- |
-| `DEPLOY_SCRIPT_PATH` | no | `/usr/local/sbin/melora-deploy` | Root-only path to the deploy script, invoked via `sudo -n`. |
-| `MELORA_PROJECT_DIR` | no | `/opt/melora` | Where the stack lives on the server. Injected into the server `.env`; `melora-deploy` reads it and creates the dir as root if missing. |
-
 ## App config
 
 | Secret           | Required | Default                   | Purpose                                                                                                                                                                                                                                                                            |
 | ---------------- | -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`           | no       | `8000`                    | Host port mapped to the container's nginx (host `PORT` → container `80`).                                                                                                                                                                                                          |
 | `DEBUG`          | no       | `false`                   | Backend `DEBUG` flag.                                                                                                                                                                                                                                                              |
 | `REGISTRY_IMAGE` | no       | `melora-fullstack:latest` | Image `repo:tag` for the private registry. Single source of truth: CI pushes `REGISTRY_HOST/REGISTRY_IMAGE` and the server pulls the same reference (`REGISTRY_NAMESPACE` is derived from this, so there is **no** `REGISTRY_NAMESPACE` secret). |
 | `REGISTRY_HOST`  | no       | —                         | Registry hostname served by the homelab caddy over the tailnet (HTTPS — no insecure-registry needed), e.g. `registry.sachinacharya.name.np`. |
@@ -82,9 +74,6 @@ TS_CLIENT_ID
 TS_AUDIENCE
 SERVER_HOST
 SERVER_USERNAME
-DEPLOY_SCRIPT_PATH
-MELORA_PROJECT_DIR
-PORT
 DEBUG
 REGISTRY_IMAGE
 REGISTRY_HOST

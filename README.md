@@ -68,17 +68,12 @@ account is the only one that can change other admins.
 
 Pushes to `main` run CI (`.github/workflows/ci.yml`) and, if it passes,
 `deploy.yml` builds the image (tagged `latest` and the commit SHA), pushes it
-to the private registry and runs `scripts/melora-deploy` on the server over
-Tailscale. Required GitHub secrets are listed in
+to the private registry and deploys it over Tailscale with the homelab's generic,
+hardened deploy hook (`app-deploy`). It checks the compose file against a policy,
+syncs the database password from the `POSTGRES_PASSWORD` secret (so rotating it is a
+GitHub-only change), then pulls and health-checks. Required GitHub secrets are listed in
 [docs/deployment/github-secrets.md](docs/deployment/github-secrets.md);
-`scripts/set_secret.sh` sets them.
-
-The server side is a hardened root hook, `scripts/melora-deploy`. It checks the uploaded compose file
-against a policy, syncs the database password from the `POSTGRES_PASSWORD` secret (so rotating it is a
-GitHub-only change), then pulls and health-checks. How it works, the security model and setup:
-[docs/deployment/MELORA-DEPLOY.md](docs/deployment/MELORA-DEPLOY.md). Manual end-to-end setup:
-[STEP-BY-STEP.md](docs/deployment/STEP-BY-STEP.md). Scripted setup:
-[SETUP.md](docs/deployment/SETUP.md) (`scripts/server/setup-melora-deploy.sh`).
+`scripts/set_secret.sh` sets them. How deploys work: [SETUP.md](docs/deployment/SETUP.md).
 
 ## License
 
