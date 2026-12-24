@@ -52,7 +52,11 @@ class Settings(BaseSettings):
     BACKEND_CORS_ORIGINS: list[str] = ["*"]
 
     # Redis
+    # redis://[user:password@]host:port/db. In production this is the homelab's shared
+    # Valkey, where melora's ACL user may only touch keys starting with REDIS_KEY_PREFIX.
     REDIS_URL: str = "redis://localhost:6379/0"
+    # Prepended to every key (e.g. "melora:"); empty for a dedicated local Redis.
+    REDIS_KEY_PREFIX: str = ""
     REDIS_STREAM_CACHE_TTL: int = 10800  # 3 hours in seconds
 
     # Auth - Google OAuth

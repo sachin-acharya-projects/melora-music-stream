@@ -88,6 +88,29 @@ class TestRedisClient:
         assert client.set("k", {"a": 1}, 10)
         assert client.get("k") == {"a": 1}
 
+    def test_key_prefix_is_applied_and_hidden(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # The shared Valkey's ACL only lets melora touch "melora:*" keys.
+        monkeypatch.setattr(
+            "app.integrations.cache.redis.settings.REDIS_KEY_PREFIX", "melora:"
+        )
+        fake = FakeRedis()
+        client = self._client(fake)
+        assert client.set("genres:pending:x", "X", 10)
+        assert fake.get("melora:genres:pending:x") is not None
+        assert fake.get("genres:pending:x") is None
+        assert client.get("genres:pending:x") == "X"
+        # scan returns caller-side keys, which round-trip through get/delete
+        assert client.scan("genres:pending:*", limit=10) == ["genres:pending:x"]
+        assert client.set_hash("h", {"f": 1})
+        assert client.get_hash("h") == {"f": 1}
+        assert client.incr("n") == 1
+        assert client.exists("n")
+        assert client.pop("genres:pending:x") == "X"
+        assert client.invalidate_pattern("*") == 2
+        assert fake.get("melora:n") is None
+
 
 def test_health_degraded_when_database_fails(
     client: TestClient, caplog: pytest.LogCaptureFixture

@@ -8,7 +8,8 @@
 #
 # Compared to the local-dev docker-compose.yml, this stack publishes NO host
 # ports: the app is only reachable through the homelab caddy reverse proxy
-# (proxy_net, ${MELORA_DOMAIN}) and uses the shared homelab Postgres (db_net).
+# (proxy_net, ${MELORA_DOMAIN}) and uses the shared homelab Postgres (db_net)
+# and the shared homelab Valkey/Redis (cache_net).
 # =====================================================================
 # Shared managed configuration.
 # These values are interpolated from the root .env (and any matching
@@ -38,8 +39,11 @@ x-backend-env: &backend-env
   POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
   POSTGRES_DB: ${POSTGRES_DB:-melora}
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-melora}:${POSTGRES_PASSWORD}@${POSTGRES_HOST:-postgres}:5432/${POSTGRES_DB:-melora}
-  # Redis
-  REDIS_URL: redis://redis:6379/0
+  # Redis: the shared homelab Valkey (reached via networks.cache_net). REDIS_URL is
+  # redis://melora:<password>@valkey:6379/0 from `make redis-user NAME=melora` on the
+  # server; melora's ACL user may only use keys "melora:*", hence the prefix.
+  REDIS_URL: ${REDIS_URL:?REDIS_URL is required}
+  REDIS_KEY_PREFIX: "melora:"
   # Storage (mounted from the melora_data volume)
   DOWNLOADS_DIR: /app/data/downloads
   CACHE_DIR: /app/data/cache
@@ -51,23 +55,11 @@ x-backend-env: &backend-env
   GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?GOOGLE_REDIRECT_URI is required}
 
 services:
-  # Redis for caching
-  redis:
-    container_name: melora-redis
-    image: redis:7-alpine
-    volumes:
-      - melora_redis:/data
-    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
-    restart: always
-
   # Unified Fullstack Container (Frontend + Backend + Nginx)
   melora-fullstack:
     container_name: melora-fullstack
     image: ${REGISTRY_NAMESPACE:?REGISTRY_NAMESPACE is required}
     environment: *backend-env
-    depends_on:
-      redis:
-        condition: service_started
     healthcheck:
       # Check through Nginx so this verifies both the frontend proxy and API.
       test: ["CMD-SHELL", "curl -fsS http://localhost/api/v1/health >/dev/null || exit 1"]
@@ -82,21 +74,20 @@ services:
     #
     #   db_net:    the shared homelab Postgres (server-configs "postgres"
     #              service); the app auto-runs `alembic upgrade head`.
+    #   cache_net: the shared homelab Valkey (Redis-compatible) "valkey".
     #   proxy_net: the homelab caddy (caddy-docker-proxy) reverse-proxies
     #              ${MELORA_DOMAIN} to this container via the labels below.
     #
-    # `caddy.import: authentik-auth` puts this site behind the homelab
-    # Authentik SSO gate: the `(authentik-auth)` snippet is defined in the
-    # homelab caddy's labels (server-configs), so reaching melora requires an
-    # Authentik session with access to the melora application. Removing this
-    # label re-exposes melora on 443, so only do it deliberately.
+    # SSO: intentionally NOT behind the homelab Authentik gate. Melora has its own
+    # login (Google OAuth + JWT); access is limited to the tailnet by the homelab firewall.
     #
     # Other deploy targets without this reverse proxy / shared Postgres
-    # should drop these networks and labels and run their own DB instead.
+    # should drop these networks and labels and run their own DB and Redis instead.
     # ----------------------------------------------------------------------
     networks:
       - default
       - db_net
+      - cache_net
       - proxy_net
     labels:
       caddy: ${MELORA_DOMAIN}
@@ -109,12 +100,13 @@ networks:
   db_net:
     name: db_net
     external: true
+  cache_net:
+    name: cache_net
+    external: true
   proxy_net:
     name: proxy_net
     external: true
 
 volumes:
   melora_data:
-    driver: local
-  melora_redis:
     driver: local

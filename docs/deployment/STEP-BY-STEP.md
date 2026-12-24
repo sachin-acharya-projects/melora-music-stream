@@ -336,6 +336,7 @@ jobs:
       - name: Deploy
         env:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
           JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY }}
           ROOT_ADMIN_EMAIL: ${{ secrets.ROOT_ADMIN_EMAIL }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
@@ -347,7 +348,8 @@ jobs:
           POSTGRES_DB: ${{ secrets.POSTGRES_DB || 'melora' }}
         run: |
           {
-            printf 'PORT=8000\nDEBUG=false\nREDIS_PORT=6379\n'
+            printf 'PORT=8000\nDEBUG=false\n'
+            printf 'REDIS_URL=%s\n'            "$REDIS_URL"
             printf 'REGISTRY_NAMESPACE=%s\n' "${REGISTRY_HOST}/${REGISTRY_IMAGE}"
             printf 'MELORA_DOMAIN=%s\n'        "$MELORA_DOMAIN"
             printf 'POSTGRES_USER=%s\n'        "$POSTGRES_USER"

@@ -92,7 +92,7 @@ sudo sshd -T | grep -i denyusers          # contains github-deploy
 cat /etc/melora-deploy.conf
 tailscale debug prefs | grep RunSSH       # true
 ```
-Then run *Deploy Melora* and check `docker ps` shows `melora-fullstack` and `melora-redis`.
+Then run *Deploy Melora* and check `docker ps` shows `melora-fullstack` (Redis is the shared homelab Valkey).
 
 ## Troubleshooting
 
