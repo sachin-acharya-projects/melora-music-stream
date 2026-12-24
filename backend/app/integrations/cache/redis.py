@@ -4,6 +4,10 @@ Every operation degrades to a miss/no-op when Redis is unreachable. A simple
 circuit breaker stops hammering a dead server: after
 ``FAILURE_THRESHOLD`` consecutive connection/timeouts the client skips Redis
 entirely for ``COOLDOWN_SECONDS`` before trying again.
+
+Keys: every key passed in is stored as ``settings.REDIS_KEY_PREFIX + key``, and
+``scan`` returns keys with the prefix stripped again, so callers never see it.
+This lets melora share a Redis server whose ACL limits it to ``melora:*``.
 """
 
 from __future__ import annotations
@@ -111,6 +115,11 @@ class RedisClient:
     def available(self) -> bool:
         return not self.breaker.is_open
 
+    @staticmethod
+    def _k(key: str) -> str:
+        """The stored key: ``key`` with the configured prefix."""
+        return settings.REDIS_KEY_PREFIX + key
+
     def _failed(self, operation: str) -> None:
         logger.debug("Redis %s failed", operation, exc_info=True)
         self.breaker.record_failure()
@@ -120,7 +129,7 @@ class RedisClient:
         if not self.available:
             return None
         try:
-            value: str | None = self.client.get(key)  # type: ignore[assignment]
+            value: str | None = self.client.get(self._k(key))  # type: ignore[assignment]
         except _UNAVAILABLE:
             self._failed("get")
             return None
@@ -145,9 +154,9 @@ class RedisClient:
             return False
         try:
             if ttl:
-                self.client.setex(key, ttl, serialized)
+                self.client.setex(self._k(key), ttl, serialized)
             else:
-                self.client.set(key, serialized)
+                self.client.set(self._k(key), serialized)
         except _UNAVAILABLE:
             self._failed("set")
             return False
@@ -159,7 +168,7 @@ class RedisClient:
         if not self.available:
             return False
         try:
-            self.client.delete(key)
+            self.client.delete(self._k(key))
         except _UNAVAILABLE:
             self._failed("delete")
             return False
@@ -171,7 +180,7 @@ class RedisClient:
         if not self.available:
             return None
         try:
-            value: str | None = self.client.getdel(key)  # type: ignore[assignment]
+            value: str | None = self.client.getdel(self._k(key))  # type: ignore[assignment]
         except _UNAVAILABLE:
             self._failed("pop")
             return None
@@ -188,7 +197,7 @@ class RedisClient:
         if not self.available:
             return False
         try:
-            found = bool(self.client.exists(key))
+            found = bool(self.client.exists(self._k(key)))
         except _UNAVAILABLE:
             self._failed("exists")
             return False
@@ -196,13 +205,14 @@ class RedisClient:
         return found
 
     def scan(self, pattern: str, *, limit: int) -> list[str]:
-        """Up to ``limit`` keys matching ``pattern`` (SCAN, never KEYS)."""
+        """Up to ``limit`` keys matching ``pattern`` (SCAN, never KEYS), prefix stripped."""
         if not self.available:
             return []
+        prefix = settings.REDIS_KEY_PREFIX
         keys: list[str] = []
         try:
-            for key in self.client.scan_iter(match=pattern):
-                keys.append(str(key))
+            for key in self.client.scan_iter(match=prefix + pattern):
+                keys.append(str(key).removeprefix(prefix))
                 if len(keys) >= limit:
                     break
         except _UNAVAILABLE:
@@ -216,7 +226,7 @@ class RedisClient:
         if not self.available:
             return 0
         try:
-            keys = list(self.client.scan_iter(match=pattern))
+            keys = list(self.client.scan_iter(match=self._k(pattern)))
             deleted = int(self.client.delete(*keys)) if keys else 0  # type: ignore[arg-type]
         except _UNAVAILABLE:
             self._failed("invalidate_pattern")
@@ -229,7 +239,7 @@ class RedisClient:
         if not self.available:
             return 0
         try:
-            result = int(self.client.incr(key))  # type: ignore[arg-type]
+            result = int(self.client.incr(self._k(key)))  # type: ignore[arg-type]
         except _UNAVAILABLE:
             self._failed("incr")
             return 0
@@ -248,9 +258,9 @@ class RedisClient:
             logger.warning("Hash for %s is not JSON serializable", key)
             return False
         try:
-            self.client.hset(key, mapping=encoded)
+            self.client.hset(self._k(key), mapping=encoded)
             if ttl:
-                self.client.expire(key, ttl)
+                self.client.expire(self._k(key), ttl)
         except _UNAVAILABLE:
             self._failed("set_hash")
             return False
@@ -262,7 +272,7 @@ class RedisClient:
         if not self.available:
             return None
         try:
-            raw: dict[str, str] = self.client.hgetall(key)  # type: ignore[assignment]
+            raw: dict[str, str] = self.client.hgetall(self._k(key))  # type: ignore[assignment]
         except _UNAVAILABLE:
             self._failed("get_hash")
             return None

@@ -144,7 +144,8 @@ secret_set "DEBUG"              "${DEBUG:-$(env_value DEBUG || true)}"
 secret_set "REGISTRY_IMAGE"     "${REGISTRY_IMAGE:-$(env_value REGISTRY_IMAGE || true)}"
 secret_set "REGISTRY_HOST"      "${REGISTRY_HOST:-$(env_value REGISTRY_HOST || true)}"
 secret_set "MELORA_DOMAIN"      "${MELORA_DOMAIN:-$(env_value MELORA_DOMAIN || true)}"
-secret_set "REDIS_PORT"         "${REDIS_PORT:-$(env_value REDIS_PORT || true)}"
+# REDIS_URL: on the server, `make redis-user NAME=melora` prints it (shared Valkey).
+secret_set "REDIS_URL"          "${REDIS_URL:-$(env_value REDIS_URL || true)}"
 secret_set "POSTGRES_USER"      "${POSTGRES_USER:-$(env_value POSTGRES_USER || true)}"
 secret_set "POSTGRES_DB"        "${POSTGRES_DB:-$(env_value POSTGRES_DB || true)}"
 

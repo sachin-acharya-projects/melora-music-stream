@@ -44,7 +44,7 @@ Value source priority inside `set_secret.sh`: an exported env var → a local
 | `REGISTRY_IMAGE` | no       | `melora-fullstack:latest` | Image `repo:tag` for the private registry. Single source of truth: CI pushes `REGISTRY_HOST/REGISTRY_IMAGE` and the server pulls the same reference (`REGISTRY_NAMESPACE` is derived from this, so there is **no** `REGISTRY_NAMESPACE` secret). |
 | `REGISTRY_HOST`  | no       | —                         | Registry hostname served by the homelab caddy over the tailnet (HTTPS — no insecure-registry needed), e.g. `registry.sachinacharya.name.np`. |
 | `MELORA_DOMAIN`  | no       | —                         | Public domain the homelab caddy (caddy-docker-proxy) routes to this stack via the compose labels, e.g. `melora.sachinacharya.name.np`. |
-| `REDIS_PORT`     | no       | `6379`                    | Redis host port binding.                                                                                                                                                                                                                                                           |
+| `REDIS_URL`      | **yes**  | —                         | Shared homelab Valkey (Redis): `redis://melora:<password>@valkey:6379/0`, printed once by `make redis-user NAME=melora` on the server (rerun it to rotate). Keys are prefixed `melora:` by the compose file. |
 | `POSTGRES_USER`  | no       | `melora`                  | Postgres user.                                                                                                                                                                                                                                                                     |
 | `POSTGRES_DB`    | no       | `melora`                  | Postgres database name.                                                                                                                                                                                                                                                            |
 
@@ -89,7 +89,7 @@ DEBUG
 REGISTRY_IMAGE
 REGISTRY_HOST
 MELORA_DOMAIN
-REDIS_PORT
+REDIS_URL
 POSTGRES_USER
 POSTGRES_DB
 POSTGRES_PASSWORD
