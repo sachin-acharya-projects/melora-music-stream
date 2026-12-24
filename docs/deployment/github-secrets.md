@@ -25,7 +25,7 @@ Value source priority inside `set_secret.sh`: an exported env var → a local
 | ----------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `TS_CLIENT_ID`    | yes      | —       | Tailscale OAuth client ID used by the CI runner (tag `tag:ci`). Create an OAuth client in the Tailscale admin console.                  |
 | `TS_AUDIENCE`     | yes      | —       | Tailscale OAuth audience, format `api.tailscale.com/<TS_CLIENT_ID>`.                                                                    |
-| `SERVER_HOST`     | yes      | —       | Tailscale IP / hostname of the homeserver the stack runs on (e.g. `100.79.128.21`). Used by the CI runner for the Tailscale `ping` and SSH (`tailscale ssh`). |
+| `SERVER_HOST`     | yes      | —       | Tailscale IP / hostname of the homeserver the stack runs on (e.g. `100.x.y.z`). Used by the CI runner for the Tailscale `ping` and SSH (`tailscale ssh`). |
 | `SERVER_USERNAME` | yes      | —       | SSH user CI connects as on the server (e.g. `github-deploy`). This account may `sudo -n` only the deploy script.                        |
 
 ## App config
@@ -34,8 +34,8 @@ Value source priority inside `set_secret.sh`: an exported env var → a local
 | ---------------- | -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DEBUG`          | no       | `false`                   | Backend `DEBUG` flag.                                                                                                                                                                                                                                                              |
 | `REGISTRY_IMAGE` | no       | `melora-fullstack:latest` | Image `repo:tag` for the private registry. Single source of truth: CI pushes `REGISTRY_HOST/REGISTRY_IMAGE` and the server pulls the same reference (`REGISTRY_NAMESPACE` is derived from this, so there is **no** `REGISTRY_NAMESPACE` secret). |
-| `REGISTRY_HOST`  | no       | —                         | Registry hostname served by the homelab caddy over the tailnet (HTTPS — no insecure-registry needed), e.g. `registry.sachinacharya.name.np`. |
-| `MELORA_DOMAIN`  | no       | —                         | Public domain the homelab caddy (caddy-docker-proxy) routes to this stack via the compose labels, e.g. `melora.sachinacharya.name.np`. |
+| `REGISTRY_HOST`  | no       | —                         | Registry hostname served by the homelab caddy over the tailnet (HTTPS — no insecure-registry needed), e.g. `registry.example.com`. |
+| `MELORA_DOMAIN`  | no       | —                         | Public domain the homelab caddy (caddy-docker-proxy) routes to this stack via the compose labels, e.g. `melora.example.com`. |
 | `REDIS_URL`      | **yes**  | —                         | Shared homelab Valkey (Redis): `redis://melora:<password>@valkey:6379/0`, printed once by `make redis-user NAME=melora` on the server (rerun it to rotate). Keys are prefixed `melora:` by the compose file. |
 | `POSTGRES_USER`  | no       | `melora`                  | Postgres user.                                                                                                                                                                                                                                                                     |
 | `POSTGRES_DB`    | no       | `melora`                  | Postgres database name.                                                                                                                                                                                                                                                            |
@@ -63,7 +63,7 @@ Required only if login is enabled; create the client in the [Google Cloud Consol
 | Secret                 | Required | Default                 | Purpose                                                                            |
 | ---------------------- | -------- | ----------------------- | ---------------------------------------------------------------------------------- |
 | `FRONTEND_URL`         | no       | `http://localhost:8000` | Where the backend redirects after a successful OAuth login (the app's public URL). |
-| `BACKEND_CORS_ORIGINS` | yes      | `["https://$MELORA_DOMAIN"]` (set_secret.sh) | Allowed CORS origins, JSON array string, e.g. `["https://melora.sachinacharya.name.np"]`. `"*"` is rejected in production. |
+| `BACKEND_CORS_ORIGINS` | yes      | `["https://$MELORA_DOMAIN"]` (set_secret.sh) | Allowed CORS origins, JSON array string, e.g. `["https://melora.example.com"]`. `"*"` is rejected in production. |
 
 ---
 

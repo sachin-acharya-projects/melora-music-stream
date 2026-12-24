@@ -11,7 +11,8 @@ Pushes to `main` run CI. If it passes, `.github/workflows/deploy.yml`:
 
 The hook, its security policy and melora's server-side settings belong to the homelab
 (server-configs repo), not to this repo. See its `docs/app-deploy.md`. As root, the hook:
-- accepts only `.env` and `docker-compose.prod.yml` from CI;
+- accepts only `.env`, `docker-compose.prod.yml` and the run's GitHub identity token from CI, and
+  verifies that token: only this repo's `main` branch may deploy melora (`deploy.repo`);
 - checks the compose file against a policy: no privileged mode, host access, bind mounts or host
   ports; only the allowed networks, hostname (`MELORA_DOMAIN`) and images;
 - sets melora's database role password to the `POSTGRES_PASSWORD` secret before restarting

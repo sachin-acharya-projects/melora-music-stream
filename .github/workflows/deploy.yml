@@ -108,6 +108,11 @@ jobs:
             echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI || 'http://localhost:8000/api/v1/auth/google/callback' }}"
           } > "$stage/.env"
           cp docker-compose.prod.yml "$stage/"
-          tar -C "$stage" -cf - .env docker-compose.prod.yml \
+          # Identity token: a short-lived JWT signed by GitHub, stating this run's repo and
+          # branch. app-deploy verifies it, so only this repo's main branch can deploy melora
+          # (deploy.repo in the homelab config). Needs `id-token: write` (set above).
+          curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=app-deploy" | jq -jr .value > "$stage/.oidc-token"
+          tar -C "$stage" -cf - .env docker-compose.prod.yml .oidc-token \
             | tailscale ssh "${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}" \
               "sudo -n /usr/local/sbin/app-deploy melora"
