@@ -28,11 +28,18 @@ cd "$BACKEND_DIR" || exit 1
 # the melora user can't open, and the image's build-time chown never reaches an
 # existing volume. Fix ownership on every start (only files that need it).
 DATA_DIR=/app/data
-mkdir -p "$DATA_DIR/downloads" "$DATA_DIR/cache" "$DATA_DIR/media/avatars" "$DATA_DIR/logs"
+mkdir -p "$DATA_DIR/downloads" "$DATA_DIR/cache" "$DATA_DIR/media/avatars" "$DATA_DIR/logs" \
+    "$DATA_DIR/cache/xdg"
 find "$DATA_DIR" -xdev \! -user melora -exec chown melora:melora {} + || {
     echo "Could not fix ownership of $DATA_DIR" >&2
     exit 1
 }
+
+# setpriv keeps root's HOME (/root), which melora can't write. Point the XDG
+# cache (yt-dlp's solved YouTube signature functions, deno) at the data
+# volume so it's writable and survives restarts; otherwise every stream
+# request re-solves YouTube's JS challenges.
+export XDG_CACHE_HOME="$DATA_DIR/cache/xdg"
 
 echo "Starting FastAPI backend on 127.0.0.1:8000..."
 "${RUN_AS[@]}" "$VENV_BIN/uvicorn" app.main:app \
