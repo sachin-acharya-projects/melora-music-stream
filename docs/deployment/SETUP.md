@@ -34,8 +34,14 @@ The stack lives in `/opt/apps/melora` (root, 0750).
 - Tailscale SSH on the server (`tailscale up --ssh --advertise-tags=tag:server`) and a tailnet
   policy letting `tag:ci` SSH in as `github-deploy`.
 - `make app-deploy-install` (once) and `make app-sync`.
-- The shared Postgres with melora's database and role (`[melora]` in `external-services.conf`,
-  `make db-init`).
+- The shared Postgres with melora's database and role (`[melora]` in `external-services.conf`;
+  in the running Postgres: `make secrets-external`, then `make db-migrate`).
+- A Tailscale trust credential (tag `tag:ci`) whose subject matches this repo's GitHub identity
+  token. This repo uses GitHub's immutable subject (`use_immutable_subject: true`), so it's
+  `repo:sachin-acharya-projects@<owner_id>/melora-music-stream@<repo_id>:ref:refs/heads/main`.
+  Get the IDs with `gh api repos/sachin-acharya-projects/melora-music-stream/actions/oidc/customization/sub`
+  (or use a wildcard credential for all your repos). Details: the homelab's `docs/app-deploy.md`,
+  "Tailscale trust credential for CI".
 - A Valkey user, `make redis-user NAME=melora`. Its URL is the `REDIS_URL` secret.
 - A registry login for CI (`REGISTRY_USERNAME` / `REGISTRY_PASSWORD`).
 
