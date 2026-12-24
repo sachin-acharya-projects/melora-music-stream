@@ -75,30 +75,20 @@ jobs:
         if: always()
         run: rm -rf "${DOCKER_CONFIG}"
 
-      # docker-compose.prod.yml is the only repo file the server needs at
-      # runtime (nginx.conf, start.sh etc. are baked into the image at build
-      # time). It is uploaded to a staging path the deploy account can write;
-      # melora-deploy installs it into $PROJECT as root. The server has no
-      # git checkout.
-      # Piped over `tailscale ssh` because the runner's tailscale CLI has no
-      # `scp` subcommand.
-      - name: Upload docker-compose.prod.yml
+      # Deploy with the homelab's generic hook, app-deploy (server-configs repo,
+      # docs/app-deploy.md). One tar on stdin carries the .env (built from GitHub
+      # secrets) and docker-compose.prod.yml, the only repo file the server needs
+      # (nginx.conf, start.sh etc. are baked into the image). As root, app-deploy
+      # checks the compose file against its policy, syncs melora's DB password to
+      # POSTGRES_PASSWORD, pulls, restarts, health-checks and removes the .env.
+      # Where it deploys, and which hostnames, networks and images melora may use,
+      # are pinned server-side ([melora] deploy.* in external-services.conf).
+      - name: Deploy via Tailscale SSH (app-deploy)
         run: |
-          tailscale ssh \
-            "${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}" \
-            "cat > /tmp/melora-docker-compose.prod.yml" < docker-compose.prod.yml
-
-      - name: Deploy via Tailscale SSH
-        run: |
-          # Build the .env from GitHub Secrets and pipe it into the server's
-          # sudo-protected deploy script (DEPLOY_SCRIPT_PATH). The script runs
-          # as root, writes the .env (0600), pulls the image from the private
-          # registry, starts the stack, health-checks, then removes the .env
-          # again (pre/post-deploy cleanup). MELORA_DOMAIN feeds the caddy
-          # reverse-proxy label in docker-compose.yml.
+          umask 077
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
           {
-            echo "PORT=${{ secrets.PORT || '8000' }}"
-            echo "MELORA_PROJECT_DIR=${{ secrets.MELORA_PROJECT_DIR || '/opt/melora' }}"
             echo "DEBUG=${{ secrets.DEBUG || 'false' }}"
             echo "REGISTRY_NAMESPACE=${REGISTRY_HOST}/${REGISTRY_IMAGE}"
             echo "MELORA_DOMAIN=${MELORA_DOMAIN}"
@@ -116,5 +106,8 @@ jobs:
             echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}"
             echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}"
             echo "GOOGLE_REDIRECT_URI=${{ secrets.GOOGLE_REDIRECT_URI || 'http://localhost:8000/api/v1/auth/google/callback' }}"
-          } | tailscale ssh "${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}" \
-            "sudo -n \"${{ secrets.DEPLOY_SCRIPT_PATH }}\""
+          } > "$stage/.env"
+          cp docker-compose.prod.yml "$stage/"
+          tar -C "$stage" -cf - .env docker-compose.prod.yml \
+            | tailscale ssh "${{ secrets.SERVER_USERNAME }}@${{ secrets.SERVER_HOST }}" \
+              "sudo -n /usr/local/sbin/app-deploy melora"

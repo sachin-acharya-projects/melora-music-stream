@@ -80,7 +80,7 @@ secret_set() { # set NAME=value, skipping existing unless --force
         echo "  - skipped $name (no value provided)"
         return
     fi
-    if gh secret list --repo "$REPO" 2>/dev/null | awk '{print $1}' | grep -qx "$name"; then
+    if grep -qx "$name" <<<"$(gh secret list --repo "$REPO" 2>/dev/null | awk '{print $1}')"; then
         if [ "$FORCE" -eq 0 ]; then
             echo "  - kept existing $name"
             return
@@ -128,13 +128,7 @@ secret_set "SERVER_HOST"      "${SERVER_HOST:-}"
 secret_set "SERVER_USERNAME"  "${SERVER_USERNAME:-}"
 
 echo ""
-echo "--- Deploy script ---"
-secret_set "DEPLOY_SCRIPT_PATH"  "${DEPLOY_SCRIPT_PATH:-/usr/local/sbin/melora-deploy}"
-secret_set "MELORA_PROJECT_DIR"  "${MELORA_PROJECT_DIR:-$(env_value MELORA_PROJECT_DIR || true)}"
-
-echo ""
 echo "--- App config (stored as secrets per request; default fallbacks) ---"
-secret_set "PORT"               "${PORT:-$(env_value PORT || true)}"
 secret_set "DEBUG"              "${DEBUG:-$(env_value DEBUG || true)}"
 # REGISTRY_IMAGE is the image repo:tag (e.g. melora-fullstack:latest). The
 # workflow derives REGISTRY_NAMESPACE (REGISTRY_HOST/REGISTRY_IMAGE) for the

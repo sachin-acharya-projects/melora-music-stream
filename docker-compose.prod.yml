@@ -1,10 +1,10 @@
 # =====================================================================
 # PRODUCTION DEPLOYMENT — do not edit by hand.
 # =====================================================================
-# This is the pinned production stack. It is uploaded to the server by the
-# CI workflow (.github/workflows/deploy.yml) as
-# /tmp/melora-docker-compose.prod.yml and installed by scripts/melora-deploy
-# into $MELORA_PROJECT_DIR/docker-compose.prod.yml.
+# This is the pinned production stack. The CI workflow
+# (.github/workflows/deploy.yml) sends it, with the .env, to the homelab's
+# deploy hook (app-deploy melora), which checks it against its policy and
+# installs it into /opt/apps/melora (docs/deployment/SETUP.md).
 #
 # Compared to the local-dev docker-compose.yml, this stack publishes NO host
 # ports: the app is only reachable through the homelab caddy reverse proxy

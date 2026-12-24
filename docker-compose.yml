@@ -8,8 +8,8 @@
 # no external networks, no reverse-proxy labels.
 #
 # For the production deployment use docker-compose.prod.yml — the pinned
-# file uploaded by CI (.github/workflows/deploy.yml) and installed by
-# scripts/melora-deploy. That stack publishes NO host ports, uses the shared
+# file CI (.github/workflows/deploy.yml) sends to the homelab's
+# app-deploy hook. That stack publishes NO host ports, uses the shared
 # homelab Postgres (db_net), and is reached through the homelab caddy
 # reverse proxy (proxy_net).
 # =====================================================================

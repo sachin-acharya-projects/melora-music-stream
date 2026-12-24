@@ -274,6 +274,22 @@ class TestUpsertGoogleUser:
         assert user.email == "new@example.com"
         assert user.oauth_provider == "google"
         assert user.oauth_id == "google-123"
+        assert user.role == UserRole.USER
+
+    def test_root_admin_email_is_admin_from_first_sign_in(
+        self, db: Session, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            "app.features.auth.service.settings.ROOT_ADMIN_EMAIL", " Root@Example.com "
+        )
+        root = AuthService(db).upsert_google_user(
+            google_id="g-root", email="root@example.com", name="Root"
+        )
+        other = AuthService(db).upsert_google_user(
+            google_id="g-other", email="other@example.com", name="Other"
+        )
+        assert root.role == UserRole.ADMIN
+        assert other.role == UserRole.USER
 
     def test_updates_existing_user(self, db: Session) -> None:
         existing = UserModel(
