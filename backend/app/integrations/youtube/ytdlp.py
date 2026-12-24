@@ -383,12 +383,10 @@ class YoutubeService:
                     "AppleWebKit/537.36 (KHTML, like Gecko) "
                     "Chrome/122.0.0.0 Safari/537.36"
                 ),
-                "extractor_args": {
-                    "youtube": {
-                        "player_client": ["android", "web"],
-                        "player_skip": ["webpage", "configs"],
-                    }
-                },
+                # No player_client/player_skip override: yt-dlp's defaults
+                # track YouTube's changes. Forcing ["android", "web"] with
+                # skipped webpage/configs broke streams ("The page needs to
+                # be reloaded", yt-dlp #17389) and crashes newer yt-dlp.
             }
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 # Passing the video ID directly is often more reliable than the full URL
